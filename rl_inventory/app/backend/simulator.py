@@ -60,32 +60,6 @@ def make_env(cfg: dict, bundle: dict, mode: str = "test",
         price_per_pair=bundle["price"], price_series=bundle["price_series"], mode=mode)
 
 
-def make_scenario_env(cfg: dict, mean_demand: float, std_demand: Optional[float] = None,
-                      current_inventory: Optional[float] = None,
-                      env_overrides: Optional[dict] = None) -> MultiWarehouseInventoryEnv:
-    """Env 1 kho - 1 SKU cho kịch bản GIẢ ĐỊNH (người dùng tự nhập tồn kho/dự
-    báo cầu), dùng cho trang 'Đề xuất đặt hàng'. Không gắn với ngày tháng
-    lịch sử thật - chỉ để TÍNH TOÁN một lần, không dùng để train."""
-    e = dict(cfg["env"])
-    e.update(env_overrides or {})
-    e["n_warehouses"] = 1
-    e["n_skus"] = 1
-    env = MultiWarehouseInventoryEnv(config=e, demand_data=None, mode="train")
-    env.reset(seed=0)
-    env.mean_demand[:] = max(float(mean_demand), env.min_mean_demand)
-    if std_demand is not None:
-        env.std_demand[:] = max(float(std_demand), 1e-3)
-    if current_inventory is not None:
-        env.inventory[:] = float(current_inventory)
-    return env
-
-
-def current_obs(env: MultiWarehouseInventoryEnv) -> np.ndarray:
-    """Tính lại quan sát cho trạng thái HIỆN TẠI của env (sau khi ghi đè tay
-    inventory/mean_demand). Dùng hàm nội bộ _get_observation() đã có sẵn."""
-    return env._get_observation()
-
-
 # --------------------------------------------------------------------------- #
 def run_episode(env: MultiWarehouseInventoryEnv, action_fn: ActionFn, seed: int,
                 max_days: Optional[int] = None) -> dict:

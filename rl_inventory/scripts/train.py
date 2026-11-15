@@ -3,51 +3,15 @@ scripts/train.py
 ================
 Vong lap huan luyen IPPO cho bai toan ton kho da kho - da SKU.
 
-PHIEN BAN v2:
-  [V2-12] Khong con "vá" phan thuong cuoi episode bang gamma*V(s_T); buffer
-          nhan next_value truc tiep (xem agents/rollout_buffer.py).
-  [V2-14] GHI NHAT KY RA results/train_log.csv sau MOI episode. App Streamlit
-          doc file nay de ve duong hoc theo thoi gian thuc.
-  [V2-15] CHON CHECKPOINT TOT NHAT BANG DANH GIA DETERMINISTIC dinh ky, thay vi
-          bang trung binh truot cua reward luc dang lay mau ngau nhien. Reward
-          khi dang explore khong phai chat luong chinh sach.
-  [V2-16] In ra canh bao chan doan (entropy khong giam, explained_variance am,
-          KL qua lon, fill rate ket) ngay trong luc chay.
-
-PHIEN BAN v3:
-  [V3-1] eval_env DUNG mode="val" (khong con "test"): chon best_model bang
-         mien VALIDATION rieng, khong con dong tram vao mien test dung de bao
-         cao ket qua cuoi (xem env/inventory_env.py mo ta [V3-1]).
-  [V3-2] Nap them price_per_pair.npy (neu co) de dua vao chi phi thieu hang
-         theo gia that.
-
-PHIEN BAN P0 (xem pham_vi_khoa_luan.md muc 9):
-  [P0-4] "fill_rate" ghi nhat ky (ca train lan eval) nay la TRUE EPISODE FILL
-         RATE = 1 - tong_thieu_hang/tong_cau CUA CA EPISODE, khong con la
-         trung binh cong cua tin hieu fill rate cua so truot 30 ngay tai
-         moi buoc (ban cu: trung binh cua N so da trung lap chong lan nhau,
-         thien lech nhat luc dau episode khi cua so con rong).
-  [P0-5] Chon best_model theo CHI PHI VAN HANH THAP NHAT trong nhom cac
-         checkpoint DAT duoc rang buoc fill rate >= ppo.min_fill_to_save
-         (truoc: chon theo REWARD cao nhat, kem theo nguong fill_to_save
-         mac dinh 0.0 tuc moi checkpoint deu "dat"). Neu chua checkpoint nao
-         dat rang buoc, tam luu checkpoint co fill rate cao nhat lam
-         fallback va IN RO feasible=False.
-  [P0-8] SUA LOI --resume KHONG THUC SU "RESUME": ban truoc --resume chi nap
-         lai TRONG SO mang, con episode_count/global_step luon bat dau lai tu
-         0, file log mo o che do "w" (GHI DE, mat toan bo lich su cu), va
-         optimizer Adam khoi tao lai tu dau (mat dong luong). Hau qua: lich
-         trinh suy giam LR/entropy chay lai tu dau thay vi noi tiep, va cac
-         file checkpoint_epNNN co the bi ghi de boi mot giai doan huan luyen
-         khac voi cung so N. Nay moi episode deu ghi kem
-         checkpoints/train_state{tag}.json (episode_count, global_step,
-         elapsed_s, best_feasible_cost, best_feasible_found,
-         fallback_best_fill, reward_window); --resume doc lai file nay (neu
-         co, khop voi --tag) de noi tiep dung episode_count va tieu chi chon
-         best_model, mo log o che do "a" (noi tiep) thay vi "w".
+- Moi episode ghi mot dong vao results/train_log{tag}.csv; fill_rate la fill
+  rate cua ca episode (1 - tong thieu / tong cau).
+- Dinh ky danh gia deterministic tren mien val; best_model la checkpoint chi
+  phi van hanh thap nhat trong so cac lan dat fill >= ppo.min_fill_to_save
+  (chua lan nao dat thi tam giu lan fill cao nhat, in ro feasible=False).
+- --resume nap trong so + Adam, doc checkpoints/train_state{tag}.json de noi
+  tiep episode_count, tieu chi chon best_model va ghi tiep log.
 """
 
-import os
 import sys
 import csv
 import json
@@ -110,8 +74,6 @@ def train():
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--tag", type=str, default="")
     parser.add_argument("--device", type=str, default="auto")
-    # [V2-27] Huan luyen tren CPU rat lau; cho phep chay tiep tu checkpoint cu
-    # thay vi bat dau lai tu dau moi khi may bi ngat.
     parser.add_argument("--resume", type=str, default=None,
                         help="Duong dan checkpoint de hoc tiep")
     args = parser.parse_args()
@@ -141,8 +103,7 @@ def train():
                                      calendar_features=calendar_features,
                                      price_per_pair=price_per_pair,
                                      price_series=price_series, mode="train")
-    # [V3-1] mode="val": chon best_model bang mien validation, KHONG dong tram
-    # vao mien "test" dung de bao cao ket qua cuoi (scripts/evaluate.py).
+    # Chon best_model tren mien val, khong cham mien test.
     eval_env = MultiWarehouseInventoryEnv(config=env_cfg, demand_data=demand_data,
                                           calendar_features=calendar_features,
                                           price_per_pair=price_per_pair,
@@ -171,9 +132,7 @@ def train():
     suffix = f"_{args.tag}" if args.tag else ""
     state_path = checkpoint_dir / f"train_state{suffix}.json"
 
-    # [P0-8] Trang thai noi tiep khi --resume: episode_count/global_step,
-    # tieu chi chon best_model, va do lech elapsed_s cua (cac) lan chay truoc.
-    # Mac dinh nhu chua tung resume; se bi ghi de neu doc duoc state_path.
+    # Trang thai noi tiep khi --resume (ghi de neu doc duoc state_path).
     resumed_episode_count = 0
     resumed_global_step   = 0
     resumed_elapsed_s     = 0.0
@@ -187,40 +146,34 @@ def train():
         rp = ROOT / args.resume
         if rp.exists():
             agent.load(str(rp), load_optimizer=True, env=env)
-            print(f"[V2-27] Da nap trong so + optimizer tu {rp} de hoc tiep.")
+            print(f"Da nap trong so + optimizer tu {rp} de hoc tiep.")
             if state_path.exists():
                 st = json.loads(state_path.read_text(encoding="utf-8"))
                 resumed_episode_count = int(st.get("episode_count", 0))
                 resumed_global_step   = int(st.get("global_step", 0))
                 resumed_elapsed_s     = float(st.get("elapsed_s", 0.0))
                 resumed_reward_window = list(st.get("reward_window", []))
-                # None trong json = "chua co gia tri" (da ghi lai tu +-inf
-                # luc luu, vi JSON khong co Infinity chuan) -> doi lai +-inf.
+                # JSON khong co Infinity: None = chua co gia tri -> +-inf.
                 v = st.get("best_feasible_cost")
                 resumed_best_feasible_cost = float("inf") if v is None else float(v)
                 resumed_best_feasible_found = bool(st.get("best_feasible_found", False))
                 v = st.get("fallback_best_fill")
                 resumed_fallback_best_fill = -float("inf") if v is None else float(v)
                 da_resume = True
-                print(f"[P0-8] Da nap {state_path.name}: noi tiep tu episode "
+                print(f"Da nap {state_path.name}: noi tiep tu episode "
                       f"{resumed_episode_count}, best_feasible_found="
                       f"{resumed_best_feasible_found}.")
             else:
-                print(f"[P0-8] KHONG THAY {state_path.name} -> checkpoint nay "
-                      f"duoc luu TRUOC ban vá [P0-8] (hoac khac --tag). Tiep "
+                print(f"KHONG THAY {state_path.name} (khac --tag?). Tiep "
                       f"tuc voi trong so da nap nhung episode_count, lich su "
                       f"log va tieu chi chon best_model se BAT DAU LAI TU 0 -"
                       f" kiem tra ky --tag truoc khi chay dai.")
         else:
-            print(f"[V2-27] Khong tim thay {rp}, bat dau tu dau.")
+            print(f"Khong tim thay {rp}, bat dau tu dau.")
 
     def run_deterministic_eval():
-        """[P0-4] Tra ve (reward, chi phi van hanh, TRUE fill rate) - ca ba
-        deu tinh tren TOAN BO episode, khong phai trung binh cua tin hieu
-        cua so truot tai tung buoc. Chi phi van hanh KHONG gom phat SLA
-        (chi_phi_service_penalty) vi do la tin hieu dinh hinh hanh vi cho
-        huan luyen, khong phai chi phi van hanh thuc te (dung cong thuc
-        giong scripts/evaluate.py de hai noi nhat quan)."""
+        """(reward, chi phi van hanh, fill rate) tren ca episode. Chi phi van hanh
+        khong gom phat SLA (giong scripts/evaluate.py)."""
         rewards, costs, fills = [], [], []
         if eval_env.lagrange_dim:
             eval_env.set_lagrange(env.get_lagrange())
@@ -245,10 +198,8 @@ def train():
 
     writer = None
     if TENSORBOARD_AVAILABLE:
-        # TensorBoard/TensorFlow gfile co the loi tren duong dan chua ky tu
-        # Unicode (dau tieng Viet trong ten thu muc du an) o mot so may Windows -
-        # day chi la log phu (nguon su that la results/train_log*.csv), nen
-        # khong de loi nay lam hong ca qua trinh huan luyen.
+        # TensorBoard co the loi voi duong dan co dau tieng Viet tren Windows;
+        # chi la log phu (nguon chinh la train_log*.csv) nen bo qua neu loi.
         try:
             writer = SummaryWriter(
                 log_dir=str(log_dir / f"PPO{suffix}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"))
@@ -257,9 +208,6 @@ def train():
                   f"bo qua, chi dung results/train_log{suffix}.csv.")
             writer = None
 
-    # [P0-8] Noi tiep (append) log cu khi resume THAT SU (co state_path va
-    # file log da ton tai); nguoc lai ghi moi nhu cu. Tranh mat lich su cu
-    # khi keo dai mot hat giong da huan luyen mot phan.
     log_path = results_dir / f"train_log{suffix}.csv"
     tiep_noi_log = da_resume and log_path.exists()
     log_file = open(log_path, "a" if tiep_noi_log else "w",
@@ -270,7 +218,7 @@ def train():
         log_writer.writeheader()
 
     print("=" * 68)
-    print("HUAN LUYEN IPPO (parameter sharing) - phien ban v2")
+    print("HUAN LUYEN IPPO (parameter sharing)")
     print(f"  device={device}  obs_per_pair={env.obs_per_pair}  n_pairs={env.n_pairs}")
     print(f"  n_actions={env.n_action_levels}  order_relative={env.use_relative_orders}")
     print(f"  suc chua tung kho = {np.round(env.suc_chua_kho).astype(int).tolist()}")
@@ -278,11 +226,6 @@ def train():
     print(f"  nhat ky -> {log_path}")
     print("=" * 68)
 
-    # [P0-5] Chon checkpoint theo chi phi thap nhat TRONG SO cac lan danh
-    # gia dat rang buoc fill rate; fallback theo fill rate cao nhat neu chua
-    # co lan nao dat rang buoc.
-    # [P0-8] Khoi tao tu trang thai da resume (neu co) thay vi luon bat dau
-    # tu gia tri "trong".
     best_feasible_cost  = resumed_best_feasible_cost
     best_feasible_found = resumed_best_feasible_found
     fallback_best_fill  = resumed_fallback_best_fill
@@ -310,8 +253,7 @@ def train():
             action, log_prob, value = agent.select_action(obs)
             next_obs, reward, terminated, truncated, info = env.step(agent.env_action(action, env))
 
-            # [V2-12] O buoc cuoi episode (cat vi het gio), V(s_{t+1}) van ton
-            # tai va phai duoc bootstrap -> tinh va dua thang cho buffer.
+            # Episode bi cat vi het gio: V(s_{t+1}) van can bootstrap.
             nv = None
             if truncated and not terminated:
                 _, _, nv = agent.select_action(next_obs)
@@ -332,8 +274,6 @@ def train():
 
             if terminated or truncated:
                 episode_count += 1
-                # [P0-6] fill rate CUA EPISODE (khong phai trung binh cong
-                # cua tin hieu cua so truot tung buoc).
                 episode_fill = 1.0 - ep_stockout_true / max(ep_demand_true, 1e-6)
                 reward_window.append(ep_reward)
                 if len(reward_window) > 20:
@@ -342,14 +282,11 @@ def train():
                 eval_feasible = ""
                 if episode_count % eval_every == 0:
                     last_eval = run_deterministic_eval()
-                    det_r, det_cost, det_f = last_eval
+                    _, det_cost, det_f = last_eval
                     feasible = det_f >= min_fill_to_save
                     eval_feasible = feasible
                     print(f"  [Eval] Ep {episode_count:5d}  det_cost={det_cost:>14,.0f}"
                           f"  det_fill={det_f:.3f}  feasible={feasible}")
-                    # [P0-5] Chon checkpoint theo chi phi thap nhat TRONG SO
-                    # cac lan dat rang buoc fill rate; neu chua co lan nao
-                    # dat, tam giu checkpoint co fill rate cao nhat (fallback).
                     if feasible and det_cost < best_feasible_cost:
                         best_feasible_cost = det_cost
                         best_feasible_found = True
@@ -385,9 +322,7 @@ def train():
                 log_writer.writerow(row)
                 log_file.flush()
 
-                # [P0-8] Ghi lai trang thai de --resume sau nay noi tiep dung
-                # (episode_count, tieu chi chon best_model, ...). Re, ghi moi
-                # episode la du (khong can dong bo voi nhip luu checkpoint).
+                # Trang thai cho --resume, ghi moi episode.
                 state_path.write_text(json.dumps({
                     "episode_count": episode_count,
                     "global_step": global_step,
@@ -440,7 +375,6 @@ def train():
             for k, v in last_metrics.items():
                 writer.add_scalar(f"loss/{k}", v, global_step)
 
-        # [V2-16] Canh bao chan doan
         if last_metrics.get("explained_variance", 0) < -0.5:
             print("  [!] explained_variance am manh -> critic chua bam duoc return.")
         if last_metrics.get("approx_kl", 0) > 0.05:

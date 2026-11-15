@@ -39,7 +39,6 @@ df, stat, raw = sm
 per = stat.get("per_baseline", {})
 bases = [p for p in df.index if p != "IPPO"]
 ip = df.loc["IPPO"]
-re_nhat = min(bases, key=lambda p: df.loc[p, "total_cost_mean"])
 cao_nhat = ip.fill_rate_mean >= df["fill_rate_mean"].max()
 
 # --------------------------------------------------------------------------- #
@@ -219,7 +218,7 @@ with st.container(border=True, key="the_tong_hop"):
     core.muc(7, "Tổng hợp theo cửa hàng hoặc ngành hàng",
              f"{so_ngay} ngày test · số từ mô phỏng đã chạy sẵn")
     P = core.pairs(meta)
-    t1, t2, t3 = st.columns([1.3, 1.3, 2.4])
+    t1, t2, _ = st.columns([1.3, 1.3, 2.4])
     cs = t1.selectbox("Cách đặt hàng", meta["policies"], key="th_cs")
     theo = t2.selectbox("Gom theo", ["Cửa hàng", "Ngành hàng"], key="th_theo")
     ro = core.rollout(cs)

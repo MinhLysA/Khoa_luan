@@ -3,16 +3,8 @@ agents/rollout_buffer.py
 ========================
 Bo dem Rollout cho IPPO (Independent Multi-Agent PPO).
 
-PHIEN BAN v2:
-  [V2-12] XU LY CAT EPISODE (truncation) NAM GON TRONG BUFFER.
-          Ban cu bat train.py tu cong gamma*V(s_T) vao phan thuong cuoi, roi
-          trong compute_gae lai nhan bootstrap voi (1 - episode_end) de "khu"
-          no di. Hai cho bu tru cho nhau nen dung, nhung cuc ky de hong khi
-          sua mot ben. Nay buffer nhan truc tiep next_value cua tung buoc;
-          cong thuc GAE la cong thuc chuan, khong con meo mo.
-
-  [V2-13] Chuan hoa advantage theo TUNG CAP (mac dinh) hoac toan cuc. Them
-          tuy chon dua `values` vao batch de ho tro value clipping.
+Buoc cat episode (truncation) nhan truc tiep next_value de bootstrap trong GAE.
+Advantage chuan hoa theo tung cap (mac dinh) hoac toan cuc.
 """
 
 import torch
@@ -69,7 +61,7 @@ class RolloutBuffer:
 
     def compute_gae(self, last_values: np.ndarray,
                     gamma: float = 0.99, gae_lambda: float = 0.95):
-        """[V2-12] GAE chuan, doc lap cho tung cap kho-SKU.
+        """GAE chuan, doc lap cho tung cap kho-SKU.
 
             delta_t = r_t + gamma * V(s_{t+1}) * (1 - terminated_t) - V(s_t)
             A_t     = delta_t + gamma * lambda * (1 - episode_end_t) * A_{t+1}
@@ -128,8 +120,8 @@ class RolloutBuffer:
     def get_batches(self, batch_size: int,
                     mode: str = "flat") -> Generator[Dict[str, torch.Tensor], None, None]:
         """mode: "flat" xao tron tung mau; "time" giu nguyen ca 300 cap cua moi
-        buoc [Muc chia se tham so]; "warehouse" giu nguyen 30 SKU cua moi (buoc, kho) [Critic theo kho]. Hai
-        che do sau tra lo (n_nhom, co_nhom, ...) va batch_size tinh theo so mau."""
+        buoc (param_groups); "warehouse" giu nguyen 30 SKU cua moi (buoc, kho) (critic_context).
+        Hai che do sau tra lo (n_nhom, co_nhom, ...) va batch_size tinh theo so mau."""
         if self._flat_cache is None:
             raise RuntimeError("Phai goi compute_gae() truoc khi goi get_batches().")
         total = self._flat_cache["total"]

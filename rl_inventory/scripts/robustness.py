@@ -1,7 +1,7 @@
 """
 scripts/robustness.py
 =====================
-[P4-3] Do ben cua ket luan khi DIEU KIEN VAN HANH thay doi (zero-shot: giu
+Do ben cua ket luan khi DIEU KIEN VAN HANH thay doi (zero-shot: giu
 nguyen moi chinh sach da hoc / da tinh chinh, chi doi moi truong).
 
 Kich ban (trong pham vi mo hinh con nhan duoc dau vao):

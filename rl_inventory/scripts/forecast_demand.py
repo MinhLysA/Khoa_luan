@@ -1,7 +1,7 @@
 """
 scripts/forecast_demand.py
 ==========================
-[Du bao] Du bao nhu cau 1-3 ngay toi cho moi cap bang mot mo hinh toan cuc LightGBM.
+Du bao nhu cau 1-3 ngay toi cho moi cap bang mot mo hinh toan cuc LightGBM.
 
 Tai ngay t (dau ngay, luc ra quyet dinh) chi dung nhu cau toi t-1: moi dac trung
 lag / trung binh truot ket thuc o t-1; lich va gia la thong tin biet truoc.

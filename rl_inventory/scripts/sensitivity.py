@@ -1,7 +1,7 @@
 """
 scripts/sensitivity.py
 ======================
-[P1-5] Do nhay cua KET LUAN theo tham so chi phi.
+Do nhay cua KET LUAN theo tham so chi phi.
 
 Moi chinh sach (IPPO + baseline) duoc chay MOT lan tren mien test; ghi lai
 tong luong vat ly: don vi-ngay luu kho, don vi thieu hang, so lan dat, don vi

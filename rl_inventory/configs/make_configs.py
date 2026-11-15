@@ -41,13 +41,13 @@ ABLATIONS = {
                      lambda c: c["env"].update(sku_indices=HOLDOUT)),
 }
 
-# [Goi C] Duong bien chi phi - muc phuc vu: chi doi phi_dv
+# Duong bien chi phi - muc phuc vu: chi doi phi_dv
 PHI = {"05": 0.5, "10": 1.0, "20": 2.0, "60": 6.0, "100": 10.0}
 for _k, _v in PHI.items():
     ABLATIONS[f"service_penalty_{_k}"] = (f"He so phat muc phuc vu phi_dv = {_v}",
                               lambda c, v=_v: c["env"].update(phi_dv=v))
 
-# [Cau 4: he so an toan tren nen du bao] Co dinh z thi trung Newsvendor du bao, nen RL chi phai hoc phan dieu
+# Cau 4 (he so an toan tren nen du bao): co dinh z thi trung Newsvendor du bao, nen RL chi phai hoc phan dieu
 # chinh theo trang thai. z_levels, entropy va phi_dv chon tren mien val: luoi hep va entropy thap
 # de tac tu khong chon z gan ngau nhien khi tin hieu loi the nho
 ABLATIONS["forecast_safety_factor"] = ("Tac tu chon he so an toan tren nen du bao",

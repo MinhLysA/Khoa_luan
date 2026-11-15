@@ -3,30 +3,11 @@ scripts/data_preprocessing.py
 ==============================
 Tien xu ly du lieu nhu cau (Demand Data).
 
-PHIEN BAN v2:
-  [V2-17] SUA LOI CHONG CHI SO TRONG calendar_features.
-          Ban cu: no_event ghi vao cot 3 - dung cot cua "Sporting"; month ghi
-          tu cot 7 - dung cot cua "Religious". Ket qua: cot 3 co 1.799 ngay
-          (gop no_event + Sporting), cot 7 gop Religious + thang Mot, va cot 19
-          luon bang 0. Agent nhan tin hieu lich sai suot qua trinh huan luyen.
-          Nay bo cuc dung: [0-2] SNAP, [3-7] event one-hot, [8-19] thang.
-
-  [V2-18] LOC BO CAC SKU GAN NHU KHONG BAN.
-          Trong tap 50 SKU phan tang co 142/500 cap (28%) cau trung binh
-          < 0,1 dv/ngay - mat hang cua hang do khong kinh doanh. Cac "tac tu"
-          nay chi them nhieu vao gradient chung. Tham so --min_mean_demand loai
-          cac SKU khong dat nguong o DA SO cua hang.
-
-  [V2-19] Metadata luu them ten SKU, ten kho, cau trung binh tung cap - app
-          Streamlit dung de hien thi thay vi chi so 0..N.
-
-PHIEN BAN v3:
-  [V3-2] GIA BAN THAT TU sell_prices.csv. Voi moi cap (kho, SKU) da chon,
-         lay gia ban trung binh CHI TREN CAC TUAN THUOC MIEN TRAIN (tranh ro
-         ri thong tin sang val/test, giong cach uoc luong mean_demand). Luu
-         ra data/processed/price_per_pair.npy, hinh dang (n_warehouses,
-         n_skus). env/inventory_env.py dung mang nay lam don gia thieu hang
-         rieng cho tung cap khi bat use_real_price_stockout trong config.yaml.
+- calendar_features (n_days, 20): [0-2] SNAP, [3-7] event one-hot, [8-19] thang.
+- Loai SKU co cau < --min_mean_demand o da so cua hang (gan nhu khong ban).
+- Gia ban: trung binh chi tren mien train -> price_per_pair.npy (n_warehouses,
+  n_skus); gia theo ngay -> price_series.npy.
+- Metadata (env_config.json) luu ten SKU, ten kho, cau trung binh cho app.
 """
 
 import os
@@ -49,7 +30,7 @@ def generate_synthetic_data(n_days=365, n_warehouses=4, n_skus=40, seed=42):
 
 
 def generate_calendar_features(raw_dir: str, n_days: int = 1941) -> np.ndarray:
-    """[V2-17] Vector dac trung lich (n_days, 20) - bo cuc DUNG:
+    """Vector dac trung lich (n_days, 20) - bo cuc DUNG:
 
         [0]     snap_CA
         [1]     snap_TX
@@ -106,7 +87,7 @@ def preprocess_m5_data(raw_dir, n_warehouses=10, n_skus=30,
     print(f"  Chon {n_warehouses} cua hang: {top_stores}")
     df_f = df[df["store_id"].isin(top_stores)].copy()
 
-    # [V2-18] Chi giu SKU co cau du lon o DA SO cua hang (tren mien huan luyen)
+    # Chi giu SKU co cau du lon o da so cua hang (tren mien huan luyen)
     train_cols = day_cols[:split_day]
     per_store_mean = (df_f.groupby(["item_id", "store_id"])[train_cols]
                       .sum().mean(axis=1).unstack())
@@ -157,13 +138,13 @@ def preprocess_m5_data(raw_dir, n_warehouses=10, n_skus=30,
 
 
 def load_price_data(raw_dir, top_stores, top_items, day_cols, split_day):
-    """[V3-2]/[V3-4] Doc sell_prices.csv MOT LAN, tra ve 2 mang:
+    """Doc sell_prices.csv MOT LAN, tra ve 2 mang:
 
       price_avg_train (n_warehouses, n_skus): gia TB CHI tren mien train
           (giong cach uoc luong mean_demand, khong ro ri) - dung lam don gia
-          cho chi phi thieu hang [V3-2].
+          cho chi phi thieu hang.
       price_series (n_days, n_warehouses, n_skus): gia THEO TUNG NGAY, khong
-          gioi han mien - dung lam tin hieu quan sat "dang giam gia" [V3-4]
+          gioi han mien - dung lam tin hieu quan sat "dang giam gia"
           (day la du lieu ty gia da cong bo tai thoi diem do, khong phai
           "nhin truoc tuong lai", giong cach dung calendar_features).
 
@@ -251,11 +232,11 @@ def main():
                 "split_day": args.split_day,
                 "min_mean_demand": args.min_mean_demand,
                 "sku_selection": args.sku_selection,
-                # [V2-19] cho app Streamlit
+                # cho app Streamlit
                 "mean_demand_pairs": [round(float(x), 4) for x in md],
                 "mean_demand_per_warehouse": [round(float(x), 2) for x in
                                               md.reshape(args.n_warehouses, args.n_skus).sum(1)],
-                # [V3-2] gia ban trung binh (mien train), don vi USD/don vi hang
+                # gia ban trung binh (mien train), USD/don vi hang
                 "price_per_pair": [round(float(x), 4) for x in price_wh_sku.reshape(-1)]}
     elif args.synthetic:
         print("=== CHE DO: Synthetic Data ===")

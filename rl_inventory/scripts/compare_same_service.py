@@ -11,7 +11,7 @@ thieu chi phi nen dung o khoang 85-88%. Script nay:
      cache o results/baseline_frontier.json (khoa: results/baseline_frontier.key).
   2. Chon cau hinh re nhat trong dai +-0,2 diem % quanh fill val cua IPPO; neu fill test lech
      qua 0,2 diem thi noi suy chi phi tren duong bien test (ghi noi_suy=True).
-Ket qua: results/same_service_<tag>.json va same_service_<tag>.png. Cac phan tich phu
+Ket qua: results/same_service_<tag>.json. Cac phan tich phu
 (regime_analysis, sensitivity, robustness) va app demo doc same_service_main_s42.json.
 
 Cach dung:
@@ -39,30 +39,6 @@ from baselines.traditional_policies import (
     demand_group_index, expand_group_params
 )
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-
-
-def _plot_iso(ket_qua, target_fill, out_path):
-    """Bieu do cot: tong chi phi cua tung chinh sach o cung muc phuc vu."""
-    names = [n for n in ket_qua if not ket_qua[n].get("khong_dat")]
-    costs = [ket_qua[n]["cost"] for n in names]
-    fills = [ket_qua[n]["fill"] * 100 for n in names]
-    colors = ["#2ca02c" if n == "IPPO" else "#4C72B0" for n in names]
-
-    fig, ax = plt.subplots(figsize=(6.5, 4.5))
-    bars = ax.bar(names, costs, color=colors)
-    for b, f in zip(bars, fills):
-        ax.text(b.get_x() + b.get_width() / 2, b.get_height() * 1.01,
-                f"{f:.1f}%", ha="center", fontsize=9)
-    ax.set_ylabel("Tổng chi phí vận hành (miền test)")
-    plt.xticks(rotation=30, ha="right", fontsize=8)
-    ax.set_title(f"So sánh ở cùng mức phục vụ với IPPO (fill {target_fill*100:.2f}%)")
-    plt.tight_layout()
-    plt.savefig(out_path, dpi=140)
-    plt.close()
-
 
 def chay(env, policy, n, seed, is_ppo=False):
     costs, fills = [], []
@@ -88,7 +64,7 @@ def chay(env, policy, n, seed, is_ppo=False):
 
 
 def luoi_min(env, results_dir):
-    """[Cung muc phuc vu] Luoi min cua moi baseline: ten -> (lop, danh sach tham so)."""
+    """Luoi min cua moi baseline: ten -> (lop, danh sach tham so)."""
     tc = dict(ordering_cost=env.cp_dh, holding_cost=env.cp_lk)
     sl = [round(x, 2) for x in np.arange(0.80, 1.0, 0.01)] + [0.995, 0.999]
     qf = [round(x, 2) for x in np.arange(0.25, 3.01, 0.25)]
@@ -265,8 +241,7 @@ def chay_luoi_min(args, cfg, agent, env_tr, env_te, base_seed):
     out = res / f"same_service{tag}.json"
     out.write_text(json.dumps({"target_fill": ippo_fill, "fill_val_ippo": fill_val, "ket_qua": ket_qua},
                               indent=2, ensure_ascii=False), encoding="utf-8")
-    _plot_iso(ket_qua, ippo_fill, out.with_suffix(".png"))
-    print(f"Da luu {out}, {out.with_suffix('.png').name}")
+    print(f"Da luu {out}")
 
 
 def main():
@@ -276,7 +251,7 @@ def main():
     ap.add_argument("--tune_episodes", type=int, default=2)
     ap.add_argument("--eval_episodes", type=int, default=10)
     ap.add_argument("--tune_mode", choices=["train", "val"], default="val",
-                    help="[P1-1] Mien dung de quet luoi baseline")
+                    help="Mien dung de quet luoi baseline")
     ap.add_argument("--tag", default="")
     args = ap.parse_args()
 

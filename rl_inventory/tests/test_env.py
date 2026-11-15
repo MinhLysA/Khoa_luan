@@ -1,12 +1,9 @@
 """
 tests/test_env.py
 =================
-Kiem thu don vi cho MultiWarehouseInventoryEnv (phien ban v2).
+Kiem thu don vi cho MultiWarehouseInventoryEnv, agent, baseline va script.
 
 Chay:  python -m pytest tests/ -v      hoac      python run.py test
-
-Cac test danh dau [V2-n] la test HOI QUY: chung se THAT BAI tren ban cu, dung
-de chung minh loi da duoc sua.
 """
 
 import sys
@@ -62,11 +59,7 @@ def test_quan_sat_luon_nam_trong_0_1():
 
 
 def test_bao_toan_hang_hoa():
-    """[V2-5] ton_dau + nhap - tran - ban = ton_cuoi.
-
-    Tran kho xay ra NGAY LUC NHAP (hang vuot suc chua bi tu choi), khong phai
-    sau khi ban nhu ban cu.
-    """
+    """ton_dau + nhap - tran - ban = ton_cuoi; tran kho xay ra luc nhap."""
     env = make_env()
     env.reset(seed=2)
     for _ in range(30):
@@ -101,13 +94,10 @@ def test_hanh_dong_0_khong_dat_hang():
 
 
 # --------------------------------------------------------------------------- #
-# [V2-1] Suc chua theo TUNG kho
+# Suc chua theo TUNG kho
 # --------------------------------------------------------------------------- #
 def test_suc_chua_khac_nhau_giua_cac_kho():
-    """[V2-1] Kho ban nhieu phai co suc chua lon hon kho ban it.
-
-    Ban cu dung MOT con so chung (trung binh cac kho) -> test nay that bai.
-    """
+    """Kho ban nhieu phai co suc chua lon hon kho ban it."""
     env = make_env()
     assert env.suc_chua_kho.shape == (env.n_warehouses,)
     assert env.suc_chua_kho[0] > env.suc_chua_kho[1] > env.suc_chua_kho[2]
@@ -130,10 +120,10 @@ def test_tran_kho_chi_xay_ra_khi_vuot_suc_chua():
 
 
 def test_tran_kho_chi_tu_choi_hang_moi_khong_dung_ton_kho_cu():
-    """[P0-1] Tran kho CHI duoc tu choi tu phan hang MOI VE vuot dung luong
+    """Tran kho CHI duoc tu choi tu phan hang MOI VE vuot dung luong
     con trong, KHONG duoc "an" vao ton kho cu dang nam hop le trong suc chua.
 
-    Kich ban P0 (pham_vi_khoa_luan.md muc 9): 1 kho 2 SKU, suc chua
+    Kich ban: 1 kho 2 SKU, suc chua
     = 100. Ton kho cu (SKU0=90, SKU1=0). Hang moi ve = 20, toan bo o SKU1
     (SKU0=0, SKU1=20). Tong sau nhap = 110 -> vuot 10.
     Ky vong: CHI 10/20 (50%) hang MOI cua SKU1 bi tu choi; SKU0 (ton kho cu)
@@ -162,14 +152,10 @@ def test_tran_kho_chi_tu_choi_hang_moi_khong_dung_ton_kho_cu():
 
 
 # --------------------------------------------------------------------------- #
-# [V2-3] Bang muc dat hang
+# Bang muc dat hang
 # --------------------------------------------------------------------------- #
 def test_bang_dat_hang_tang_nghiem_ngat():
-    """[V2-3] Khong duoc co hai hanh dong cho cung mot luong dat hang.
-
-    Ban cu dung np.round() -> voi SKU ban cham, bang thanh [0,0,1,1,2,3]:
-    35,6% so cap chi con 2 muc phan biet duoc trong 6.
-    """
+    """Khong duoc co hai hanh dong cho cung mot luong dat hang."""
     env = make_env()
     tbl = env.order_qty_table
     assert np.all(np.diff(tbl, axis=1) > 0), "bang muc dat hang co muc trung nhau"
@@ -187,12 +173,11 @@ def test_muc_dat_hang_ti_le_voi_cau():
 
 
 # --------------------------------------------------------------------------- #
-# [V2-2] Chuan hoa phan thuong theo tung cap
+# Chuan hoa phan thuong theo tung cap
 # --------------------------------------------------------------------------- #
 def test_phan_thuong_chuan_hoa_co_cung_do_lon():
-    """[V2-2] Sau chuan hoa, cap ban nhanh va cap ban cham phai co phan thuong
-    cung bac do lon. Truoc khi chuan hoa chung lech toi 4 bac -> critic dung
-    chung trong so khong the khop, value loss ~1.100, gradient ap dao actor.
+    """Sau chuan hoa, cap ban nhanh va cap ban cham phai co phan thuong
+    cung bac do lon (truoc chuan hoa lech toi 4 bac).
     """
     env = make_env()
     env.reset(seed=6)
@@ -214,10 +199,10 @@ def test_tat_chuan_hoa_thi_quay_ve_thang_cu():
 
 
 # --------------------------------------------------------------------------- #
-# [V2-4] Tin hieu cap kho trong quan sat
+# Tin hieu cap kho trong quan sat
 # --------------------------------------------------------------------------- #
 def test_quan_sat_chua_muc_su_dung_suc_chua():
-    """[V2-4] Ham thuong phat tran kho theo TONG ton kho ca kho, nen quan sat
+    """Ham thuong phat tran kho theo TONG ton kho ca kho, nen quan sat
     bat buoc phai chua thong tin do, neu khong moi truong mat tinh Markov.
     """
     env = make_env()
@@ -310,7 +295,7 @@ def test_reset_lap_lai_duoc():
 
 
 def test_info_co_du_lieu_cap_kho_cho_truc_quan():
-    """[V2-7] App Streamlit can cac truong nay de ve mo phong tung ngay."""
+    """App Streamlit can cac truong nay de ve mo phong tung ngay."""
     env = make_env()
     env.reset(seed=13)
     _, _, _, _, info = env.step(env.action_space.sample())
@@ -319,10 +304,10 @@ def test_info_co_du_lieu_cap_kho_cho_truc_quan():
 
 
 # --------------------------------------------------------------------------- #
-# [V3-1] Chia 3 mien train / val / test
+# Chia 3 mien train / val / test
 # --------------------------------------------------------------------------- #
 def test_ba_mien_train_val_test_khong_chong_lan():
-    """[V3-1] train < val < test, khong ngay nao bi dung 2 lan."""
+    """train < val < test, khong ngay nao bi dung 2 lan."""
     L = 40  # episode_length cua CFG
     env_tr = make_env(split_day=100, val_day=150, mode="train")
     env_va = make_env(split_day=100, val_day=150, mode="val")
@@ -346,7 +331,7 @@ def test_val_day_mac_dinh_bang_split_day_tuong_thich_nguoc():
 
 
 # --------------------------------------------------------------------------- #
-# [V3-2] Chi phi thieu hang theo gia ban that
+# Chi phi thieu hang theo gia ban that
 # --------------------------------------------------------------------------- #
 def test_cp_th_pair_mac_dinh_la_hang_so_khi_tat_gia_that():
     env = make_env()
@@ -354,9 +339,8 @@ def test_cp_th_pair_mac_dinh_la_hang_so_khi_tat_gia_that():
 
 
 def test_cp_th_pair_theo_gia_khi_bat_use_real_price_stockout():
-    """[V3-2] Cap gia cao phai co don gia thieu hang cao hon cap gia thap,
-    va reward_norm_pair van quy duoc SKU dat/re ve cung thang do (khong can
-    thiet ke lai co che chuan hoa da co san o [V2-2])."""
+    """Cap gia cao phai co don gia thieu hang cao hon cap gia thap,
+    va reward_norm_pair van quy duoc SKU dat/re ve cung thang do."""
     env = make_env()
     gia = np.linspace(1.0, 50.0, env.n_pairs).astype(np.float32)
     env2 = make_env(price_per_pair=gia, use_real_price_stockout=True,
@@ -366,7 +350,7 @@ def test_cp_th_pair_theo_gia_khi_bat_use_real_price_stockout():
     assert np.all(env2.cp_th_pair >= 0.5)                  # san cp_th_min
     assert env2.cp_th_pair[-1] > env2.cp_th_pair[0]         # cap mac tien hon -> don gia cao hon
 
-    # ty le lech gan chuan hoa van nho hon truoc chuan hoa, dung y [V2-2]
+    # ty le lech gan chuan hoa van nho hon truoc chuan hoa
     env2.reset(seed=20)
     _, _, _, _, info = env2.step(np.zeros(env2.n_pairs, dtype=np.int64))
     tho = np.abs(info["local_rewards"])
@@ -375,10 +359,9 @@ def test_cp_th_pair_theo_gia_khi_bat_use_real_price_stockout():
 
 
 def test_phat_sla_khong_ty_le_theo_gia():
-    """[V3-3] phi_phat_dv phai dung cp_th CO DINH, KHONG dung cp_th_pair -
+    """phi_phat_dv phai dung cp_th CO DINH, KHONG dung cp_th_pair -
     "phai dat 85% fill rate" la muc tieu quan tri, khong nen ty le theo gia
-    SKU. Neu tinh sai (dung cp_th_pair), tat gia that (cp_th_pair nho) se lam
-    hinh phat SLA yeu di dung bang ty le gia giam - day la bug da gap phai."""
+    SKU; dung cp_th_pair thi phat SLA yeu di theo ty le gia."""
     gia_thap = np.full(12, 1.0, dtype=np.float32)   # cp_th_pair ~ 1.0*0.3=0.3 (duoi san)
     env = make_env(price_per_pair=gia_thap, use_real_price_stockout=True,
                   margin_ratio=0.3, cp_th_min=0.5, muc_dv=0.85)
@@ -395,12 +378,11 @@ def test_phat_sla_khong_ty_le_theo_gia():
 
 
 # --------------------------------------------------------------------------- #
-# [V3-4] Tin hieu giam gia trong quan sat
+# Tin hieu giam gia trong quan sat
 # --------------------------------------------------------------------------- #
 def test_tin_hieu_giam_gia_khong_bat_neu_thieu_co_include_price_signal():
-    # [P0-7] price_signal_dim chi bat khi config.include_price_signal=True,
-    # khong con suy ra tu viec truyen price_per_pair/price_series hay khong -
-    # tranh am tham doi obs_per_pair (xem config.yaml, muc [P0-7]).
+    # price_signal_dim chi bat khi config.include_price_signal=True, khong phu
+    # thuoc viec co truyen du lieu gia hay khong.
     env_khong_gia = make_env()
     env_co_du_lieu_gia = make_env(
         price_per_pair=np.full(12, 5.0, dtype=np.float32),
@@ -573,7 +555,7 @@ def test_paired_test_dau_va_khoang_tin_cay():
 
 
 # --------------------------------------------------------------------------- #
-# [P4-1] Baseline tinh chinh theo nhom quy mo cau
+# Baseline tinh chinh theo nhom quy mo cau
 # --------------------------------------------------------------------------- #
 def test_tham_so_baseline_theo_nhom_trai_dung_tung_cap():
     from baselines.traditional_policies import (demand_group_index, expand_group_params,
@@ -674,7 +656,7 @@ def test_quan_sat_du_bao_them_2_chieu_va_nam_trong_0_1():
 
 
 def test_base_stock_z_co_dinh_trung_ss():
-    from baselines.traditional_policies import BaseStockActions, SsPolicy, build_env_state
+    from baselines.traditional_policies import BaseStockActions, SsPolicy
     env = make_env()
     st = _trang_thai_chay(env)
     pol = SsPolicy(env.n_pairs, service_level=0.9, lead_time=3.0, q_factor=1.0,
@@ -756,7 +738,6 @@ def test_u4_k_mang_cap_nhat_duoc():
 
 def test_buffer_lay_mau_theo_nhom_giu_tron_nhom():
     from agents.rollout_buffer import RolloutBuffer
-    env = make_env()
     buf = RolloutBuffer(buffer_size=6, obs_per_pair=2, n_pairs=12, group_size=4)
     for t in range(6):
         s = np.zeros((12, 2), dtype=np.float32)
@@ -1006,7 +987,7 @@ def test_khong_bat_nguon_cung_thi_khong_cat_don():
 
 def test_du_bao_lai_phan_ung_voi_soc_tu_ngay_hom_sau(tmp_path):
     pytest.importorskip("lightgbm")
-    from forecast_demand import du_bao_lai, features, fit, targets, sai_so_truot, HORIZONS
+    from forecast_demand import du_bao_lai, features, fit, targets, HORIZONS
     rng = np.random.default_rng(0)
     T, W, S = 120, 2, 2
     P = W * S
@@ -1038,7 +1019,7 @@ def test_du_bao_lai_phan_ung_voi_soc_tu_ngay_hom_sau(tmp_path):
 
 
 # --------------------------------------------------------------------------- #
-# [P5-1] SNAP theo bang cua kho
+# SNAP theo bang cua kho
 # --------------------------------------------------------------------------- #
 def test_snap_chi_hien_co_cua_bang_chua_kho():
     cal = np.zeros((200, 20), dtype=np.float32)

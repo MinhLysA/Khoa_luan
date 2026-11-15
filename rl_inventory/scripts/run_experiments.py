@@ -209,8 +209,6 @@ def evaluate_all(n_eval=30):
     # 1. Cau 1: mo hinh chinh moi seed; Cau 4: he so an toan tren nen du bao moi seed
     for s in MAIN_SEEDS:
         danh_gia(f"main_s{s}")
-        buoc(R + f"learning_curve_main_s{s}.png", [R + f"train_log_main_s{s}.csv"],
-             [PY, "scripts/plot_learning_curve.py", "--tag", f"main_s{s}"])
         danh_gia(f"forecast_safety_s{s}", "configs/forecast_safety_factor.yaml")
 
     # 2. Cau 5: zero-shot mo hinh chinh duoi nguon cung chung (khong train lai, so sanh truc tiep)
@@ -258,9 +256,6 @@ def evaluate_all(n_eval=30):
             buoc(R + f"policy_behavior_{tag}.json", [duong_checkpoint(tag)],
                  [PY, "scripts/policy_behavior.py", "--config", RUNS[tag][0],
                   "--checkpoint", duong_checkpoint(tag), "--tag", tag])
-    cmp = [t for t in ABLATIONS if t != "holdout" and not re.search(r"_s\d+$", t) and duong_checkpoint(t)]
-    if "abl_ref" in cmp and len(cmp) > 1:
-        sh([PY, "scripts/plot_learning_curve.py", "--compare", *cmp, "--max_episode", 1000])
 
     # 6. Cau 2: mat hang chua gap (so voi mo hinh cung 1.000 episode va mo hinh chinh da thay ca 30 SKU)
     for tag, out in [("holdout", "holdout_unseen"), ("abl_ref", "holdout_seen_ref"),

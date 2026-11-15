@@ -90,7 +90,7 @@ def make_policies(cfg, env, checkpoint, include_iso=True, include_group=True,
         if name in tuned or name in ("EOQ", "(s,S)", "Newsvendor"):
             pols[name] = build(name, tuned.get(name, {}))
 
-    # [P4-1] Baseline tinh chinh theo nhom quy mo cau (manh hon bo tham so chung)
+    # Baseline tinh chinh theo nhom quy mo cau (manh hon bo tham so chung)
     p = results / "baseline_params_group.json"
     if include_group and p.exists():
         gi = demand_group_index(env.mean_demand)
@@ -98,7 +98,7 @@ def make_policies(cfg, env, checkpoint, include_iso=True, include_group=True,
             if name in defaults:
                 pols[f"{name} theo nhóm"] = build(name, expand_group_params(by_group, gi))
 
-    # [Cung muc phuc vu] Luoi min cua seed chinh (compare_same_service.py)
+    # Cung muc phuc vu: luoi min cua seed chinh (compare_same_service.py)
     p = results / f"same_service_{iso_tag}.json"
     if include_iso and p.exists():
         iso = json.loads(p.read_text(encoding="utf-8"))

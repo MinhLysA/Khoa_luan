@@ -1,13 +1,8 @@
 """
 scripts/tune_baselines.py
 =========================
-[FIX-14] Tim kiem luoi tham so cho ba chinh sach baseline TREN CHINH MOI TRUONG
-MO PHONG, dung mien thoi gian HUAN LUYEN.
-
-Ly do phai co script nay: khoa luan cam ket "tham so baseline duoc toi uu bang
-tim kiem luoi tren chinh moi truong mo phong nham bao dam tinh cong bang cua so
-sanh". Neu baseline bi hardcode (vd service_level = 0.95) thi phan bien
-"anh so voi baseline bi lam yeu" la hoan toan chinh dang va rat kho go.
+Tim kiem luoi tham so cho cac chinh sach baseline tren chinh moi truong mo
+phong (mac dinh mien val, khong bao gio mien test) de so sanh voi IPPO cong bang.
 
 Ket qua luu vao results/baseline_params.json va duoc evaluate.py tu dong nap.
 
@@ -48,9 +43,7 @@ def danh_gia(env, policy, n_episodes, base_seed):
         while True:
             action = policy.get_action(build_env_state(env))
             obs, _, te, tr, info = env.step(action)
-            # [V2-26] Lay chi phi TRUC TIEP tu info (env._calculate_reward) thay
-            # vi tinh lai o day - truoc day hai noi tinh doc lap nen rat de lech
-            # nhau khi sua env. Gio chi con MOT nguon su that.
+            # Chi phi lay thang tu info cua env (mot nguon su that).
             hold  += info["cost_holding"]
             stock += info["cost_stockout"]
             order += info["cost_ordering"]
@@ -67,11 +60,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", type=str, default="config.yaml")
     ap.add_argument("--episodes", type=int, default=3)
-    # [P1-1] Tinh chinh tren mien VAL (mac dinh) - cung mien IPPO dung de chon
-    # checkpoint - thay vi mien train. "train" giu lai de tai lap ket qua cu.
+    # Mac dinh tinh chinh tren mien val, cung mien IPPO dung de chon checkpoint.
     ap.add_argument("--tune_mode", choices=["train", "val"], default="val")
     ap.add_argument("--per_group", action="store_true",
-                    help="[P4-1] Tinh chinh them mot bo tham so rieng cho moi nhom quy mo cau")
+                    help="Tinh chinh them mot bo tham so rieng cho moi nhom quy mo cau")
     ap.add_argument("--passes", type=int, default=1, help="So vong tim kiem theo toa do")
     args = ap.parse_args()
 
@@ -94,9 +86,8 @@ def main():
     LT = env.tg_giao_tb
     seed = 7777
 
-    # [P3-3] Cung tieu chi voi viec chon checkpoint IPPO: chi phi THAP NHAT
-    # trong so cac cau hinh dat fill rate >= muc_dv (85%) tren mien tinh chinh.
-    # Neu khong cau hinh nao dat, lay cau hinh co fill rate cao nhat.
+    # Cung tieu chi chon checkpoint IPPO: chi phi thap nhat trong so cau hinh dat
+    # fill >= muc_dv; khong cau hinh nao dat thi lay fill cao nhat.
     luoi = {
         "EOQ": (EOQPolicy, [dict(q_factor=qf, lead_time=lt, ordering_cost=env.cp_dh,
                                  holding_cost=env.cp_lk)
@@ -112,7 +103,7 @@ def main():
                                           for cr, lt in itertools.product(
                                               CR_LUOI,
                                               [1.0, LT, 3.0, 4.0])]),
-        # [Biet suc chua] (s,S) biet suc chua: them kappa vao luoi cua (s,S)
+        # (s,S) biet suc chua: them kappa vao luoi cua (s,S)
         "(s,S) biết sức chứa": (CapacityAwareSs, [
             dict(service_level=sl, q_factor=qf, lead_time=lt, kappa=kp,
                  ordering_cost=env.cp_dh, holding_cost=env.cp_lk)
@@ -123,7 +114,7 @@ def main():
     an = {"ordering_cost", "holding_cost", "stockout_cost", "forecast", "sigma"}
     results_dir = ROOT / paths["results_dir"]
     results_dir.mkdir(parents=True, exist_ok=True)
-    if (results_dir / "forecast_test.npy").exists():       # [Du bao] sau forecast_demand.py
+    if (results_dir / "forecast_test.npy").exists():       # sau forecast_demand.py
         F, sigma = load_forecast(results_dir)
         luoi["Newsvendor dự báo"] = (ForecastNewsvendor, [
             dict(cr_override=float(cr), lead_time=lt, forecast=F, sigma=sigma)
@@ -158,7 +149,7 @@ def main():
 
 
 def tune_theo_nhom(env, luoi, an, results, args, seed, paths):
-    """[P4-1] Baseline MANH HON: moi nhom quy mo cau (4 nhom) co bo tham so
+    """Baseline manh hon: moi nhom quy mo cau (4 nhom) co bo tham so
     rieng, thay vi mot bo chung cho ca 300 cap. Tim kiem theo toa do: xuat
     phat tu bo tham so chung, lan luot toi uu tham so cua tung nhom (giu cac
     nhom khac), cung tieu chi: chi phi thap nhat trong so cau hinh dat fill

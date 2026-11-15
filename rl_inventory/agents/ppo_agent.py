@@ -4,29 +4,14 @@ agents/ppo_agent.py
 IPPO (Independent Multi-Agent PPO) voi chia se tham so hoan toan:
 mot bo mang Actor-Critic duy nhat dung chung cho toan bo n_pairs tac tu.
 
-PHIEN BAN v2 - sua cac nguyen nhan chinh khien huan luyen khong hoi tu:
+Actor va Critic la hai mang rieng, moi mang co optimizer va cat gradient rieng
+(neu dung chung, gradient value loss lon gap hang tram lan se lan at actor).
+Critic hoc tren return da chuan hoa (kieu PopArt rut gon), co value clipping.
 
-  [V2-8]  TACH ACTOR VA CRITIC THANH HAI MANG RIENG.
-          Ban cu dung chung feature_net. Value loss co do lon ~1.100 con policy
-          loss ~0,004; gradient tu value loss lon gap ~290 lan. Vi
-          clip_grad_norm_ ap cho TOAN BO tham so mang (chuan tong ~28 > 0,5),
-          moi gradient bi nhan 0,018 -> lr_actor hieu dung tut tu 1e-4 xuong
-          ~1,8e-6. Do la ly do entropy dung yen o muc toi da luc dau roi sup
-          ve 0 mot cach that thuong sau do. Tach mang la cach sua trieu de.
-
-  [V2-9]  CAT GRADIENT RIENG cho actor va critic.
-
-  [V2-10] CHUAN HOA MUC TIEU GIA TRI (value normalization, kieu MAPPO/PopArt
-          rut gon). Critic hoc tren return DA CHUAN HOA bang trung binh/do lech
-          chuan truot; khi tra ve moi truong thi khu chuan hoa. Giu value loss
-          o do lon O(1) bat ke thang do chi phi.
-
-  [V2-11] VALUE CLIPPING (tuy chon) de mot update khong keo critic di qua xa.
-
-MO RONG (deu sau co trong ppo:, tat mac dinh):
-  [He so an toan] action_mode: base_stock - hanh dong la chi so he so an toan z.
-  [Critic theo kho] critic_context: warehouse - Critic thay them ngu canh cac SKU cung kho.
-  [Muc chia se tham so] param_groups: K - K bo trong so thay vi mot, cap i dung bo cua nhom no.
+Tuy chon trong ppo: (tat mac dinh):
+  action_mode: base_stock - hanh dong la chi so he so an toan z.
+  critic_context: warehouse - Critic thay them ngu canh cac SKU cung kho.
+  param_groups: K - K bo trong so thay vi mot, cap i dung bo cua nhom no.
 """
 
 import numpy as np
@@ -56,7 +41,7 @@ def _mlp(in_dim: int, hidden: int, out_dim: int, out_gain: float) -> nn.Sequenti
 
 
 class GroupedMLP(nn.Module):
-    """[Muc chia se tham so] MLP 2 lop an voi K bo trong so doc lap; group_of[i] la nhom cua cap i.
+    """MLP 2 lop an voi K bo trong so doc lap; group_of[i] la nhom cua cap i.
     Dau vao (..., n_pairs, in_dim): tinh bang einsum tren lo co cau truc, tranh
     phai tao mot ma tran trong so rieng cho tung mau."""
 
@@ -81,7 +66,7 @@ class GroupedMLP(nn.Module):
 
 
 class ContextCritic(nn.Module):
-    """[Critic theo kho] V_i = MLP([o_i, c_w]). c_w = [TB, max] theo SKU cua h(o_j) trong cung
+    """V_i = MLP([o_i, c_w]). c_w = [TB, max] theo SKU cua h(o_j) trong cung
     kho, nen bat bien khi hoan vi SKU. Dau vao phai du tron nhom n_skus quan sat."""
 
     def __init__(self, obs_dim: int, n_skus: int, hidden: int, ctx_dim: int = 64):
@@ -99,7 +84,7 @@ class ContextCritic(nn.Module):
 
 
 def pair_groups(k: int, env) -> np.ndarray:
-    """[Muc chia se tham so] Anh xa cap -> nhom: 1 mang chung, 4 nhom cau, 1 mang/kho, 1 mang/cap."""
+    """Anh xa cap -> nhom: 1 mang chung, 4 nhom cau, 1 mang/kho, 1 mang/cap."""
     if k == 4:
         return demand_group_index(env.mean_demand)
     if k == env.n_warehouses:
@@ -110,7 +95,7 @@ def pair_groups(k: int, env) -> np.ndarray:
 
 
 class ValueNormalizer:
-    """[V2-10] Chuan hoa muc tieu gia tri bang trung binh/phuong sai truot."""
+    """Chuan hoa muc tieu gia tri bang trung binh/phuong sai truot."""
 
     def __init__(self, beta: float = 0.999, eps: float = 1e-5):
         self.mean = 0.0
@@ -147,7 +132,7 @@ class ValueNormalizer:
 
 
 class SharedActorCriticNetwork(nn.Module):
-    """[V2-8] Actor va Critic la HAI mang doc lap (van chia se giua cac tac tu)."""
+    """Actor va Critic la hai mang doc lap (chia se giua cac tac tu)."""
 
     def __init__(self, obs_per_pair: int, n_action_levels: int, hidden_dim: int = 128,
                  shared_trunk: bool = False, n_pairs: int = 0,
@@ -157,9 +142,7 @@ class SharedActorCriticNetwork(nn.Module):
         self.n_action_levels = n_action_levels
         self.shared_trunk = shared_trunk
         if shared_trunk:
-            # [P2-7] ABLATION: tai hien kien truc v1 - Actor va Critic DUNG CHUNG
-            # than mang (2 lop an), chi khac lop dau ra. Dung de chung minh
-            # bang thuc nghiem vi sao [V2-8] phai tach hai mang.
+            # Ablation: Actor va Critic dung chung than mang (2 lop an), chi khac lop dau ra.
             trunk = _mlp(obs_per_pair, hidden_dim, 1, out_gain=1.0)[:-1]  # 2 lop an + Tanh
             self.actor = nn.Sequential(trunk, nn.Linear(hidden_dim, n_action_levels))
             self.critic = nn.Sequential(trunk, nn.Linear(hidden_dim, 1))
@@ -202,7 +185,7 @@ class PPOAgent:
         if str(device).startswith("cuda") and not torch.cuda.is_available():
             device = "cpu"
         self.device = torch.device(device)
-        self.lagrange_env = None                  # [Phat theo tung cap] moi truong train, luu lambda kem checkpoint
+        self.lagrange_env = None                  # env train, luu lambda kem checkpoint
 
         cfg = config or {}
         self.lr_actor        = float(cfg.get("lr_actor", 3.0e-4))
@@ -235,7 +218,7 @@ class PPOAgent:
             shared_trunk=self.shared_trunk, n_pairs=n_pairs, param_groups=self.param_groups,
             context_skus=int(cfg.get("warehouse_skus", 30)) if context else 0).to(self.device)
 
-        # [He so an toan] Buffer luu chi so z; env.step nhan muc dat da quy doi qua env_action()
+        # Buffer luu chi so z; env.step nhan muc dat da quy doi qua env_action()
         self.to_env = None
         if cfg.get("action_mode", "direct") == "base_stock":
             self.to_env = BaseStockActions(n_pairs, **cfg["base_stock"])
@@ -243,11 +226,9 @@ class PPOAgent:
                 raise ValueError("so muc z phai bang so muc hanh dong cua moi truong")
 
         if self.shared_trunk:
-            # [P2-7] Nhu v1: MOT optimizer, MOT lan cat gradient cho toan mang.
             self.opt_actor  = optim.Adam(self.network.parameters(), lr=self.lr_actor, eps=1e-5)
             self.opt_critic = None
         else:
-            # [V2-9] Hai optimizer rieng -> cat gradient doc lap
             self.opt_actor  = optim.Adam(self.network.actor.parameters(),  lr=self.lr_actor,  eps=1e-5)
             self.opt_critic = optim.Adam(self.network.critic.parameters(), lr=self.lr_critic, eps=1e-5)
 
@@ -255,7 +236,7 @@ class PPOAgent:
 
     # ------------------------------------------------------------------ #
     def set_groups(self, groups: np.ndarray):
-        """[Muc chia se tham so] Gan cap -> nhom; luu trong state_dict nen nap checkpoint tu khoi phuc."""
+        """Gan cap -> nhom; luu trong state_dict nen nap checkpoint tu khoi phuc."""
         g = torch.as_tensor(groups, dtype=torch.long, device=self.device)
         self.network.actor.group_of.copy_(g)
         self.network.critic.group_of.copy_(g)
@@ -303,7 +284,7 @@ class PPOAgent:
                              (1.0 - (v_true - v_pred).var() / var_true).item())
         metrics["explained_variance"] = explained_var
 
-        # [V2-10] Cap nhat thong ke chuan hoa gia tri TRUOC khi hoc
+        # Cap nhat thong ke chuan hoa gia tri truoc khi hoc
         if self.value_norm is not None:
             self.value_norm.update(fc["returns"])
 
@@ -341,8 +322,7 @@ class PPOAgent:
                 value_loss = self.vf_coef * value_loss
 
                 if self.shared_trunk:
-                    # [P2-7] Mot buoc toi uu chung. Van do rieng chuan gradient
-                    # cua tung loss (tren than chung) de thay su chenh lech.
+                    # Mot buoc toi uu chung; van do rieng chuan gradient cua tung loss.
                     self.opt_actor.zero_grad(set_to_none=True)
                     policy_loss.backward(retain_graph=True)
                     gn_a = float(torch.norm(torch.stack([
@@ -356,7 +336,6 @@ class PPOAgent:
                     nn.utils.clip_grad_norm_(self.network.parameters(), self.max_grad_norm)
                     self.opt_actor.step()
                 else:
-                    # ---- [V2-9] Hai buoc toi uu rieng ------------------
                     self.opt_actor.zero_grad(set_to_none=True)
                     policy_loss.backward()
                     gn_a = nn.utils.clip_grad_norm_(self.network.actor.parameters(),
@@ -395,11 +374,7 @@ class PPOAgent:
 
     # ------------------------------------------------------------------ #
     def save(self, filepath: str):
-        # [P0-8] Luu them trang thai 2 optimizer (Adam moments) de --resume
-        # trong train.py la mot lan warm-start THAT SU, khong phai khoi tao
-        # lai Adam tu dau. Khong anh huong checkpoint cu: cac noi chi doc
-        # "network"/"value_norm" (evaluate.py, compare_same_service.py, ...) van chay
-        # binh thuong vi khong dong cham toi 2 key moi nay.
+        # Luu ca trang thai Adam de --resume hoc tiep dung dong luong.
         torch.save({"network": self.network.state_dict(),
                     "value_norm": (self.value_norm.state_dict()
                                    if self.value_norm is not None else None),
@@ -416,14 +391,11 @@ class PPOAgent:
             self.network.load_state_dict(blob["network"])
             if env is not None and getattr(env, "lagrange_dim", 0):
                 if blob.get("lagrange") is None:
-                    raise ValueError(f"{filepath} khong co lambda cua mo hinh [Phat theo tung cap]")
+                    raise ValueError(f"{filepath} khong co lambda (lagrange_per_pair)")
                 env.set_lagrange(blob["lagrange"])
             if self.value_norm is not None and blob.get("value_norm"):
                 self.value_norm.load_state_dict(blob["value_norm"])
-            # [P0-8] load_optimizer=False la mac dinh (dung cho evaluate.py,
-            # compare_same_service.py, analyze_scale_groups.py - chi can trong so).
-            # Checkpoint cu (truoc [P0-8]) khong co 2 key nay -> .get() tra
-            # None, bo qua an toan, chi mat dong luong Adam chu khong loi.
+            # Danh gia chi can trong so; chi --resume moi nap optimizer.
             if load_optimizer:
                 if blob.get("opt_actor"):
                     self.opt_actor.load_state_dict(blob["opt_actor"])

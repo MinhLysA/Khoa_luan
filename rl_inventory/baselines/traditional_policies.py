@@ -7,12 +7,8 @@ Ba chinh sach ton kho co dien dung lam moc so sanh.
   2. (s, S)      (Scarf, 1960)
   3. Newsvendor  (Arrow, Harris & Marschak, 1951)
 
-[FIX-4]  Luong dat hang duoc luong tu hoa qua env.qty_to_action(), vi bang muc
-         dat hang nay phu thuoc tung cap khi dung muc dat tuong doi.
-[FIX-14] Moi chinh sach deu co THAM SO TINH CHINH DUOC, de scripts/tune_baselines.py
-         chay grid search tren chinh moi truong mo phong. Ban cu hardcode
-         service_level = 0.95 va lead_time = 2.0, khien so sanh voi RL khong
-         cong bang (khoa luan cam ket baseline duoc toi uu bang tim kiem luoi).
+Luong dat hang duoc luong tu hoa qua env.qty_to_action() (bang muc dat hang
+phu thuoc tung cap). Moi tham so deu tinh chinh duoc bang scripts/tune_baselines.py.
 
 Giao dien chung:
     policy.get_action(env_state) -> np.ndarray (n_pairs,) chi so hanh dong
@@ -20,9 +16,9 @@ trong do env_state phai chua: inventory, demand_history, pipeline_orders,
 qty_to_action (callable), mean_demand.
 
 Bo sung de so sanh cung thong tin voi IPPO:
-  [Biet suc chua] CapacityAwareSs: (s,S) biet suc chua kho, cat don khi vuot phan con trong.
-  [Du bao] ForecastNewsvendor: order-up-to theo du bao ngoai (du bao roi toi uu).
-  [He so an toan] BaseStockActions: RL chon he so an toan z thay vi muc dat hang.
+  CapacityAwareSs: (s,S) biet suc chua kho, cat don khi vuot phan con trong.
+  ForecastNewsvendor: order-up-to theo du bao ngoai (du bao roi toi uu).
+  BaseStockActions: RL chon he so an toan z thay vi muc dat hang.
 """
 
 import numpy as np
@@ -122,7 +118,7 @@ class SsPolicy(BasePolicy):
 
 
 class CapacityAwareSs(SsPolicy):
-    """[Biet suc chua] (s,S) biet suc chua: phan don cua moi kho bi co ty le khi tong don
+    """(s,S) biet suc chua: phan don cua moi kho bi co ty le khi tong don
     vuot phan con trong kappa * suc_chua - (ton kho + hang dang ve) cua kho do."""
 
     def __init__(self, n_pairs: int, kappa: float = 1.0, **kwargs):
@@ -179,7 +175,7 @@ class NewsvendorPolicy(BasePolicy):
 
 class ForecastNewsvendor(BasePolicy):
     """
-    [Du bao] Du bao roi toi uu: S = mu_{L+1} + z * sigma * sqrt(L+1), voi mu_{L+1} la
+    Du bao roi toi uu: S = mu_{L+1} + z * sigma * sqrt(L+1), voi mu_{L+1} la
     tong du bao L+1 ngay (ngay ngoai 3 ngay du bao lay gia tri ngay thu 3).
 
     forecast (T, n_pairs, 3) va sigma (T, n_pairs) tra theo env_state["day"];
@@ -222,9 +218,9 @@ def build_env_state(env) -> Dict[str, Any]:
 
 
 class BaseStockActions:
-    """[He so an toan] Hanh dong cua tac tu la chi so trong z_levels; dung lai dung logic
+    """Hanh dong cua tac tu la chi so trong z_levels; dung lai dung logic
     SsPolicy de doi z thanh muc dat that. q_factor = 0: order-up-to thuan tuy.
-    [He so an toan tren nen du bao] du_bao=True: dung logic ForecastNewsvendor, can env.include_forecast."""
+    du_bao=True (he so an toan tren nen du bao): dung logic ForecastNewsvendor, can env.include_forecast."""
 
     def __init__(self, n_pairs: int, z_levels, lead_time: float = 3.0,
                  q_factor: float = 0.0, ordering_cost: float = 5.0, holding_cost: float = 1.0,

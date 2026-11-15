@@ -122,7 +122,6 @@ rl_inventory/
 │   ├── sensitivity.py            độ nhạy đơn giá chi phí
 │   ├── robustness.py             độ bền zero-shot (sức chứa, lead time, nhu cầu ±20%)
 │   ├── build_results.py          sinh results/KET_QUA.txt (theo 5 câu hỏi) + bảng tra tên
-│   ├── plot_learning_curve.py    đường học
 │   └── data_preprocessing.py     tiền xử lý M5
 ├── app/                          Streamlit, mcp_server.py
 ├── data/processed/               dữ liệu đã xử lý

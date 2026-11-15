@@ -482,9 +482,5 @@ def chart(fig, height: int = 380):
     st.plotly_chart(style_fig(fig, height), theme="streamlit", config={"displayModeBar": False})
 
 
-def policy_color(name: str) -> str:
-    return TEAL if name == "IPPO" else ORANGE
-
-
 def no_data(what: str):
     st.info(f"Chưa có dữ liệu: {what}")

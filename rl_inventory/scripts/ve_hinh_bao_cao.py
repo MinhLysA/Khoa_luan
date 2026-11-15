@@ -23,7 +23,7 @@ MEDIA = ROOT.parent / "Report KLTN" / "media"
 SEEDS = ("42", "1", "2")
 
 # Bang mau phan loai da kiem dinh mu mau (thu tu co dinh); xam cho doi chung khi chi can lam noi IPPO
-XANH, CAM, NGOC, VANG, HONG, LUC, TIM = "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6"
+XANH, CAM, NGOC, VANG, LUC, TIM = "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#008300", "#6250d6"
 XAM, CHU = "#a3a29c", "#52514e"
 plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "font.size": 10,
                      "axes.titlesize": 11, "axes.edgecolor": CHU, "savefig.dpi": 200})
@@ -63,8 +63,13 @@ def duong_cong_hoc():
     luu(fig, "duong_cong_hoc.png")
 
 
+def bang_tong_hop(tag):
+    d = json.loads((RES / f"summary_{tag}.json").read_text(encoding="utf-8"))
+    return pd.DataFrame(d["summary"]).set_index("policy")
+
+
 def so_sanh_baseline():
-    bang = [pd.read_csv(RES / f"baseline_comparison_main_s{s}.csv").set_index("policy") for s in SEEDS]
+    bang = [bang_tong_hop(f"main_s{s}") for s in SEEDS]
     ippo = pd.concat([b.loc[["IPPO"]] for b in bang]).mean(numeric_only=True)
     goc = bang[0].drop(index=["IPPO", "Newsvendor dự báo"])   # NV du bao khac loai thong tin, so o Cau 4
     goc.loc["IPPO"] = ippo
@@ -103,7 +108,7 @@ def so_sanh_baseline():
 
 def danh_doi():
     bien = json.loads((RES / "baseline_frontier.json").read_text(encoding="utf-8"))
-    bang = pd.read_csv(RES / "baseline_comparison_main_s42.csv").set_index("policy")
+    bang = bang_tong_hop("main_s42")
     fig, ax = plt.subplots(figsize=(8.5, 5.6))
     # Duong bien: cau hinh khong bi troi tren mien xac thuc, ve chi phi va ty le dap ung tren mien kiem thu
     for ten, m in [("(s,S)", CAM), ("Newsvendor", NGOC), ("Newsvendor dự báo", TIM)]:

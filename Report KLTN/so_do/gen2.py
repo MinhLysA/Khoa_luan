@@ -67,14 +67,6 @@ class Page:
                "fontColor=#FFFFFF;fontSize=13;")
         self.text(x + 42, y + 8, w - 50, 30, f"<b>{title}</b>", size=14, color=NAVY)
 
-    def layer(self, x, y, w, h, title, desc, fill, stroke=NAVY):
-        self.rect(x, y, w, h, fill=fill, stroke=stroke, extra="strokeWidth=2.5;arcSize=3;")
-        self.text(x + 20, y + 8, w - 40, 32, f"<b>{title}</b>", size=19, color="#111111")
-        self.text(x + 20, y + 38, w - 40, 22, desc, size=13, color="#333333")
-
-    def up(self, cx, y):
-        return self.v(cx - 16, y, 32, 24, "", "triangle;direction=north;html=1;fillColor=#3D4F66;strokeColor=none;")
-
     # ---- cạnh nối vào hình, giữ liên kết khi kéo thả
     def link(self, src, tgt, p1, p2, label="", color=NAVY, extra="", pts=None):
         def frac(cid, p):
@@ -162,7 +154,7 @@ def trang1():
         p.icon(x, 512, "robot", 44)
         p.text(x - 18, 557, 80, 18, f"<b>{t}</b>", size=11.5, extra="align=center;")
     p.text(680, 515, 60, 40, "<b>⋯</b>", size=24, color=NAVY, extra="align=center;")
-    pol = p.hcard(520, 592, 340, 100, "share", "Chính sách dùng chung",
+    p.hcard(520, 592, 340, 100, "share", "Chính sách dùng chung",
                   "Actor π<sub>θ</sub> chọn mức đặt · Critic V<sub>φ</sub><br>một bộ trọng số cho cả 300 tác tử",
                   fill=NAVY, stroke=NAVY, color="#FFFFFF", s=50)
     agg = p.hcard(1000, 480, 340, 95, "chart", "Lớp tổng hợp báo cáo",

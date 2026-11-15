@@ -8,10 +8,8 @@ import qrcode
 from lxml import etree
 from PIL import Image
 from pptx import Presentation
-from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
-from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
+from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
@@ -22,9 +20,7 @@ REPO_URL = "https://github.com/MinhLysA/Khoa_luan"
 
 # Bảng màu lấy từ khung nền Khoa CNTT: tím mận làm chủ đạo, cam hổ phách làm điểm nhấn
 PURPLE = RGBColor(0x4A, 0x1A, 0x45)   # tím mận đậm: tiêu đề, khối chính
-PLUM_MID = RGBColor(0x7A, 0x3B, 0x6E)  # tím mận vừa: biểu tượng phụ
 ORANGE = RGBColor(0xE0, 0x81, 0x2A)   # cam hổ phách: số nổi bật, IPPO
-TINT = RGBColor(0xF7, 0xF1, 0xF6)     # nền thẻ tím rất nhạt
 TEXT = RGBColor(0x2A, 0x2A, 0x2A)
 MUTED = RGBColor(0x66, 0x66, 0x66)
 GREY_BAR = RGBColor(0xCD, 0xBF, 0xCB)
@@ -144,37 +140,6 @@ def add_par(tf, segments, size=BODY, align=PP_ALIGN.JUSTIFY, bullet=False, after
         bc = etree.SubElement(pPr, qn("a:buChar"))
         bc.set("char", "–")
     return p
-
-
-def card(x, y, w, h, name, fill=TINT, line=None):
-    c = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
-    c.name = name
-    c.adjustments[0] = 0.08
-    c.fill.solid()
-    c.fill.fore_color.rgb = fill
-    if line is None:
-        c.line.fill.background()
-    else:
-        c.line.color.rgb = line
-        c.line.width = Pt(2)
-    c.shadow.inherit = False
-    tf = c.text_frame
-    tf.word_wrap = True
-    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    tf.margin_left = tf.margin_right = Inches(0.15)
-    tf.margin_top = tf.margin_bottom = Inches(0.08)
-    return c, tf
-
-
-def arrow(x1, y1, x2, y2, name):
-    ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
-    ln.name = name
-    ln.line.color.rgb = ORANGE
-    ln.line.width = Pt(4)
-    tail = etree.SubElement(ln.line._get_or_add_ln(), qn("a:tailEnd"))
-    tail.set("type", "triangle")
-    tail.set("w", "med")
-    tail.set("len", "med")
 
 
 # ---------- bố cục (theo poster mẫu của Khoa: dải băng tiêu đề, không đánh số) ----------
