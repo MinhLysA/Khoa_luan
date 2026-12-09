@@ -8,7 +8,7 @@ val_day) de chon checkpoint, test [val_day, T) de bao cao. Phan thuong chuan
 hoa theo don vi chi phi rieng cua tung cap.
 
 Tuy chon (tat mac dinh, mo hinh chinh 44 chieu): include_forecast (2 chieu du
-bao tu results/forecast_*.npy), lagrange_per_pair (he so phat lambda_i rieng
+bao tu <forecast_dir, mac dinh results>/forecast_*.npy), lagrange_per_pair (he so phat lambda_i rieng
 tung cap, cap nhat bang PID), supply_cover (nguon cung chung cho moi mat hang).
 """
 
@@ -23,9 +23,15 @@ def load_forecast(results_dir=None):
     """Ghep du bao ba mien theo chi so ngay that -> (F, sigma):
     F (T, n_pairs, 3): du bao cau ngay t, t+1, t+2, chi dung du lieu toi t-1.
     sigma (T, n_pairs): do lech chuan sai so du bao 28 ngay truoc t."""
-    d = Path(results_dir) if results_dir else Path(__file__).resolve().parent.parent / "results"
+    d = Path(__file__).resolve().parent.parent / (results_dir or "results")   # tuong doi -> theo goc du an
     F = np.concatenate([np.load(d / f"forecast_{m}.npy") for m in ("train_oof", "val", "test")])
     return F.astype(np.float32), np.load(d / "forecast_sigma.npy").astype(np.float32)
+
+
+def cot_snap(stores):
+    """Cot SNAP cua tung kho trong calendar_features (0..2 = CA/TX/WI). Kho ngoai 3 bang cua M5
+    (Favorita: EC_<so cua hang>) dung cot 0, noi bo du lieu do dat ngay linh luong."""
+    return [{"CA": 0, "TX": 1, "WI": 2}.get(str(s).split("_")[0], 0) for s in stores]
 
 
 class MultiWarehouseInventoryEnv(gym.Env):
@@ -203,7 +209,10 @@ class MultiWarehouseInventoryEnv(gym.Env):
             self.event_gap = gap
         self.forecast_dim = 2 if self.config.get("include_forecast", False) else 0
         if self.forecast_dim:
-            self.forecast, self.forecast_sigma = forecast or load_forecast()
+            self.forecast, self.forecast_sigma = forecast or load_forecast(self.config.get("forecast_dir"))
+            if demand_data is not None and len(self.forecast) != demand_data.shape[0]:
+                raise ValueError(f"Du bao co {len(self.forecast)} ngay, du lieu co {demand_data.shape[0]}: "
+                                 "sai forecast_dir?")
         # Nguon cung chung: san luong ngay moi mat hang gioi han tren toan mang, thieu thi
         # chia theo ty le don. supply_hide_obs giu 44 chieu de danh gia zero-shot mo hinh chinh.
         self.supply_cover = self.config.get("supply_cover")
@@ -238,9 +247,7 @@ class MultiWarehouseInventoryEnv(gym.Env):
             if len(stores) != self.n_warehouses:
                 raise ValueError(f"warehouse_stores co {len(stores)} kho, "
                                  f"can {self.n_warehouses}")
-            bang = [str(s).split("_")[0] for s in stores]
-            mask = np.array([[b == x for x in ("CA", "TX", "WI")] for b in bang],
-                            dtype=np.float32)
+            mask = np.eye(3, dtype=np.float32)[cot_snap(stores)]
             self._snap_mask = np.repeat(mask, self.n_skus, axis=0)
             c0 = self.obs_groups["calendar"][0] + 7          # sau 7 chieu thu
             self._snap_cols = slice(c0, c0 + 3)
@@ -252,6 +259,10 @@ class MultiWarehouseInventoryEnv(gym.Env):
         self.nguon_cung = (self.supply_cover * self.mean_demand.reshape(
             self.n_warehouses, self.n_skus).sum(axis=0) if self.supply_cover else None)
         self.ty_le_cung = np.ones(self.n_skus, dtype=np.float32)
+        # Dut gay chuoi cung ung (chi dung khi danh gia, giu nguyen so chieu quan sat), theo ngay
+        # that [tu_ngay, tu_ngay + so_ngay): ty_le_giao < 1 -> nha cung cap chi giao phan do cua moi
+        # don, phan con lai bi huy; ngung_giao -> hang dang tren duong dung lai, khong ve kho.
+        self.gian_doan = self.config.get("gian_doan")
 
         # Danh gia tren toan bo mien test [val_day, T); chi thoi gian giao hang ngau nhien.
         self.test_full_horizon = bool(self.config.get("test_full_horizon", False))
@@ -357,9 +368,14 @@ class MultiWarehouseInventoryEnv(gym.Env):
             self.ty_le_cung = np.minimum(self.nguon_cung / np.maximum(don.sum(axis=0), 1e-6),
                                          1.0).astype(np.float32)
             order_qty = (don * self.ty_le_cung).reshape(-1)
+        dut_gay = self._dang_dut_gay()
+        if dut_gay:
+            order_qty = order_qty * float(self.gian_doan.get("ty_le_giao", 1.0))
+        ngung_giao = dut_gay and bool(self.gian_doan.get("ngung_giao", False))
 
         # -- B2: Nhan hang tu pipeline --------------------------------------
-        hang_ve = self.pipeline_orders[0].copy()
+        hang_ve = (np.zeros(self.n_pairs, dtype=np.float32) if ngung_giao
+                   else self.pipeline_orders[0].copy())
 
         # Chi tu choi phan hang moi vuot dung luong con trong; ton kho cu khong bi giam.
         inv_before_wh = self.inventory.reshape(self.n_warehouses, self.n_skus)
@@ -380,9 +396,10 @@ class MultiWarehouseInventoryEnv(gym.Env):
         self.inventory = (inv_before_wh + accepted_wh).reshape(-1).astype(np.float32)
         overflow = rejected_wh.reshape(-1).astype(np.float32)
 
-        # -- B3: Dich pipeline, ghi don hang moi ----------------------------
-        self.pipeline_orders = np.roll(self.pipeline_orders, shift=-1, axis=0)
-        self.pipeline_orders[-1] = 0.0
+        # -- B3: Dich pipeline, ghi don hang moi (ngung giao: hang dung yen) -
+        if not ngung_giao:
+            self.pipeline_orders = np.roll(self.pipeline_orders, shift=-1, axis=0)
+            self.pipeline_orders[-1] = 0.0
         lead_times = self.np_random.integers(
             self.tg_giao_min, self.tg_giao_max + 1, size=self.n_pairs)
         np.add.at(self.pipeline_orders,
@@ -484,6 +501,13 @@ class MultiWarehouseInventoryEnv(gym.Env):
         return self._get_observation(), scaled_reward, terminated, truncated, info
 
     # ------------------------------------------------------------------ #
+    def _dang_dut_gay(self) -> bool:
+        if not self.gian_doan:
+            return False
+        ngay = self.start_day + self.current_step
+        tu = int(self.gian_doan["tu_ngay"])
+        return tu <= ngay < tu + int(self.gian_doan["so_ngay"])
+
     def set_lagrange(self, state):
         """Dat trang thai PID (lambda, tong sai so, sai so truoc) lam diem xuat phat."""
         self._lag0 = tuple(np.array(x, dtype=np.float32) for x in state)

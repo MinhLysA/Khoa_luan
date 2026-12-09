@@ -472,7 +472,7 @@ tử IPPO → Quyết định bổ sung hàng → Chi phí & mức phục vụ �
 **Trả lời ngắn.** MCP là giao thức chuẩn để một mô hình ngôn ngữ lớn (LLM) gọi công
 cụ bên ngoài. Nhóm đã tìm hiểu và làm một **prototype** (`app/mcp_server.py`), để
 minh họa luồng điều phối — **không phải nội dung chính** của khóa luận (trình bày ở
-Phụ lục B).
+Chương 3, mục "Lớp giao tiếp ngôn ngữ qua MCP").
 
 **Trả lời các câu hỏi điều phối theo đúng luồng Context → Task → Action/Tool →
 thực hiện → kết quả:**
@@ -709,9 +709,11 @@ Bảng "Kết quả khi các kho dùng chung nguồn cung".
 
 ---
 
-## Phần VI — Câu phản biện khó, trả lời bằng số (cập nhật 05/11/2026, sau nv_lai)
+## Phần VI — Câu phản biện khó, trả lời bằng số (cập nhật 03/12/2026, đợt cải tiến)
 
-Số lấy từ `rl_inventory/results/KET_QUA.txt` (mục ghi trong ngoặc). Nguyên tắc: nêu ưu điểm trước, điểm yếu thì nói thẳng kèm nguyên nhân và giới hạn kết luận.
+Số lấy từ `rl_inventory/results/KET_QUA.txt` (mục ghi trong ngoặc; mục 8 = đợt cải tiến 12/2026, mục 9 = bộ đối chứng Favorita). Nguyên tắc: nêu ưu điểm trước, điểm yếu thì nói thẳng kèm nguyên nhân, cách đã kiểm soát và giới hạn kết luận. Ô ghi **[mục 8x]** là số sẽ điền khi có kết quả đợt cải tiến (hạn 31/12).
+
+**Câu mở đầu khi bị hỏi "điểm mạnh là gì" (30 giây):** PS-IPPO mạnh nhất khi hệ thống bị xáo trộn hoặc bị ràng buộc. (1) Cùng mức phục vụ: rẻ hơn mọi chính sách cổ điển 7,3–16,3% ở 3/3 seed, giữ ở 36/36 bộ đơn giá. (2) Sốc cầu: lợi thế tăng theo cường độ, ×3 thì rẻ hơn (s,S)/Newsvendor 28% và rẻ hơn cả Newsvendor dự báo 7,5%; sụt rồi hồi phục thì giữ fill 90,8% khi cổ điển rơi xuống 82,9–87,2%. (3) Nguồn cung chung, không huấn luyện lại: rẻ hơn mọi cổ điển 1,1–22,4%, càng chặt càng lợi, khoảng cách với Newsvendor dự báo thu hẹp 8,6% → 3,5%.
 
 | # | Câu hỏi | Trả lời |
 |---|---|---|
@@ -726,5 +728,12 @@ Số lấy từ `rl_inventory/results/KET_QUA.txt` (mục ghi trong ngoặc). Ng
 | 9 | "Thiết kế phần thưởng có quan trọng không?" | Rất quan trọng, 3/3 seed: phần thưởng toàn mạng làm chi phí tăng trung bình 420%, bỏ chuẩn hóa theo cặp tăng 214% (mục 3). Dao động giữa seed của mốc chỉ 1,6%. |
 | 10 | "Khi nào mô hình thua?" | Nêu chủ động: (1) mùa lễ T11–12 đắt hơn NV theo nhóm (9 tuần, ít dữ liệu); (2) nhu cầu giảm 20% thì đắt hơn 4–9% vì giữ tồn đệm cũ → cần huấn luyện lại định kỳ; (3) nhóm cầu rất thấp fill 74,2%, vì mục tiêu 85% đặt ở cấp hệ thống. Bù lại: ngày sự kiện −7,5%, cuối tuần −8,6% so với (s,S); nhu cầu +20% rẻ hơn mọi chính sách cổ điển (chỉ còn đắt hơn NV dự báo 3,6%); sốc cầu ×1,5 có chi phí/ngày thấp nhất; sốc ×3 rẻ hơn (s,S) và Newsvendor 28% và rẻ hơn cả NV dự báo 7,5% (mục 6a, 6b, 5a). |
 | 11 | "Tại sao fill 90,9% khi mục tiêu chỉ 85%?" | Điểm vận hành do hệ số phạt φ quyết định. 5 lần thử φ (1.000 tập) cho thấy φ nhỏ hơn thì chi phí thấp hơn và fill gần 85% hơn (φ = 0,5: fill val 86,9%). Đường đánh đổi chi phí–fill (mục 6d): mọi lần chạy φ ≤ 2 đều nằm dưới đường biên của (s,S) (−5,6 đến −11,4%) và Newsvendor (−2,1 đến −5,8%); φ = 6 và 10 chưa hội tụ trong 1.000 tập. |
-| 12 | "Vì sao 28,7% cặp dưới 85%?" | Chủ yếu ở nhóm cầu < 2/ngày. Với hàng bán 0,3 đơn vị/ngày, một lần đặt (c_dh = 5) đắt ngang thiếu hàng gần 2 ngày; giữ fill cao cho nhóm này tốn hơn phần tránh được. Muốn cam kết fill từng mặt hàng thì phải đặt ràng buộc cấp cặp: hướng phát triển. |
+| 12 | "Vì sao 28,7% cặp dưới 85%?" | Chủ yếu ở nhóm cầu < 2/ngày. Với hàng bán 0,3 đơn vị/ngày, một lần đặt (c_dh = 5) đắt ngang thiếu hàng gần 2 ngày; giữ fill cao cho nhóm này tốn hơn phần tránh được. Đã thử ràng buộc cấp cặp bằng nhân tử Lagrange (PID) theo từng cặp, 3 seed: tỷ lệ cặp ≥ 85% và fill phân vị 10 **[mục 8e, abl_lagrange]**, chi phí so với mốc **[mục 8e]**. |
+| 13 | "Khi kho chật hơn thì sao? Sao không huấn luyện lại?" | Đã huấn luyện lại ở sức chứa 4 và 8 ngày cầu (gốc 5), 3 seed, baseline tinh chỉnh lại ở đúng sức chứa đó: **[mục 8c]**. Quy tắc đọc đặt trước khi có số: nếu IPPO kết hợp dự báo rẻ hơn Newsvendor dự báo biết sức chứa có ý nghĩa ở ≥ 2/3 seed khi sức chứa 4 ngày thì đó là điểm mạnh chính; nếu không, kết luận "dự báo vẫn đủ cả khi kho chật". |
+| 14 | "So với chính sách dự báo có biết sức chứa thì sao?" | Newsvendor dự báo biết sức chứa (NV-DB-K) là đối chứng mạnh nhất: dự báo LightGBM + cắt lượng đặt theo chỗ trống kho (κ tinh chỉnh trên val). Kết quả 3 seed ở môi trường gốc **[mục 4]**, khi kho chật **[mục 8c]**, khi sốc và đứt gãy **[mục 8a]**. |
+| 15 | "Tác tử chọn hệ số an toàn khác z cố định ở đâu?" | Giải mã z đã học: z theo mức đầy kho, sự kiện 7 ngày tới, độ bất định dự báo, nhóm cầu; phần phương sai z giữa các cặp và theo ngày **[mục 8d]**. Tách giá trị: z chung (NV dự báo) → z cố định theo cặp → z theo trạng thái; chênh lệch giữa hai bước cuối là phần riêng của RL **[mục 8d]**. |
+| 16 | "Bỏ tín hiệu kho +141% mà chỉ 1 seed?" | Đã lặp 3 seed × 1.000 tập, so với mốc cùng seed: **[mục 8e, abl_nowh]**. Thêm Critic nhận ngữ cảnh cả kho (30 SKU) để đo giá trị phối hợp tường minh: **[mục 8e, abl_critic_wh]**. |
+| 17 | "Chuỗi cung ứng đứt gãy thì sao?" | Ba kịch bản từ ngày 1650: giao thiếu 50% trong 28 ngày, ngừng giao 7 và 14 ngày (hàng đang trên đường dừng lại). Mô hình chính và bản kết hợp dự báo, 3 seed, so với cả bản cùng mức phục vụ: **[mục 8a]**. |
+| 18 | "Đường đánh đổi chi phí–fill của IPPO đâu, 1.000 tập chưa hội tụ?" | 5 giá trị φ × 3.000 tập: **[mục 6d, pen*_3k]**. |
+| 19 | "Chỉ một bộ dữ liệu M5 thì có tổng quát không?" | Đã lặp lại trên bộ Corporación Favorita (chuỗi siêu thị Ecuador, 2013–2017): giữ nguyên môi trường, siêu tham số, quy tắc chọn cửa hàng/SKU và giao thức (baseline tinh chỉnh trên val của chính Favorita, cùng mức phục vụ, 3 seed). Mô hình chính **[mục 9]**, bản kết hợp dự báo **[mục 9]**. Miền test có động đất Manabi 16/04/2016, một cú sốc thật mà mô hình không được báo trước (lịch không đánh dấu): 28 ngày sau động đất **[mục 9, Sốc thật]**. Khác biệt cần nói rõ: Favorita không có giá bán, nên kênh giảm giá mang cờ khuyến mãi; ngày lĩnh lương (15 và cuối tháng) thay SNAP; có mặt hàng bị rút khỏi kệ trong miền test (không chọn lại để tránh dùng thông tin test). |
 

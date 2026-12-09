@@ -623,6 +623,60 @@ def test_ss_biet_suc_chua_rong_cho_trung_ss():
                           SsPolicy(env.n_pairs, **kw).get_action(st))
 
 
+def test_nv_du_bao_biet_suc_chua_khong_vuot_cho_trong_va_rong_cho_thi_trung_nv_du_bao():
+    from baselines.traditional_policies import CapacityAwareForecastNewsvendor, ForecastNewsvendor
+    env = make_env()
+    st = _trang_thai_chay(env)
+    F, sigma = _du_bao(env)
+    F *= 5.0                                      # dat nhieu -> cham suc chua
+    kw = dict(forecast=F, sigma=sigma, cr_override=0.95, lead_time=4.0)
+    q = env.action_to_qty(CapacityAwareForecastNewsvendor(env.n_pairs, kappa=1.0, **kw).get_action(st))
+    q = q.reshape(env.n_warehouses, env.n_skus)
+    ton = (st["inventory"] + st["pipeline_orders"].sum(axis=0)).reshape(q.shape).sum(axis=1)
+    buoc = np.diff(env.order_qty_table, axis=1).max(axis=1).reshape(q.shape).sum(axis=1)
+    assert (q.sum(axis=1) <= np.maximum(env.suc_chua_kho - ton, 0.0) + 0.5 * buoc).all()
+
+    env = make_env(warehouse_capacity=1e9)
+    st = _trang_thai_chay(env)
+    F, sigma = _du_bao(env)
+    kw = dict(forecast=F, sigma=sigma, cr_override=0.9, lead_time=3.0)
+    assert np.array_equal(CapacityAwareForecastNewsvendor(env.n_pairs, **kw).get_action(st),
+                          ForecastNewsvendor(env.n_pairs, **kw).get_action(st))
+
+
+def test_gian_doan_giao_thieu_va_ngung_giao():
+    gd = dict(tu_ngay=20, so_ngay=3)
+    a = np.full(12, 3)
+    # giao thieu 50%: don moi vao pipeline chi con mot nua; ngoai cua so thi nhu thuong
+    goc, thieu = make_env(), make_env(gian_doan={**gd, "ty_le_giao": 0.5})
+    for e in (goc, thieu):
+        e.reset(seed=0, options={"start_day": 20})
+        e.step(a)
+    moi_goc = goc.action_to_qty(a).sum()
+    assert np.isclose(goc.pipeline_orders.sum() - thieu.pipeline_orders.sum(), 0.5 * moi_goc, rtol=1e-4)
+    # ngung giao: khong co hang ve, hang tren duong dung yen, quan sat giu kich thuoc
+    env = make_env(gian_doan={**gd, "ngung_giao": True})
+    obs, _ = env.reset(seed=0, options={"start_day": 20})
+    pipe0 = env.pipeline_orders.copy()
+    obs, *_r, info = env.step(np.zeros(env.n_pairs, dtype=int))
+    assert obs.shape == (env.n_pairs, env.obs_per_pair)
+    assert np.array_equal(env.pipeline_orders, pipe0)
+    # ngay 21, 22 con ngung; ngay 23 het cua so -> pipeline dich mot buoc, hang lai ve
+    for _ in range(3):
+        env.step(np.zeros(env.n_pairs, dtype=int))
+    assert np.isclose(env.pipeline_orders.sum(), pipe0[1:].sum(), rtol=1e-5)
+
+
+def test_run_episode_co_chi_so_muc_phuc_vu_theo_cap():
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    from evaluate import run_episode
+    from baselines.traditional_policies import SsPolicy
+    env = make_env(mode="test")
+    pol = SsPolicy(env.n_pairs, service_level=0.9, lead_time=3.0, ordering_cost=5.0, holding_cost=1.0)
+    r = run_episode(env, pol, seed=0)
+    assert 0.0 <= r["ty_le_cap_dat"] <= 1.0 and 0.0 <= r["fill_cap_p10"] <= 1.0
+
+
 def _du_bao(env, T=200):
     F = np.zeros((T, env.n_pairs, 3), dtype=np.float32)
     F[:] = env.mean_demand[None, :, None]
@@ -848,12 +902,34 @@ def test_phuong_an_rut_gon_3_seed_va_bo_nhom_da_cat():
     cat = ("wh_critic", "networks_", "pair_penalty", "scale_1000", "tuning_", "shared_supply", "capacity_",
            "forecast_obs", "safety_factor")
     assert not [t for t in campaign.RUNS if t.startswith(cat)]
-    assert set(campaign.NHOM_LAN_CHAY_MO_RONG) == {"penalty_trial", "forecast_safety"}
+    assert set(campaign.NHOM_LAN_CHAY_MO_RONG) == {"penalty_trial", "forecast_safety", "cai_tien", "favorita"}
     assert campaign.DIEU_KIEN_ZERO_SHOT == ("shared_supply_tight", "shared_supply_mild")
     for tag, (cfg, *_r) in campaign.RUNS.items():
         assert (campaign.ROOT / cfg).exists(), tag
     for ten in campaign.DIEU_KIEN_ZERO_SHOT:
         assert (campaign.ROOT / "configs" / f"{ten}.yaml").exists()
+        assert (campaign.ROOT / "configs" / f"{ten}_fs.yaml").exists()
+    # dot cai tien: moi bien the 3 seed, khong trung lan chay cu
+    ct = campaign.NHOM_LAN_CHAY_MO_RONG["cai_tien"]
+    assert not set(ct) & (set(campaign.ABLATIONS) | set(campaign.MAIN) | set(campaign.LAN_CHAY_MO_RONG))
+    for base in campaign.LAP_3_SEED:
+        assert {base, f"{base}_s1", f"{base}_s2"} <= set(campaign.RUNS)
+
+
+def test_config_cai_tien_chi_doi_dung_mot_yeu_to():
+    import yaml
+    goc_dir = Path(__file__).resolve().parent.parent
+    doc = lambda f: yaml.safe_load(open(goc_dir / f, encoding="utf-8"))
+    chinh, fs = doc("config.yaml"), doc("configs/forecast_safety_factor.yaml")
+    for d in (4, 8):
+        c, cf = doc(f"configs/capacity_{d}.yaml"), doc(f"configs/capacity_{d}_fs.yaml")
+        assert c["env"] == {**chinh["env"], "capacity_cover_days": float(d)}
+        assert cf["env"] == {**fs["env"], "capacity_cover_days": float(d)}
+        assert c["paths"]["results_dir"] == cf["paths"]["results_dir"] == f"results/capacity_{d}"
+    for ten in ("shared_supply_tight", "shared_supply_mild"):
+        z, zf = doc(f"configs/{ten}.yaml"), doc(f"configs/{ten}_fs.yaml")
+        assert {k: v for k, v in zf["env"].items() if k not in fs["env"] or fs["env"][k] != v} ==                {k: v for k, v in z["env"].items() if k not in chinh["env"] or chinh["env"][k] != v}
+        assert z["paths"]["results_dir"] == zf["paths"]["results_dir"]
 
 
 def test_buoc_danh_gia_bo_qua_khi_ket_qua_moi_hon_dau_vao(tmp_path):
@@ -1049,3 +1125,38 @@ def test_warehouse_stores_khop_thu_tu_kho_cua_du_lieu():
     stores = json.loads(meta.read_text(encoding="utf-8"))["stores"]
     cfg = yaml.safe_load(open(ROOT / "config.yaml", encoding="utf-8"))
     assert cfg["env"]["warehouse_stores"] == stores
+
+
+# --------------------------------------------------------------------------- #
+# Bo du lieu doi chung Favorita
+# --------------------------------------------------------------------------- #
+def test_kho_ngoai_m5_dung_cot_0_va_du_bao_sai_so_ngay_bi_tu_choi():
+    from env.inventory_env import cot_snap
+    assert cot_snap(["CA_3", "TX_1", "WI_2", "EC_44"]) == [0, 1, 2, 0]
+    goc = make_env()
+    F, sigma = _du_bao(goc)
+    with pytest.raises(ValueError, match="forecast_dir"):
+        MultiWarehouseInventoryEnv(config=goc.config | {"include_forecast": True},
+                                   demand_data=goc.demand_data[:-1], forecast=(F, sigma), mode="train")
+
+
+def test_favorita_cung_bo_cuc_m5_va_mien_test_chua_dong_dat():
+    import json, yaml
+    d = ROOT / "data" / "processed_favorita"
+    if not (d / "env_config.json").exists():
+        pytest.skip("chua co du lieu Favorita da tien xu ly")
+    meta = json.loads((d / "env_config.json").read_text(encoding="utf-8"))
+    dem, cal = np.load(d / "demand_data.npy"), np.load(d / "calendar_features.npy")
+    gia, gia_tb = np.load(d / "price_series.npy"), np.load(d / "price_per_pair.npy")
+    assert dem.shape == (meta["n_days"], 10, 30) and (dem >= 0).all()
+    assert cal.shape == (meta["n_days"], 20) and (cal[:, 8:20].sum(axis=1) == 1).all()
+    assert (cal[:, 3] + cal[:, 4:8].sum(axis=1) == 1).all() and not cal[:, 1:3].any()
+    assert gia.shape == dem.shape and gia_tb.shape == dem.shape[1:] and np.isin(gia, [0.0, 1.0]).all()
+    dong_dat = (np.datetime64("2016-04-16") - np.datetime64(meta["start_date"])).astype(int)
+    assert meta["val_day"] - meta["split_day"] >= 365 and meta["val_day"] < dong_dat < meta["n_days"]
+    doc = lambda f: yaml.safe_load(open(ROOT / f, encoding="utf-8"))
+    for ten, goc in (("favorita", "config.yaml"), ("favorita_fs", "configs/forecast_safety_factor.yaml")):
+        c, g = doc(f"configs/{ten}.yaml"), doc(goc)      # chi doi du lieu, giu moi sieu tham so
+        assert c["ppo"] == g["ppo"] and c["env"] == {
+            **g["env"], "warehouse_stores": meta["stores"], "split_day": meta["split_day"],
+            "val_day": meta["val_day"], "forecast_dir": "results/favorita"}

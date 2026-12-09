@@ -35,7 +35,7 @@ from env.inventory_env import MultiWarehouseInventoryEnv, load_forecast
 from agents.ppo_agent import PPOAgent
 from baselines.traditional_policies import (
     EOQPolicy, SsPolicy, NewsvendorPolicy, CapacityAwareSs, ForecastNewsvendor,
-    build_env_state,
+    CapacityAwareForecastNewsvendor, NV_DB_K, build_env_state,
     demand_group_index, expand_group_params
 )
 
@@ -87,6 +87,9 @@ def luoi_min(env, results_dir):
         out["Newsvendor dự báo"] = (ForecastNewsvendor, [
             dict(cr_override=c, lead_time=float(l), forecast=F, sigma=sigma)
             for c, l in itertools.product(cr, range(1, 5))])
+        out[NV_DB_K] = (CapacityAwareForecastNewsvendor, [
+            dict(cr_override=c, lead_time=float(l), kappa=k, forecast=F, sigma=sigma)
+            for c, l, k in itertools.product(cr, range(1, 5), [0.8, 1.0, 1.2, 1.5])])
     if os.environ.get("KLTN_THU"):                   # chay thu day chuyen: luoi thua
         out = {k: (c, g[::max(1, len(g) // 6)]) for k, (c, g) in out.items()}
     return out

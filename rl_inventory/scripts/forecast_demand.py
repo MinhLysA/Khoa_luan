@@ -28,7 +28,7 @@ import json
 import numpy as np
 
 from common import ROOT, load_config, load_data
-from env.inventory_env import load_forecast
+from env.inventory_env import cot_snap, load_forecast
 from baselines.traditional_policies import DEMAND_GROUP_NAMES, demand_group_index
 
 HORIZONS = (0, 1, 2)
@@ -146,8 +146,7 @@ def du_bao_lai(cfg, data, dem):
     D0 = data["demand_data"].reshape(T, P)
     split, val = E["split_day"], E["val_day"]
     md = np.maximum(D0[:split].mean(axis=0), E.get("min_mean_demand", 0.05))
-    bang = {"CA": 0, "TX": 1, "WI": 2}
-    snap_col = np.repeat([bang[str(s).split("_")[0]] for s in E["warehouse_stores"]], S)
+    snap_col = np.repeat(cot_snap(E["warehouse_stores"]), S)
     te = np.arange(val, T)
     X = features(D, data["calendar_features"], data["price_series"].reshape(T, P).astype(np.float32),
                  data["price_per_pair"].reshape(-1), md, snap_col, te, W)
@@ -174,8 +173,7 @@ def main():
     price_mean = data["price_per_pair"].reshape(-1)
     split, val = E["split_day"], E["val_day"]
     md = np.maximum(D[:split].mean(axis=0), E.get("min_mean_demand", 0.05))
-    bang = {"CA": 0, "TX": 1, "WI": 2}
-    snap_col = np.repeat([bang[str(s).split("_")[0]] for s in E["warehouse_stores"]], S)
+    snap_col = np.repeat(cot_snap(E["warehouse_stores"]), S)
 
     def X_of(days, m=md):
         return features(D, cal, price, price_mean, m, snap_col, days, W)

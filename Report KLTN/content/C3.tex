@@ -7,13 +7,9 @@
 \subsection{Quy trình nghiệp vụ và mô hình khái niệm}
 \label{subsec:nghiepVu}
 
-Tác tử được thiết kế từ quy trình vận hành thực tế của kho. Nhóm xác định trong quy trình có những quyết định nào, ai chịu trách nhiệm từng quyết định, rồi giao mỗi quyết định cho một tác tử.
+Tác tử được thiết kế từ quy trình vận hành thực tế của kho. Mỗi ngày, công việc bổ sung hàng cho một mặt hàng tại một kho diễn ra qua năm bước nối tiếp nhau. Mỗi bước được đặt cạnh thành phần tương ứng của mô hình học tăng cường ở Bảng~\ref{tab:quyTrinhNgay}, và môi trường mô phỏng cũng thực hiện các bước theo đúng thứ tự này.
 
-\subsubsection{Quy trình vận hành một ngày}
-
-Mỗi ngày, công việc bổ sung hàng cho một mặt hàng tại một kho diễn ra qua năm bước nối tiếp nhau. Đặt mỗi bước cạnh thành phần tương ứng của mô hình học tăng cường giúp thấy ngay phần nào của nghiệp vụ trở thành quan sát, hành động hay phần thưởng. Môi trường mô phỏng cũng thực hiện các bước này theo đúng thứ tự trên.
-
-\begin{table}[H]
+\begin{table}[htbp]
     \centering
     \caption{Quy trình một ngày và thành phần mô hình}
     \label{tab:quyTrinhNgay}
@@ -32,14 +28,7 @@ Mỗi ngày, công việc bổ sung hàng cho một mặt hàng tại một kho 
 \end{table}
 
 
-Trong năm bước, chỉ bước ra quyết định bổ sung là có thể tối ưu. Bước kiểm tra chỉ thu thập thông tin, còn ba bước sau do nhà cung cấp, khách hàng và quy định của kho quyết định. Quyết định bổ sung lặp lại cho từng mặt hàng tại từng kho và do người phụ trách mặt hàng đó đảm nhận, nên nhiệm vụ chung được phân rã thành 300 nhiệm vụ con cùng loại. Mỗi nhiệm vụ con giao cho một tác tử ứng với một cặp kho--mặt hàng.
-
-Các tác tử không độc lập với nhau. Ở bước nhận hàng, các mặt hàng trong cùng kho dùng chung chỗ trống, nên mặt hàng này đặt nhiều thì mặt hàng khác dễ bị từ chối nhập. Đây là lý do bài toán được mô hình hóa thành hệ đa tác tử thay vì 300 bài toán một mặt hàng riêng lẻ.
-
-
-Đầu ra của mô hình là phiếu đề nghị đặt hàng gửi phòng mua hàng, gồm số lượng và thời điểm đặt cho từng cặp kho--mặt hàng. Các bước hỏi báo giá, chọn nhà cung cấp và gửi đơn nằm ngoài phạm vi của đề tài, như đã nêu trong giới hạn phạm vi ở Chương~\ref{chap:tongquan}. Trong mô phỏng, nhà cung cấp được thay bằng thời gian giao hàng ngẫu nhiên $L \sim \mathrm{Uniform}\{1, 2, 3\}$ ngày.
-
-\subsubsection{Mô hình khái niệm}
+Trong năm bước, chỉ bước ra quyết định bổ sung là có thể tối ưu, còn các bước khác do nhà cung cấp, khách hàng và quy định của kho quyết định. Quyết định này lặp lại cho từng mặt hàng tại từng kho, nên nhiệm vụ chung được phân rã thành 300 nhiệm vụ con cùng loại, mỗi nhiệm vụ giao cho một tác tử. Các tác tử không độc lập với nhau, vì ở bước nhận hàng, các mặt hàng trong cùng kho dùng chung chỗ trống. Đây là lý do bài toán được mô hình hóa thành hệ đa tác tử thay vì 300 bài toán một mặt hàng riêng lẻ. Đầu ra của mô hình là phiếu đề nghị đặt hàng gửi phòng mua hàng, gồm số lượng và thời điểm đặt cho từng cặp kho--mặt hàng.
 
 Ở mức nghiệp vụ, bài toán là một vòng lặp hằng ngày, được minh họa ở Hình~\ref{fig:moHinhKhaiNiem}. Nhu cầu tác động lên kho và làm thay đổi trạng thái tồn kho. Hệ đa tác tử đọc trạng thái và ra quyết định bổ sung hàng. Quyết định đó sinh ra chi phí và mức phục vụ, đồng thời tạo trạng thái tồn kho mới cho ngày hôm sau.
 
@@ -80,23 +69,11 @@ Các tác tử không độc lập với nhau. Ở bước nhận hàng, các m�
 \subsection{Mô tả mạng lưới}
 \label{subsec:mangLuoi}
 
-Mạng lưới có các đặc điểm sau:
-\begin{itemize}
-    \item Hệ thống gồm $N = 10$ kho hoạt động song song và độc lập về nguồn cung. Mỗi kho lưu trữ $M = 30$ mặt hàng, tạo thành 300 cặp kho--mặt hàng.
-    \item Mỗi cặp đặt hàng từ nhà cung cấp bên ngoài với thời gian giao hàng ngẫu nhiên $L \sim \mathrm{Uniform}\{1, 2, 3\}$ ngày.
-    \item Nhu cầu hằng ngày $D_t^{(i)}$ của cặp lấy từ chuỗi doanh số thực tế của bộ dữ liệu M5 \parencite{makridakis2022background}.
-    \item Mỗi kho có sức chứa hữu hạn $W_w$ dùng chung cho mọi mặt hàng trong kho.
-\end{itemize}
-
-Mỗi kho trong đề tài là một trong 10 cửa hàng của M5, được xem như một điểm lưu trữ độc lập. Bộ dữ liệu không có thông tin về diện tích kho, nên sức chứa là giả định của đề tài, đặt theo số ngày nhu cầu của từng kho.
-
-M5 ghi doanh số, không ghi nhu cầu thật. Vào ngày hết hàng, doanh số thấp hơn nhu cầu thật, nhưng dữ liệu không đánh dấu ngày hết hàng nên chưa đo được mức chênh này. Kịch bản nhu cầu tăng 20\% ở Chương~\ref{chap:chapter4} là phép kiểm tra độ nhạy gần nhất với sai lệch đó.
-
-\subsubsection{Chia miền dữ liệu và các cửa sổ thời gian}
+Mạng lưới gồm $N = 10$ kho hoạt động song song và độc lập về nguồn cung, mỗi kho lưu trữ $M = 30$ mặt hàng, tạo thành 300 cặp kho--mặt hàng. Mỗi kho là một trong 10 cửa hàng của M5, và nhu cầu hằng ngày $D_t^{(i)}$ của mỗi cặp lấy từ chuỗi doanh số thực tế. Mỗi cặp đặt hàng từ nhà cung cấp bên ngoài với thời gian giao hàng ngẫu nhiên $L \sim \mathrm{Uniform}\{1, 2, 3\}$ ngày. Mỗi kho có sức chứa hữu hạn $W_w$ dùng chung cho mọi mặt hàng. Bộ dữ liệu không có diện tích kho, nên sức chứa là giả định của đề tài, đặt theo số ngày nhu cầu của từng kho. M5 cũng chỉ ghi doanh số, không ghi nhu cầu thật, nên vào ngày hết hàng nhu cầu bị ghi thấp hơn thực tế. Kịch bản nhu cầu tăng 20\% ở Chương~\ref{chap:chapter4} là phép kiểm tra độ nhạy gần nhất với sai lệch đó.
 
 Chuỗi 1.941 ngày của M5 được chia theo thời gian thành ba miền không chồng lấn, thể hiện trên trục thời gian ở Hình~\ref{fig:trucThoiGian}. Miền huấn luyện dùng để học, miền xác thực dùng để chọn mô hình và tinh chỉnh chính sách đối chứng, còn miền kiểm thử chỉ dùng để báo cáo kết quả cuối.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \begin{tikzpicture}[soDo, font=\small, x=0.98cm]
         \fill[khoNavy!18] (0,0) rectangle (7.57,0.85);
@@ -125,20 +102,14 @@ Chuỗi 1.941 ngày của M5 được chia theo thời gian thành ba miền kh�
     \label{fig:trucThoiGian}
 \end{figure}
 
-Bên trong các miền dữ liệu, mô hình còn dùng các khoảng thời gian cố định sau:
-\begin{itemize}
-    \item Quan sát của tác tử chứa lịch sử nhu cầu 7 ngày gần nhất.
-    \item Tỷ lệ đáp ứng được tính trên cửa sổ trượt 30 ngày.
-    \item Mỗi tập (\textit{episode}) huấn luyện dài 365 ngày.
-    \item Mỗi vòng thu thập dữ liệu (\textit{rollout}) gồm 1024 bước.
-\end{itemize}
+Bên trong các miền này, quan sát của tác tử chứa lịch sử nhu cầu 7 ngày gần nhất và tỷ lệ đáp ứng được tính trên cửa sổ trượt 30 ngày. Mỗi tập huấn luyện dài 365 ngày và mỗi vòng thu thập dữ liệu gồm 1024 bước.
 
 \subsection{Thiết lập bài toán dưới dạng MDP đa tác tử}
 \label{subsec:mdpDaTacTu}
 
 Bài toán có 300 tác tử nhưng chỉ có một mạng chính sách $\pi_\theta$ dùng chung, nên chỉ một bộ tham số được huấn luyện. Hình~\ref{fig:kienTrucDaTacTu} minh họa kiến trúc này với ba tác tử đại diện. Mỗi cặp kho--mặt hàng là một tác tử, ví dụ Agent A phụ trách mặt hàng 1 của kho 1. Tác tử nhận quan sát $o$ và phần thưởng $r$ của riêng cặp mình từ môi trường, rồi trả về mức đặt hàng $a$. Agent A và Agent B cùng thuộc kho 1 nên dùng chung sức chứa $W_1$: đặt nhiều cho mặt hàng này thì mặt hàng kia dễ bị từ chối nhập. Đây là kênh ghép nối giữa các tác tử khi vận hành. Cả 300 tác tử dùng chung một chính sách gồm Actor $\pi_\theta$ và Critic $V_\phi$ (các đường nét đứt). Khối huấn luyện PPO gom kinh nghiệm $(o, a, r)$ của mọi tác tử, cập nhật $\theta, \phi$ rồi đưa trọng số mới về chính sách dùng chung.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{media/kien_truc_da_tac_tu.png}
     \caption{Kiến trúc đa tác tử dùng chung một chính sách}
@@ -147,28 +118,15 @@ Bài toán có 300 tác tử nhưng chỉ có một mạng chính sách $\pi_\th
 
 \subsubsection{Phân rã nhiệm vụ và thiết kế tác tử}
 
-Có hai cách chia nhiệm vụ cho các tác tử:
-\begin{itemize}
-    \item Chia theo chức năng (\textit{functional decomposition}). Mỗi tác tử làm một khâu, ví dụ một tác tử tổng hợp thông tin và một tác tử điều phối.
-    \item Chia theo điểm ra quyết định (\textit{decision-point decomposition}). Mỗi tác tử ứng với đúng một nơi cần ra quyết định.
-\end{itemize}
-
-Nhóm chọn cách thứ hai vì các lý do sau:
-\begin{itemize}
-    \item Trong thực tế, người phụ trách một mặt hàng tại một kho chính là người quyết định đặt hàng cho mặt hàng đó.
-    \item Chia theo chức năng cần thêm phần truyền thông giữa các tác tử, trong khi nghiệp vụ gốc không có thành phần này.
-    \item Khi hành động của mỗi tác tử chính là lượng đặt hàng, tác tử nhận đúng chi phí do quyết định của mình gây ra, nên tín hiệu học rõ ràng hơn.
-\end{itemize}
-
-Do đó số tác tử bằng số cặp kho--mặt hàng, $N \times M = 300$.
+Nhiệm vụ có thể chia theo chức năng, mỗi tác tử làm một khâu như tổng hợp thông tin hay điều phối, hoặc chia theo điểm ra quyết định, mỗi tác tử ứng với đúng một nơi cần ra quyết định. Nhóm chọn cách thứ hai vì ba lý do. Trong thực tế, người phụ trách một mặt hàng tại một kho chính là người quyết định đặt hàng cho mặt hàng đó. Chia theo chức năng cần thêm phần truyền thông giữa các tác tử mà nghiệp vụ gốc không có. Khi hành động là lượng đặt hàng, tác tử nhận đúng chi phí do quyết định của mình gây ra, nên tín hiệu học rõ ràng hơn. Do đó số tác tử bằng số cặp kho--mặt hàng, $N \times M = 300$.
 
 \subsubsection{Không gian quan sát}
 
 Bài toán được mô hình hóa thành Dec-POMDP \parencite{oliehoek2016} với 300 tác tử. Mỗi tác tử $i$ có vector quan sát cục bộ $o_i^t \in \mathbb{R}^{44}$ tại ngày $t$, với mọi chiều được mã hóa về khoảng $[0, 1]$.
 
-Hai tín hiệu cấp kho là mức sử dụng sức chứa $u_t^{(w(i))} = \sum_{j \in w(i)} I_t^{(j)} / W_{w(i)}$ và tỷ trọng tồn kho $I_t^{(i)} / \sum_{j \in w(i)} I_t^{(j)}$ của cặp trong kho, với $w(i)$ là kho chứa cặp $i$. Phạt tràn kho phụ thuộc tổng tồn kho của cả kho, nên thiếu hai tín hiệu này thì tác tử bị phạt vì một đại lượng nó không quan sát được. Đây cũng là kênh ghép nối giữa các tác tử, được phân tích ở phần cơ chế phối hợp giữa các tác tử.
+Hai tín hiệu cấp kho là mức sử dụng sức chứa $u_t^{(w(i))} = \sum_{j \in w(i)} I_t^{(j)} / W_{w(i)}$ và tỷ trọng tồn kho $I_t^{(i)} / \sum_{j \in w(i)} I_t^{(j)}$ của cặp trong kho, với $w(i)$ là kho chứa cặp $i$. Phạt tràn kho phụ thuộc tổng tồn kho của cả kho, nên thiếu hai tín hiệu này thì tác tử bị phạt vì một đại lượng nó không quan sát được.
 
-Đặc trưng quy mô $\log(1 + \bar{D}^{(i)})$ giúp mạng dùng chung phân biệt các mặt hàng có quy mô nhu cầu khác nhau. Tín hiệu giảm giá $g_t^{(i)} = \mathrm{clip}\bigl(1 - p_t^{(i)} / \bar{p}^{(i)}, 0, 1\bigr)$ so giá bán $p_t^{(i)}$ với giá trung bình $\bar{p}^{(i)}$ trên miền huấn luyện. Đợt giảm giá thường đi trước hoặc trùng với lúc nhu cầu tăng, nên đặc trưng này là chỉ báo sớm của nhu cầu. Bối cảnh thời gian gồm thứ trong tuần và vector lịch 20 chiều, trong đó mỗi tác tử chỉ giữ cờ SNAP của bang chứa kho mình.
+Đặc trưng quy mô $\log(1 + \bar{D}^{(i)})$ giúp mạng dùng chung phân biệt các mặt hàng có quy mô nhu cầu khác nhau. Tín hiệu giảm giá $g_t^{(i)} = \mathrm{clip}\bigl(1 - p_t^{(i)} / \bar{p}^{(i)}, 0, 1\bigr)$ so giá bán $p_t^{(i)}$ với giá trung bình $\bar{p}^{(i)}$ trên miền huấn luyện, là chỉ báo sớm của nhu cầu vì đợt giảm giá thường đi trước hoặc trùng với lúc nhu cầu tăng. Bối cảnh thời gian gồm thứ trong tuần và vector lịch 20 chiều, trong đó mỗi tác tử chỉ giữ cờ SNAP của bang chứa kho mình. Cách mã hóa từng biến được trình bày ở Bảng~\ref{tab:doiChieuState}.
 
 \begin{table}[htbp]
     \centering
@@ -196,37 +154,33 @@ Hai tín hiệu cấp kho là mức sử dụng sức chứa $u_t^{(w(i))} = \su
     \end{tabular}
 \end{table}
 
-Với tín hiệu liên tục như mức giảm giá, độ mạnh nằm ngay trong giá trị quan sát. Với các cờ nhị phân (SNAP, sự kiện, tháng), quan sát chỉ cho biết có hay không, và mạng tự học mức tác động qua trọng số. Mức đóng góp của từng nhóm tín hiệu được đo ở Chương~\ref{chap:chapter4} bằng hai cách: xáo trộn từng nhóm đặc trưng và huấn luyện lại sau khi bỏ một nhóm.
-
-
-Môi trường bốc thời gian giao hàng $L \sim \mathrm{Uniform}\{1, 2, 3\}$ cho từng đơn. Khi đặt hàng, tác tử chưa biết đơn đó sẽ về sau bao nhiêu ngày. Sau khi đơn đã được đặt, tác tử thấy lượng hàng sẽ về theo từng ngày qua vector hàng đang về 3 chiều, giống việc nhà cung cấp báo lịch giao sau khi nhận đơn. Các chính sách cổ điển chỉ dùng tổng lượng hàng đang về.
+Với các cờ nhị phân như SNAP, sự kiện và tháng, quan sát chỉ cho biết có hay không, và mạng tự học mức tác động qua trọng số. Thời gian giao hàng của mỗi đơn được bốc ngẫu nhiên nên khi đặt hàng, tác tử chưa biết đơn đó sẽ về sau bao nhiêu ngày. Sau khi đơn đã được đặt, tác tử thấy lượng hàng sẽ về theo từng ngày qua vector hàng đang về 3 chiều, giống việc nhà cung cấp báo lịch giao sau khi nhận đơn. Các chính sách cổ điển chỉ dùng tổng lượng hàng đang về.
 
 \subsubsection{Không gian hành động}
 
 Mỗi tác tử chọn một trong $K = 6$ mức đặt hàng rời rạc $a_i^t \in \{0, 1, \ldots, K-1\}$. Các mức được định nghĩa tương đối theo quy mô nhu cầu của chính cặp $i$:
-\begin{equation}
+\begin{equation*}
     q_i(k) = \left\lceil m_k \cdot \bar{D}^{(i)} \cdot \bar{L} \right\rceil,
     \qquad
-    \mathbf{m} = (0{,}\; 0{,}5;\; 1;\; 2;\; 3;\; 5),
-    \label{eq:orderTable}
-\end{equation}
-trong đó $\bar{D}^{(i)}$ là nhu cầu trung bình một ngày của cặp $i$ trên miền huấn luyện và $\bar{L} = 2$ là thời gian giao hàng trung bình. Có 73,4\% số chuỗi M5 có nhu cầu dưới một đơn vị mỗi ngày, nên một thang tuyệt đối dùng chung sẽ quá lớn với mặt hàng bán chậm và quá nhỏ với mặt hàng bán nhanh. Mức $k$ luôn lớn hơn mức $k-1$ ít nhất một đơn vị, vì nếu không thì ở các cặp bán chậm, nhiều hành động sẽ cho cùng một lượng đặt. Ví dụ, cặp có nhu cầu trung bình 4 đơn vị mỗi ngày có sáu mức đặt là 0, 4, 8, 16, 24 và 40 đơn vị. Cặp có nhu cầu 0,5 đơn vị mỗi ngày có các mức 0, 1, 2, 3, 4 và 5 đơn vị.
+    (m_0, \ldots, m_5) = (0;\; 0{,}5;\; 1;\; 2;\; 3;\; 5),
+\end{equation*}
+trong đó $\bar{D}^{(i)}$ là nhu cầu trung bình một ngày của cặp $i$ trên miền huấn luyện và $\bar{L} = 2$ là thời gian giao hàng trung bình. Có 73,4\% số chuỗi M5 có nhu cầu dưới một đơn vị mỗi ngày, nên một thang tuyệt đối dùng chung sẽ quá lớn với mặt hàng bán chậm và quá nhỏ với mặt hàng bán nhanh. Mức $k$ luôn lớn hơn mức $k-1$ ít nhất một đơn vị để các hành động không trùng lượng đặt ở cặp bán chậm. Ví dụ, cặp có nhu cầu trung bình 4 đơn vị mỗi ngày có sáu mức đặt là 0, 4, 8, 16, 24 và 40 đơn vị.
 
 \subsubsection{Hàm chuyển trạng thái}
 
 Mỗi ngày, môi trường mô phỏng thực hiện sáu bước theo đúng thứ tự sau:
 \begin{itemize}
-    \item Ánh xạ hành động. Hành động $a_i^t \in \{0,\ldots,5\}$ của mỗi tác tử được đổi sang lượng đặt hàng $q_i(a_i^t)$ theo bảng mức tương đối ở công thức~(\ref{eq:orderTable}).
-    \item Nhận hàng. Hàng ở vị trí 0 của hàng đợi giao, là hàng đến hạn ngày $t$, được đưa vào kho.
-    \item Áp ràng buộc sức chứa. Nếu lượng hàng mới về kho $w$ vượt chỗ trống còn lại $W_w - \sum_{j \in w} I^{(j)}$, phần vượt của hàng mới về bị từ chối và được chia theo tỷ trọng hàng về của từng mặt hàng, tính theo công thức~(\ref{eq:tranKho}). Tồn kho cũ không bị ảnh hưởng.
-    \item Ghi đơn mới. Hàng đợi giao dịch trái một vị trí, và đơn hàng mới được ghi vào vị trí $L-1$ với $L \sim \mathrm{Uniform}\{1, 2, 3\}$. Thời gian giao hàng ngẫu nhiên này là nguồn ngẫu nhiên thứ nhất của môi trường.
-    \item Bán hàng. Nhu cầu $D_t^{(i)}$ lấy từ chuỗi M5 thực tế là nguồn ngẫu nhiên thứ hai. Kho bán $\min(I_t^{(i)}, D_t^{(i)})$ đơn vị, phần thiếu bị mất hoàn toàn.
-    \item Ghi nhận kết quả. Nhu cầu và lượng đáp ứng được ghi vào lịch sử 7 ngày, tỷ lệ đáp ứng trên cửa sổ trượt 30 ngày được cập nhật, rồi môi trường tính phần thưởng $r_i^t$ và chuyển sang ngày $t+1$.
+    \item Đổi hành động $a_i^t$ của mỗi tác tử sang lượng đặt $q_i(a_i^t)$ theo bảng sáu mức đặt hàng ở trên.
+    \item Nhận hàng đến hạn ngày $t$ ở vị trí 0 của hàng đợi giao.
+    \item Áp ràng buộc sức chứa. Phần hàng mới về vượt chỗ trống $W_w - \sum_{j \in w} I^{(j)}$ bị từ chối và chia cho từng mặt hàng theo tỷ trọng hàng mới về, tồn kho cũ không bị ảnh hưởng.
+    \item Ghi đơn mới vào vị trí $L-1$ của hàng đợi, với $L \sim \mathrm{Uniform}\{1, 2, 3\}$ là nguồn ngẫu nhiên thứ nhất.
+    \item Bán $\min(I_t^{(i)}, D_t^{(i)})$ đơn vị theo nhu cầu M5 thực tế, là nguồn ngẫu nhiên thứ hai. Phần thiếu bị mất hoàn toàn.
+    \item Cập nhật lịch sử nhu cầu 7 ngày và tỷ lệ đáp ứng 30 ngày, tính phần thưởng $r_i^t$ rồi chuyển sang ngày $t+1$.
 \end{itemize}
 
 \subsubsection{Tổng hợp các thành phần MDP}
 
-Mỗi ngày, cả 300 tác tử cùng chạy một vòng tương tác $s_t \rightarrow a_t \rightarrow r_t, s_{t+1}$ với cùng tham số $\theta, \phi$, như minh họa ở Hình~\ref{fig:vongLapRL}. Các khái niệm chung của học tăng cường ứng với những thành phần cụ thể của hệ thống kho. Mỗi thành phần dưới đây được gắn với nội dung cụ thể trong hệ thống kho và nơi trình bày chi tiết.
+Mỗi ngày, cả 300 tác tử cùng chạy một vòng tương tác $s_t \rightarrow a_t \rightarrow r_t, s_{t+1}$ với cùng tham số $\theta, \phi$, như minh họa ở Hình~\ref{fig:vongLapRL}. Các khái niệm chung của học tăng cường ứng với những thành phần cụ thể của hệ thống kho ở Bảng~\ref{tab:anhXaMDP}.
 
 \begin{table}[htbp]
     \centering
@@ -235,65 +189,42 @@ Mỗi ngày, cả 300 tác tử cùng chạy một vòng tương tác $s_t \righ
     \small
     \begin{tabular}{|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{8.6cm}|>{\raggedright\arraybackslash}p{2.9cm}|}
         \hline
-        Thành phần & Định nghĩa trong đề tài & Công thức, mục \\
+        Thành phần & Định nghĩa trong đề tài & Tham chiếu \\
         \hline
         Tác tử & Một cặp (kho $w$, mặt hàng $j$). Có 300 tác tử cùng dùng một mạng chính sách & Mục~\ref{subsec:mdpDaTacTu} \\ \hline
         Môi trường & Mô phỏng 10 kho $\times$ 30 mặt hàng trên nhu cầu M5. Một bước là một ngày, một tập là 365 ngày & Mục~\ref{sec:moiTruong} \\ \hline
         Quan sát $S$ & Vector $o_i^t \in [0,1]^{44}$ của từng cặp: tồn kho, vị thế tồn kho, nhu cầu 7 ngày, hàng đang về, tỷ lệ đáp ứng 30 ngày, quy mô, mức đầy kho, tỷ trọng trong kho, tín hiệu giảm giá, lịch & Bảng~\ref{tab:doiChieuState} \\ \hline
-        Hành động $A$ & $a_i^t \in \{0,\dots,5\}$ $\mapsto$ lượng đặt $q_i = \lceil m_k \bar{D}^{(i)} \bar{L} \rceil$, với $m = (0;\,0{,}5;\,1;\,2;\,3;\,5)$ & Công thức~(\ref{eq:orderTable}) \\ \hline
+        Hành động $A$ & $a_i^t \in \{0,\dots,5\}$ $\mapsto$ lượng đặt $q_i = \lceil m_k \bar{D}^{(i)} \bar{L} \rceil$, với $(m_0, \ldots, m_5) = (0;\,0{,}5;\,1;\,2;\,3;\,5)$ & Mục~\ref{subsec:mdpDaTacTu} \\ \hline
         Chuyển trạng thái $P$ & Sáu bước trong một ngày. Hai nguồn ngẫu nhiên là thời gian giao hàng $L \sim \mathcal{U}\{1,2,3\}$ và nhu cầu thực tế $D_t^{(i)}$ & Mục~\ref{subsec:mdpDaTacTu} \\ \hline
-        Phần thưởng $R$ & $r_i^t = -$(chi phí lưu kho + thiếu hàng + đặt hàng + tràn kho + phạt mức phục vụ) của riêng cặp $i$, chuẩn hóa theo cặp & Công thức~(\ref{eq:localReward}), (\ref{eq:chuanHoaThuong}) \\ \hline
+        Phần thưởng $R$ & $r_i^t = -$(chi phí lưu kho + thiếu hàng + đặt hàng + tràn kho + phạt mức phục vụ) của riêng cặp $i$, chuẩn hóa theo cặp & Mục~\ref{subsec:localReward}, \ref{subsec:chuanHoaThuong} \\ \hline
         Chính sách $\pi$ và hàm giá trị $V$ & $\pi_\theta(a \mid o_i^t)$ và $V_\phi(o_i^t)$ là hai mạng Actor, Critic tách rời, dùng chung trọng số cho 300 tác tử & Mục~\ref{subsec:sharedNet} \\ \hline
-        Cập nhật chính sách & PS-IPPO: GAE tính riêng từng tác tử ($\lambda = 0{,}95$), chuẩn hóa lợi thế theo cặp, hàm mục tiêu PPO có cắt $\epsilon = 0{,}2$ & Công thức~(\ref{eq:gae}), (\ref{eq:ppoclip}); mục~\ref{subsec:quyTrinhTrain} \\ \hline
+        Cập nhật chính sách & PS-IPPO: GAE tính riêng từng tác tử ($\lambda = 0{,}95$), chuẩn hóa lợi thế theo cặp, hàm mục tiêu PPO có cắt $\epsilon = 0{,}2$ & Mục~\ref{subsec:quyTrinhTrain} \\ \hline
         Hệ số chiết khấu & $\gamma = 0{,}99$, tầm nhìn hiệu dụng khoảng 100 ngày, dài hơn nhiều so với thời gian giao hàng & Bảng~\ref{tab:hyperparams} \\
         \hline
     \end{tabular}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{media/vong_hoc_tang_cuong.png}
     \caption{Vòng tương tác học tăng cường của một tác tử}
     \label{fig:vongLapRL}
 \end{figure}
 
-Cả 300 tác tử có vai trò giống nhau và dùng chung một bộ trọng số, nên chỉ cần một bảng đặc tả là mô tả đầy đủ hệ thống.
-
-\begin{table}[htbp]
-    \centering
-    \caption{Đặc tả tác tử trong hệ thống đề xuất}
-    \label{tab:dacTaTacTu}
-    \begin{tabular}{|l|>{\raggedright\arraybackslash}p{10.2cm}|}
-        \hline
-        Thành phần & Nội dung \\
-        \hline
-        Tác tử & Cặp (kho $w$, mặt hàng $j$). Tổng cộng 300 tác tử đồng nhất \\ \hline
-        Vai trò & Quyết định lượng đặt hàng lại hằng ngày cho đúng một mặt hàng tại đúng một kho \\ \hline
-        Đầu vào & Vector quan sát cục bộ $o_i^t \in \mathbb{R}^{44}$ \\ \hline
-        Quan sát & Tồn kho, vị thế tồn kho, nhu cầu 7 ngày gần nhất, hàng đang về theo từng ngày còn lại, tỷ lệ đáp ứng trên cửa sổ 30 ngày, đặc trưng quy mô, tỷ lệ sử dụng kho, tỷ trọng tồn kho trong kho, tín hiệu giảm giá, thứ trong tuần, đặc trưng lịch \\ \hline
-        Nhiệm vụ & Nhiệm vụ con của bài toán ``tối thiểu tổng chi phí vận hành toàn hệ thống dưới ràng buộc sức chứa và mức phục vụ'' \\ \hline
-        Hành động & $a_i^t \in \{0, \ldots, 5\}$, ánh xạ sang lượng đặt hàng theo công thức~(\ref{eq:orderTable}) \\ \hline
-        Chính sách & $\pi_\theta(a \mid o)$, mạng Actor dùng chung trọng số $\theta$ cho mọi tác tử \\ \hline
-        Đầu ra & Yêu cầu đặt hàng $q_i(a_i^t)$, là phiếu đề nghị gửi phòng mua hàng, không đi tiếp tới nhà cung cấp \\ \hline
-        Tương tác & Không truyền thông trực tiếp. Phối hợp gián tiếp qua sức chứa kho dùng chung \\
-        \hline
-    \end{tabular}
-\end{table}
 
 \subsection{Ràng buộc sức chứa kho và cơ chế từ chối nhập hàng}
 \label{subsec:sucChua}
 
 Mỗi kho $w$ có sức chứa hữu hạn $W_w$ dùng chung cho cả $M$ mặt hàng trong kho. Sức chứa được xác định theo số ngày nhu cầu mà kho có thể tích trữ:
-\begin{equation}
+\begin{equation*}
     W_w = \kappa \cdot \sum_{j = 1}^{M} \bar{D}^{(w, j)},
     \qquad \kappa = 5{,}0 \text{ ngày},
-    \label{eq:sucChua}
-\end{equation}
+\end{equation*}
 trong đó $\bar{D}^{(w,j)}$ là nhu cầu trung bình một ngày của mặt hàng $j$ tại kho $w$ trên miền huấn luyện.
 
-Sức chứa được tính riêng cho từng kho vì nhu cầu giữa các kho chênh nhau tới 4,5 lần. Với một sức chứa chung, kho lớn nhất chỉ tích trữ được khoảng 1,4 ngày nhu cầu trong khi hàng có thể về sau ba ngày. Khi đó không chính sách nào tránh được cùng lúc phạt tràn kho và phạt mức phục vụ. Khi tính riêng theo công thức trên, kho lớn nhất CA\_3 có sức chứa gấp hơn bốn lần kho nhỏ nhất WI\_1.
+Sức chứa được tính riêng cho từng kho vì nhu cầu giữa các kho chênh nhau tới 4,5 lần. Với một sức chứa chung, kho lớn nhất chỉ tích trữ được khoảng 1,4 ngày nhu cầu trong khi hàng có thể về sau ba ngày, nên không chính sách nào tránh được cùng lúc phạt tràn kho và phạt mức phục vụ. Nhu cầu và sức chứa của từng kho theo công thức trên được trình bày ở Bảng~\ref{tab:sucChuaKho}.
 
-\begin{table}[H]
+\begin{table}[htbp]
     \centering
     \caption{Nhu cầu và sức chứa của từng kho}
     \label{tab:sucChuaKho}
@@ -312,34 +243,22 @@ Sức chứa được tính riêng cho từng kho vì nhu cầu giữa các kho 
 \end{table}
 
 Ràng buộc được thực thi tại thời điểm nhập hàng. Gọi $A_t^{(i)}$ là lượng hàng của cặp $i$ đến hạn giao trong ngày $t$. Gọi $F_t^{(w)} = \max\bigl(0,\; W_w - \sum_{j \in w} I_{t-1}^{(j)}\bigr)$ là chỗ trống còn lại của kho $w$ trước khi nhận hàng. Nếu tổng hàng mới về vượt chỗ trống, phần vượt bị từ chối nhập và được chia cho từng mặt hàng theo tỷ trọng hàng mới về của mặt hàng đó:
-\begin{equation}
+\begin{equation*}
     O_t^{(i)} = A_t^{(i)} \cdot \max\!\left(0,\; 1 - \frac{F_t^{(w(i))}}{\sum_{j \in w(i)} A_t^{(j)}}\right).
-    \label{eq:tranKho}
-\end{equation}
-Ví dụ, nếu kho còn 100 chỗ trống mà có 150 đơn vị hàng mới về thì một phần ba lượng hàng về của mỗi mặt hàng bị từ chối. Với cơ chế này, tồn kho cũ không bị ảnh hưởng và chỉ mặt hàng vừa về mới chịu phần bị từ chối. Hàng bị từ chối ngay tại cửa nhập, không nhập vào kho rồi mới hủy, giống cách một kho thực tế xử lý khi không còn chỗ.
+\end{equation*}
+Ví dụ, nếu kho còn 100 chỗ trống mà có 150 đơn vị hàng mới về thì một phần ba lượng hàng về của mỗi mặt hàng bị từ chối. Tồn kho cũ không bị ảnh hưởng, và hàng bị từ chối ngay tại cửa nhập, giống cách một kho thực tế xử lý khi không còn chỗ.
 
 \subsection{Cơ chế phối hợp giữa các tác tử}
 \label{subsec:phoiHop}
 
-Hệ thống không có tác tử điều phối trung tâm, và các tác tử không trao đổi thông tin trực tiếp với nhau. Về nghiệp vụ, quyết định đặt hàng lại được đưa ra cho từng mặt hàng tại từng kho. Về thuật toán, mô hình chính dùng học độc lập để kiểm tra xem phối hợp gián tiếp đã đủ hay chưa.
+Hệ thống không có tác tử điều phối trung tâm, và các tác tử không trao đổi thông tin trực tiếp. Các tác tử liên hệ gián tiếp qua ba kênh. Qua quan sát, mỗi tác tử thấy mức sử dụng sức chứa $u_t^{(w(i))}$ của kho mình, tính từ tồn kho của cả 30 mặt hàng. Qua phần thưởng, phạt tràn kho được chia theo tỷ trọng hàng mới về, nên tác tử nào đặt nhiều khi kho đã chật sẽ bị phạt nặng hơn. Qua trọng số dùng chung, kinh nghiệm của mọi tác tử cùng cập nhật một chính sách. Các kênh này chỉ tạo điều kiện để tác tử tính đến nhau, còn tác tử có thực sự dùng chúng hay không được kiểm tra bằng thực nghiệm ở Chương~\ref{chap:chapter4}.
 
-Về thiết kế, các tác tử liên hệ gián tiếp với nhau qua ba kênh:
-\begin{itemize}
-    \item Quan sát. Mỗi tác tử thấy mức sử dụng sức chứa $u_t^{(w(i))}$ của kho mình, một đại lượng do môi trường tính từ tồn kho của cả 30 mặt hàng.
-    \item Phần thưởng. Phạt tràn kho được chia theo tỷ trọng hàng mới về theo công thức~(\ref{eq:tranKho}), nên tác tử nào đặt nhiều khi kho đã chật sẽ bị phạt nặng hơn.
-    \item Trọng số dùng chung. Kinh nghiệm của mọi tác tử cùng cập nhật một chính sách, nên điều một cặp học được cũng có ích cho các cặp khác.
-\end{itemize}
-
-Các kênh này chỉ tạo điều kiện để tác tử tính đến nhau. Tác tử có thực sự dùng chúng hay không được kiểm tra bằng thực nghiệm ở Chương~\ref{chap:chapter4}.
-
-Trong mô hình chính, ràng buộc sức chứa chỉ nối các mặt hàng trong cùng một kho, còn giữa các kho không có ràng buộc trực tiếp. Điều kiện nguồn cung chung, trình bày ở phần biến thể cuối chương này, bổ sung ràng buộc này, nhưng chỉ dùng để đánh giá mô hình đã huấn luyện.
-
-Kết quả của các tác tử được tổng hợp cho người quản lý ở một lớp báo cáo riêng, không gửi thông tin ngược lại cho tác tử. Lớp báo cáo này thuộc ứng dụng mô phỏng, được mô tả ở cuối chương.
+Trong mô hình chính, ràng buộc sức chứa chỉ nối các mặt hàng trong cùng một kho. Điều kiện nguồn cung chung ở cuối chương bổ sung ràng buộc giữa các kho, nhưng chỉ dùng để đánh giá mô hình đã huấn luyện.
 
 \subsection{Cài đặt môi trường mô phỏng}
 \label{sec:moiTruong}
 
-Môi trường được xây dựng theo chuẩn Gymnasium \parencite{towers2024gymnasium}, kế thừa giao diện của OpenAI Gym \parencite{brockman2016gym}, với hai thao tác khởi tạo lại và thực hiện một bước. Môi trường quản lý ma trận tồn kho $\mathbf{I} \in \mathbb{R}^{N \times M}$, hàng đợi giao hàng của mỗi cặp, lịch sử nhu cầu, tỷ lệ đáp ứng trên cửa sổ trượt và hàm tính phần thưởng theo công thức~(\ref{eq:localReward}). Mỗi tập kéo dài 365 bước, tương đương một năm kinh doanh.
+Môi trường được xây dựng theo chuẩn Gymnasium \parencite{towers2024gymnasium}, kế thừa giao diện của OpenAI Gym \parencite{brockman2016gym}, với hai thao tác khởi tạo lại và thực hiện một bước. Môi trường quản lý ma trận tồn kho $\mathbf{I} \in \mathbb{R}^{N \times M}$, hàng đợi giao hàng của mỗi cặp, lịch sử nhu cầu, tỷ lệ đáp ứng trên cửa sổ trượt và hàm tính phần thưởng cục bộ của từng cặp. Mỗi tập kéo dài 365 bước, tương đương một năm kinh doanh.
 
 Nhóm tự xây dựng môi trường vì OR-Gym \parencite{hubbs2020orgym} và MABIM \parencite{yang2023mabim} chưa hỗ trợ đủ cấu hình của đề tài, gồm 10 kho song song, sức chứa dùng chung giữa 30 mặt hàng và phạt tỷ lệ đáp ứng trên cửa sổ trượt.
 
@@ -350,7 +269,7 @@ Nhóm tự xây dựng môi trường vì OR-Gym \parencite{hubbs2020orgym} và 
 \label{subsec:localReward}
 
 Mỗi tác tử $i$ nhận phần thưởng riêng dựa trên chi phí của chính cặp kho--mặt hàng mà nó quản lý, thay vì dùng chung phần thưởng toàn cục:
-\begin{equation}
+\begin{equation*}
     \begin{split}
     r_i^t = {} & -\bigl(
     c_{lk} \cdot I_t^{(i)+} +
@@ -361,80 +280,55 @@ Mỗi tác tử $i$ nhận phần thưởng riêng dựa trên chi phí của ch
     & - \phi_{dv} \cdot c_{th} \cdot \bar{D}^{(i)} \cdot
     \max\bigl(\tau - \text{FR}_t^{(i, w)},\; 0\bigr)
     \end{split}
-    \label{eq:localReward}
-\end{equation}
-trong đó:
-\begin{itemize}
-    \item $I_t^{(i)+} = \max(I_t^{(i)}, 0)$ là mức tồn kho dương.
-    \item $U_t^{(i)} = \max(D_t^{(i)} - I_t^{(i)}, 0)$ là lượng nhu cầu không được đáp ứng.
-    \item $O_t^{(i)}$ là lượng hàng tràn kho, bằng phần vượt sức chứa.
-    \item $\text{FR}_t^{(i, w)}$ là tỷ lệ đáp ứng trên cửa sổ trượt $w = 30$ ngày.
-    \item $\tau = 0{,}85$ là ngưỡng mức phục vụ mục tiêu.
-    \item $\bar{D}^{(i)}$ là nhu cầu trung bình một ngày của cặp $i$ trên miền huấn luyện, cùng đại lượng dùng trong bảng mức đặt hàng ở công thức~(\ref{eq:orderTable}).
-\end{itemize}
+\end{equation*}
+trong đó $I_t^{(i)+} = \max(I_t^{(i)}, 0)$ là tồn kho dương, $U_t^{(i)} = \max(D_t^{(i)} - I_t^{(i)}, 0)$ là nhu cầu không được đáp ứng và $O_t^{(i)}$ là lượng hàng tràn kho. Ngoài ra, $\text{FR}_t^{(i, w)}$ là tỷ lệ đáp ứng trên cửa sổ trượt $w = 30$ ngày, $\tau = 0{,}85$ là ngưỡng mức phục vụ và $\bar{D}^{(i)}$ là nhu cầu trung bình một ngày của cặp $i$ trên miền huấn luyện.
 
-\subsubsection{Ý nghĩa nghiệp vụ của từng thành phần}
+Bốn thành phần chi phí ứng với chi phí thực tế của doanh nghiệp. Lưu kho là chi phí tiền hàng tồn đọng và mặt bằng, thiếu hàng là doanh thu và thiện chí khách hàng bị mất. Đặt hàng là chi phí cố định mỗi lần đặt, còn tràn kho là tổn thất khi hàng bị từ chối nhập. Phạt mức phục vụ thể hiện cam kết giữ tỷ lệ đáp ứng tối thiểu 85\% và không được tính vào chi phí vận hành. Mọi thành phần đều không âm, nên phần thưởng luôn nhỏ hơn hoặc bằng 0, và phần thưởng tăng dần về 0 nghĩa là tổng chi phí giảm dần.
 
-Mỗi thành phần của phần thưởng ứng với một khoản chi phí thực tế của doanh nghiệp:
-\begin{itemize}
-    \item Chi phí lưu kho là chi phí cơ hội của tiền hàng tồn đọng cộng với chi phí mặt bằng.
-    \item Chi phí thiếu hàng là doanh thu và thiện chí khách hàng bị mất.
-    \item Chi phí đặt hàng là chi phí cố định mỗi lần đặt đơn, gồm xử lý đơn và vận chuyển.
-    \item Phạt tràn kho là tổn thất khi hàng bị từ chối nhập vì kho đầy.
-    \item Phạt mức phục vụ thể hiện cam kết giữ tỷ lệ đáp ứng tối thiểu 85\% và không được tính vào chi phí vận hành.
-\end{itemize}
+\subsection{Hai cách tính hình phạt mức phục vụ}
+\label{subsec:haiCachPhat}
 
-Mọi thành phần chi phí đều không âm, nên phần thưởng luôn nhỏ hơn hoặc bằng 0. Giá trị âm không có nghĩa là mô hình kém. Phần thưởng tăng dần về 0 nghĩa là tổng chi phí giảm dần. Độ lớn tuyệt đối phụ thuộc đơn giá, quy mô nhu cầu, số tác tử và độ dài một tập, nên phần thưởng chỉ được so tương đối giữa các giai đoạn huấn luyện. Khi so với chính sách cổ điển, kết quả được quy đổi về chi phí vận hành.
-
-\subsubsection{Hai cách tính hình phạt mức phục vụ}
-
-Trong công thức~(\ref{eq:localReward}), hình phạt tỷ lệ với nhu cầu trung bình $\bar{D}^{(i)}$ của cặp. Cách này phạt mặt hàng bán chậm nhẹ hơn, nên chính sách có xu hướng dành mức phục vụ thấp hơn cho chúng. Để mọi mặt hàng được đối xử như nhau, mô hình chính nhân hình phạt với mẫu số chuẩn hóa của cặp:
-\begin{equation}
+Trong phần thưởng cục bộ ở trên, hình phạt tỷ lệ với nhu cầu trung bình $\bar{D}^{(i)}$ của cặp. Cách này phạt mặt hàng bán chậm nhẹ hơn, nên chính sách có xu hướng dành mức phục vụ thấp hơn cho chúng. Để mọi mặt hàng được đối xử như nhau, mô hình chính nhân hình phạt với mẫu số chuẩn hóa của cặp:
+\begin{equation*}
     \text{phạt}_i^t = \phi_{dv} \cdot \bigl(c_{th} \bar{D}^{(i)} + c_{dh}\bigr)
     \cdot \max\bigl(\tau - \text{FR}_t^{(i, w)},\; 0\bigr).
-    \label{eq:phatChuanHoa}
-\end{equation}
+\end{equation*}
 Sau khi chia cho mẫu số chuẩn hóa $c_{th}\bar{D}^{(i)} + c_{dh}$, mọi cặp chịu cùng một mức phạt $\phi_{dv} \cdot \max(\tau - \text{FR}, 0)$ bất kể quy mô nhu cầu. Ví dụ, cặp có tỷ lệ đáp ứng 80\% hụt 0,05 so với mục tiêu, nên với $\phi_{dv} = 3$ mức phạt là 0,15 mỗi ngày. Cách tính theo nhu cầu chỉ còn dùng trong thí nghiệm loại trừ ``phạt mức phục vụ theo nhu cầu''.
 
 \subsection{Vai trò của thành phần phạt tỷ lệ đáp ứng}
 \label{subsec:fillRate}
 
-Hình phạt tỷ lệ đáp ứng tương ứng với số hạng ràng buộc trong hàm Lagrange ở công thức~(\ref{eq:lagrange}), với nhân tử giữ cố định bằng $\phi_{dv}$. Nhóm dùng tỷ lệ đáp ứng trên cửa sổ 30 ngày thay vì thiếu hàng từng ngày, vì nhu cầu gián đoạn làm tín hiệu theo ngày rất nhiễu. Hình phạt này không có dạng chênh lệch thế năng đã nêu ở Chương~\ref{chap:chapter2} nên làm thay đổi chính sách tối ưu. Đây là chủ ý của nhóm, vì mục đích là đẩy chính sách tới vùng đạt mức phục vụ.
-
-Tích $c_{th} \cdot \bar{D}^{(i)}$ quy đổi độ hụt tỷ lệ đáp ứng, một đại lượng không thứ nguyên, về cùng thang tiền tệ với bốn thành phần chi phí. Tích này xấp xỉ chi phí thiếu hàng của một ngày hụt hoàn toàn ở mức nhu cầu trung bình. Ở đây $c_{th}$ là hằng số chung cho toàn hệ thống, vì mục tiêu 85\% áp dụng đồng loạt cho mọi mặt hàng.
+Hình phạt tỷ lệ đáp ứng tương ứng với số hạng ràng buộc trong hàm Lagrange của học tăng cường có ràng buộc ở Chương~\ref{chap:chapter2}, với nhân tử giữ cố định bằng $\phi_{dv}$. Nhóm dùng tỷ lệ đáp ứng trên cửa sổ 30 ngày thay vì thiếu hàng từng ngày, vì nhu cầu gián đoạn làm tín hiệu theo ngày rất nhiễu. Hình phạt này không có dạng chênh lệch thế năng nên làm thay đổi chính sách tối ưu, và đây là chủ ý để đẩy chính sách tới vùng đạt mức phục vụ. Tích $c_{th} \cdot \bar{D}^{(i)}$ quy đổi độ hụt tỷ lệ đáp ứng về cùng thang tiền tệ với bốn thành phần chi phí, xấp xỉ chi phí thiếu hàng của một ngày hụt hoàn toàn ở mức nhu cầu trung bình.
 
 Hình phạt mức phục vụ chỉ là tín hiệu huấn luyện, nên không được tính vào tổng chi phí vận hành ở Chương~\ref{chap:chapter4}. Báo cáo dùng thống nhất hai thuật ngữ:
-\begin{equation}
+\begin{equation*}
     C_t^{\text{vận hành}} = C_t^{\text{lưu kho}} + C_t^{\text{thiếu hàng}}
     + C_t^{\text{đặt hàng}} + C_t^{\text{tràn kho}}
-    \label{eq:chiPhiVanHanh}
-\end{equation}
-là tổng chi phí vận hành (\textit{total operating cost}), còn $P_t$ là hình phạt mức phục vụ (\textit{service-level penalty}).
+\end{equation*}
+là tổng chi phí vận hành, còn $P_t$ là hình phạt mức phục vụ.
 
-Mỗi khoản trong công thức~(\ref{eq:chiPhiVanHanh}) là tổng trên cả 300 cặp kho--mặt hàng. Chi phí vận hành của riêng cặp $i$ trong ngày $t$, gọi tắt là chi phí của cặp, gồm bốn khoản phát sinh tại đúng cặp đó:
-\begin{equation}
+Mỗi khoản của tổng chi phí vận hành là tổng trên cả 300 cặp kho--mặt hàng. Chi phí vận hành của riêng cặp $i$ trong ngày $t$, gọi tắt là chi phí của cặp, gồm bốn khoản phát sinh tại đúng cặp đó:
+\begin{equation*}
     C_t^{(i)} = c_{lk} \cdot I_t^{(i)+} + c_{th} \cdot U_t^{(i)} + c_{dh} \cdot \mathbf{1}(a_i^t > 0) + p_{tk} \cdot O_t^{(i)},
     \qquad
     C_t^{\text{vận hành}} = \sum_{i=1}^{300} C_t^{(i)}.
-    \label{eq:chiPhiCap}
-\end{equation}
-Phần tràn kho của cặp là phần hàng mới về của cặp bị từ chối, chia theo công thức~(\ref{eq:tranKho}). Chi phí của cặp chính là phần chi phí trong phần thưởng $r_i^t$ của tác tử $i$, nên mỗi tác tử chỉ chịu chi phí do quyết định của mình gây ra.
+\end{equation*}
+Phần tràn kho của cặp là phần hàng mới về của cặp bị từ chối, chia theo tỷ trọng hàng mới về như ở phần ràng buộc sức chứa kho. Chi phí của cặp chính là phần chi phí trong phần thưởng $r_i^t$ của tác tử $i$, nên mỗi tác tử chỉ chịu chi phí do quyết định của mình gây ra.
 
 
 Mục tiêu nghiệp vụ được phát biểu thành bài toán có ràng buộc:
-\begin{equation}
+\begin{equation*}
     \min_{\pi}\; \mathbb{E}\Bigl[\sum_t C_t^{\text{vận hành}}\Bigr]
     \quad \text{thỏa mãn} \quad \text{FR} \ge 85\%.
-    \label{eq:mucTieuRangBuoc}
-\end{equation}
+\end{equation*}
 Khi huấn luyện, ràng buộc được đưa vào dưới dạng ràng buộc mềm, nghĩa là tác tử vẫn được phép vi phạm nhưng sẽ bị phạt. Tác tử cực đại $\mathbb{E}\bigl[\sum_t -(C_t + P_t)\bigr]$, với $P_t$ tăng khi tỷ lệ đáp ứng xuống dưới ngưỡng. Tính khả thi được kiểm tra ở khâu chọn mô hình: mô hình IPPO được chọn là bản lưu (\textit{checkpoint}) có chi phí vận hành thấp nhất trên miền xác thực trong số các bản đạt tỷ lệ đáp ứng từ 85\% trở lên. Các chính sách cổ điển được tinh chỉnh theo đúng tiêu chí đó.
 
 \subsection{Công thức và tham số chi phí}
 \label{subsec:thamSoChiPhi}
 
-Bốn thành phần đầu là chi phí vận hành thực phát sinh, còn thành phần thứ năm chỉ là tín hiệu huấn luyện. Phần thưởng của cặp $i$ là tổng âm của năm thành phần, chia cho mẫu số chuẩn hóa của cặp, được định nghĩa ở phần chuẩn hóa phần thưởng theo từng cặp. Mô hình chính tính phạt mức phục vụ theo công thức~(\ref{eq:phatChuanHoa}). Gom lại, phần thưởng của một cặp trong một ngày gồm năm thành phần với công thức và đơn giá như sau.
+Phần thưởng của cặp $i$ là tổng âm của năm thành phần, chia cho mẫu số chuẩn hóa của cặp, với phạt mức phục vụ đã nhân mẫu số chuẩn hóa của cặp. Công thức và đơn giá của từng thành phần được trình bày ở Bảng~\ref{tab:thamsoChiPhi}.
 
-\begin{table}[H]
+\begin{table}[htbp]
     \centering
     \caption{Thành phần chi phí và phần thưởng của một cặp trong một ngày}
     \label{tab:thamsoChiPhi}
@@ -447,13 +341,13 @@ Bốn thành phần đầu là chi phí vận hành thực phát sinh, còn thà
         Thiếu hàng & $c_{th}$    & 10,0 /đơn vị     & $c_{th} \cdot U_t^{(i)}$ & Vận hành \\ \hline
         Đặt hàng   & $c_{dh}$    & 5,0 /lần đặt     & $c_{dh} \cdot \mathbf{1}(a_i^t > 0)$ & Vận hành \\ \hline
         Tràn kho   & $p_{tk}$    & 5,0 /đơn vị tràn & $p_{tk} \cdot O_t^{(i)}$ & Vận hành \\ \hline
-        Phạt mức phục vụ & $\phi_{dv}$ & 3,0 & Công thức~(\ref{eq:phatChuanHoa}) & Huấn luyện \\
+        Phạt mức phục vụ & $\phi_{dv}$ & 3,0 & Mục~\ref{subsec:haiCachPhat} & Huấn luyện \\
         \hline
     \end{tabular}
     \ghichu{Ngưỡng tỷ lệ đáp ứng $\tau = 85\%$, cửa sổ tỷ lệ đáp ứng $w = 30$ ngày. Cột cuối cho biết thành phần có được tính vào tổng chi phí vận hành hay chỉ dùng làm tín hiệu huấn luyện.}
 \end{table}
 
-Bộ dữ liệu M5 không có giá vốn, chi phí đặt hàng hay chi phí lưu kho, nên các đơn giá này là giả định của đề tài. Chi phí được tính bằng đơn vị mô phỏng, không phải đô la, vì giá bán trung bình của 30 mặt hàng chỉ khoảng 3,85 đô la. Điều quyết định hành vi của chính sách là tỷ lệ giữa các đơn giá: thiếu một đơn vị hàng tốn bằng giữ một đơn vị hàng trong 10 ngày. Bộ đơn giá này được giữ nguyên cho mọi thực nghiệm chính, và mức phụ thuộc của kết luận vào đơn giá được kiểm tra riêng ở Chương~\ref{chap:chapter4}.
+Bộ dữ liệu M5 không có giá vốn, chi phí đặt hàng hay chi phí lưu kho, nên các đơn giá này là giả định của đề tài và được tính bằng đơn vị mô phỏng. Điều quyết định hành vi của chính sách là tỷ lệ giữa các đơn giá: thiếu một đơn vị hàng tốn bằng giữ một đơn vị hàng trong 10 ngày. Mức phụ thuộc của kết luận vào đơn giá được kiểm tra riêng ở Chương~\ref{chap:chapter4}.
 
 \subsection{Chuẩn hóa phần thưởng theo từng cặp}
 \label{subsec:chuanHoaThuong}
@@ -461,11 +355,10 @@ Bộ dữ liệu M5 không có giá vốn, chi phí đặt hàng hay chi phí l�
 Phần thưởng thô của các cặp chênh nhau tới bốn bậc độ lớn. Một mặt hàng bán 0,2 đơn vị mỗi ngày có chi phí ngày ở mức vài đơn vị, trong khi mặt hàng bán 143 đơn vị mỗi ngày có thể có chi phí ngày tới hàng chục nghìn. Cả 300 tác tử dùng chung một mạng Critic, nên hàm mất mát của Critic bị chi phối bởi vài cặp có quy mô lớn nhất, và gradient truyền về mạng bị lệch theo.
 
 Để khắc phục, phần thưởng của từng cặp được chuẩn hóa theo một đơn vị chi phí đặc trưng của chính cặp đó:
-\begin{equation}
+\begin{equation*}
     \tilde{r}_t^{(i)} = \frac{r_t^{(i)}}{c_{th} \cdot \bar{D}^{(i)} + c_{dh}},
-    \label{eq:chuanHoaThuong}
-\end{equation}
-trong đó mẫu số là chi phí của một ngày vận hành xấu điển hình của cặp $i$: hết hàng cả ngày và đặt một đơn hàng. Hằng số $c_{dh}$ giữ cho mẫu số không tiến về 0 với mặt hàng gần như không bán. Với riêng một cặp, phép chuẩn hóa chỉ đổi thang đo của phần thưởng. Tuy nhiên mạng dùng chung được tối ưu theo tổng có trọng số của các cặp, nên mục tiêu khi huấn luyện không hoàn toàn trùng với tổng chi phí vận hành. Tổng chi phí chỉ được dùng để chọn mô hình và đánh giá. Mọi chi phí ở Chương~\ref{chap:chapter4} là chi phí gốc chưa chuẩn hóa. Ảnh hưởng của phép chuẩn hóa được khảo sát ở Chương~\ref{chap:chapter4}.
+\end{equation*}
+trong đó mẫu số là chi phí của một ngày vận hành xấu điển hình của cặp $i$: hết hàng cả ngày và đặt một đơn hàng. Hằng số $c_{dh}$ giữ cho mẫu số không tiến về 0 với mặt hàng gần như không bán. Với riêng một cặp, phép chuẩn hóa chỉ đổi thang đo của phần thưởng. Tuy nhiên mạng dùng chung được tối ưu theo tổng có trọng số của các cặp, nên mục tiêu khi huấn luyện không hoàn toàn trùng với tổng chi phí vận hành. Tổng chi phí gốc chưa chuẩn hóa chỉ được dùng để chọn mô hình và đánh giá.
 
 \section{Kiến trúc mạng Actor--Critic chia sẻ tham số}
 \label{sec:kienTruc}
@@ -475,14 +368,9 @@ trong đó mẫu số là chi phí của một ngày vận hành xấu điển h
 
 Cả 300 tác tử dùng chung một mạng nơ-ron \parencite{gupta2017}, gồm hai phần tách rời. Mạng Actor có hai lớp ẩn kết nối đầy đủ, mỗi lớp 128 nơ-ron, hàm kích hoạt Tanh, và lớp cuối tuyến tính với softmax cho phân phối xác suất trên $K = 6$ mức đặt hàng. Mạng Critic có cấu trúc tương tự nhưng tham số riêng, cho ra giá trị $V_\phi(o_i^t)$.
 
-Quyết định của một tác tử và cách trọng số được cập nhật đi theo ba chặng, được vẽ ở Hình~\ref{fig:kienTrucAC}:
-\begin{itemize}
-    \item Chặng vào. Quan sát 44 chiều của cặp $i$ đi đồng thời vào hai mạng.
-    \item Chặng ra. Actor cho 6 logit, qua softmax thành xác suất của 6 mức đặt hàng, còn Critic cho một giá trị.
-    \item Chặng cập nhật. GAE được tính riêng cho từng cặp trên dữ liệu của một vòng thu thập, rồi toàn bộ mẫu được làm phẳng thành $1024 \times 300 = 307.200$ mẫu để cập nhật hai mạng bằng hai bộ tối ưu riêng.
-\end{itemize}
+Quyết định của một tác tử và cách trọng số được cập nhật được vẽ ở Hình~\ref{fig:kienTrucAC}. Quan sát 44 chiều của cặp $i$ đi đồng thời vào hai mạng. Actor cho 6 logit, qua softmax thành xác suất của 6 mức đặt hàng, còn Critic cho một giá trị. Khi cập nhật, GAE được tính riêng cho từng cặp trên dữ liệu của một vòng thu thập, rồi toàn bộ mẫu được làm phẳng thành $1024 \times 300 = 307.200$ mẫu để cập nhật hai mạng bằng hai bộ tối ưu riêng.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{media/kien_truc_actor_critic.png}
     \caption{Kiến trúc Actor--Critic và luồng cập nhật}
@@ -491,35 +379,30 @@ Quyết định của một tác tử và cách trọng số được cập nh�
 
 Hai mạng không dùng chung thân vì khi dùng chung, gradient của hàm mất mát giá trị lớn gấp khoảng 293 lần gradient chính sách. Phép cắt chuẩn gradient áp cho toàn bộ tham số nên tốc độ học hiệu dụng của Actor giảm khoảng 55 lần, và entropy đứng yên gần giá trị của phân phối đều trong giai đoạn đầu. Tách hai mạng và cắt gradient riêng cho từng mạng khắc phục hiện tượng này.
 
-Các chi tiết cài đặt còn lại như sau:
-\begin{itemize}
-    \item Các lớp ẩn được khởi tạo trực giao (\textit{orthogonal}) với hệ số $\sqrt{2}$, còn lớp ra của Actor dùng hệ số 0,01 và của Critic dùng hệ số 1,0.
-    \item Mục tiêu giá trị của Critic được chuẩn hóa bằng trung bình và phương sai trượt.
-    \item Mỗi lượt lan truyền xuôi xử lý một lô quan sát của nhiều tác tử cùng lúc, nên số tham số của mạng không phụ thuộc vào số tác tử $N \times M$.
-\end{itemize}
+Các lớp ẩn được khởi tạo trực giao với hệ số $\sqrt{2}$, lớp ra của Actor dùng hệ số 0,01 và của Critic dùng hệ số 1,0. Mục tiêu giá trị của Critic được chuẩn hóa bằng trung bình và phương sai trượt. Mỗi lượt lan truyền xuôi xử lý một lô quan sát của nhiều tác tử cùng lúc, nên số tham số của mạng không phụ thuộc vào số tác tử.
 
 \subsection{Quy trình huấn luyện IPPO}
 \label{subsec:quyTrinhTrain}
 
 Quy trình huấn luyện gồm năm bước:
 \begin{itemize}
-    \item Thu thập dữ liệu. Môi trường chạy $n_{\text{steps}} = 1024$ bước, và tại mỗi bước cả 300 tác tử cùng chọn hành động, nên mỗi vòng thu được $1024 \times 300 = 307.200$ mẫu $(o_i, a_i, r_i, o_i')$.
-    \item Ước lượng lợi thế. Lợi thế $\hat{A}_t^{(i)}$ của từng tác tử $i$ được ước lượng bằng công thức~(\ref{eq:gae}) với $\gamma = 0{,}99$ và $\lambda = 0{,}95$.
-    \item Chuẩn hóa lợi thế theo trung bình và độ lệch chuẩn tính riêng cho mỗi cặp kho--mặt hàng, để các cặp có quy mô chi phí khác nhau đóng góp cân bằng vào gradient.
-    \item Cập nhật mạng. Hàm mục tiêu có cắt ở công thức~(\ref{eq:ppoclip}) được tối ưu tối đa $E = 4$ lượt (\textit{epoch}) trên toàn bộ dữ liệu vừa thu, dừng sớm khi độ lệch KL xấp xỉ vượt 1,5 lần ngưỡng $\text{KL}_{\text{target}} = 0{,}02$. Tốc độ học của Actor là $\eta_a = 3 \times 10^{-4}$ và của Critic là $\eta_c = 1 \times 10^{-3}$, cả hai giảm tuyến tính theo tiến độ huấn luyện.
-    \item Lặp lại vòng trên trong 10.000 tập với mô hình chính và 1.000 tập với các thí nghiệm loại trừ. Mô hình chính được huấn luyện với ba hạt giống độc lập.
+    \item Thu thập dữ liệu. Môi trường chạy $n_{\text{steps}} = 1024$ bước với cả 300 tác tử, thu được 307.200 mẫu $(o_i, a_i, r_i, o_i')$ mỗi vòng.
+    \item Tính lợi thế $\hat{A}_t^{(i)}$ của từng tác tử bằng GAE với $\gamma = 0{,}99$ và $\lambda = 0{,}95$.
+    \item Chuẩn hóa lợi thế theo trung bình và độ lệch chuẩn của riêng từng cặp, để các cặp có quy mô chi phí khác nhau đóng góp cân bằng vào gradient.
+    \item Cập nhật mạng theo hàm mục tiêu có cắt của PPO, tối đa $E = 4$ lượt trên dữ liệu vừa thu, dừng sớm khi độ lệch KL xấp xỉ vượt 1,5 lần ngưỡng 0,02. Tốc độ học của Actor và Critic giảm tuyến tính theo tiến độ huấn luyện.
+    \item Lặp lại trong 10.000 tập với mô hình chính, ba hạt giống độc lập, và 1.000 tập với các thí nghiệm loại trừ.
 \end{itemize}
 
-Quy trình trên và cách dùng mô hình sau huấn luyện được tóm tắt ở Hình~\ref{fig:quyTrinh}. Vùng A là vòng huấn luyện trên miền huấn luyện, đi theo các bước 1 đến 6. Vùng B là giai đoạn sử dụng: bản lưu có chi phí thấp nhất trên miền xác thực trong số các bản đạt tỷ lệ đáp ứng từ 85\% trở lên được chạy tất định trên miền kiểm thử và đưa vào ứng dụng, không huấn luyện lại.
+Quy trình trên và cách dùng mô hình sau huấn luyện được tóm tắt ở Hình~\ref{fig:quyTrinh}. Vùng A là vòng huấn luyện trên miền huấn luyện. Vùng B là giai đoạn sử dụng, khi bản lưu tốt nhất trên miền xác thực được chạy tất định trên miền kiểm thử và đưa vào ứng dụng, không huấn luyện lại.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{media/quy_trinh_huan_luyen.png}
     \caption{Quy trình huấn luyện và sử dụng mô hình}
     \label{fig:quyTrinh}
 \end{figure}
 
-Toàn bộ siêu tham số dùng trong quy trình trên được gom lại để tiện tra cứu.
+Toàn bộ siêu tham số của môi trường, thuật toán PPO và mạng được trình bày ở Bảng~\ref{tab:hyperparams}.
 
 \begin{table}[htbp]
     \centering
@@ -532,7 +415,7 @@ Toàn bộ siêu tham số dùng trong quy trình trên được gom lại để
         Môi trường & $N \times M$ (số tác tử) & $10 \times 30 = 300$ \\ \cline{2-3}
                    & Độ dài một tập & 365 ngày \\ \cline{2-3}
                    & Thời gian giao hàng & $[1, 3]$ ngày \\ \cline{2-3}
-                   & Bội số mức đặt hàng ($\mathbf{m}$) & $\{0;\,0{,}5;\,1;\,2;\,3;\,5\}$ \\
+                   & Bội số mức đặt hàng ($m_k$) & $\{0;\,0{,}5;\,1;\,2;\,3;\,5\}$ \\
         \hline
         PPO & Số bước mỗi vòng ($n_{\text{steps}}$) & 1024 \\ \cline{2-3}
             & Số lượt cập nhật ($E$) & 4 \\ \cline{2-3}
@@ -550,79 +433,51 @@ Toàn bộ siêu tham số dùng trong quy trình trên được gom lại để
     \end{tabular}
 \end{table}
 
-\section{Các biến thể mở rộng của mô hình}
+\section{Các biến thể mở rộng và điều kiện đánh giá}
 \label{sec:bienThe}
 
-Ngoài mô hình chính, đề tài xây dựng hai phần mở rộng:
-\begin{itemize}
-    \item Một biến thể kết hợp học tăng cường với dự báo nhu cầu, dùng cho Câu hỏi 4.
-    \item Một điều kiện đánh giá có nguồn cung chung giữa các kho, dùng cho Câu hỏi 5.
-\end{itemize}
-
-Mô hình chính được giữ nguyên để làm mốc so sánh.
+Ngoài mô hình chính, đề tài xây dựng một biến thể kết hợp học tăng cường với dự báo nhu cầu cho Câu hỏi 4, và một điều kiện đánh giá có nguồn cung chung giữa các kho cho Câu hỏi 5. Mô hình chính được giữ nguyên để làm mốc so sánh.
 
 \subsection{Mô hình dự báo nhu cầu}
 \label{subsec:bienTheDuBao}
 
-Mô hình chính chỉ biết nhu cầu của 7 ngày trước và lịch của ngày hiện tại, chưa có thông tin về nhu cầu sắp tới. Mô hình dự báo dưới đây cung cấp thông tin đó cho chính sách đối chứng dự báo rồi tối ưu ở Chương~\ref{chap:chapter4} và cho biến thể kết hợp dự báo.
-
-Mô hình dự báo là một mô hình LightGBM dùng chung cho cả 300 cặp, dự báo nhu cầu của ba ngày $t$, $t+1$ và $t+2$. Đầu vào của mô hình gồm:
-\begin{itemize}
-    \item Lịch sử nhu cầu:
-    \begin{itemize}
-        \item Nhu cầu của 1, 7, 14 và 28 ngày trước.
-        \item Trung bình 7 và 28 ngày gần nhất.
-        \item Nhu cầu trung bình của cặp.
-    \end{itemize}
-    \item Tỷ lệ giá so với giá trung bình.
-    \item Đặc trưng lịch gồm thứ trong tuần, tháng, sự kiện và SNAP.
-    \item Mã kho và mã mặt hàng.
-\end{itemize}
-
-Hàm mất mát (bình phương hoặc Tweedie) và số lá (31 hoặc 63) được chọn trên miền xác thực. Sau đó mô hình được huấn luyện lại trên miền huấn luyện và miền xác thực để dự báo cho miền kiểm thử.
+Mô hình chính chỉ biết nhu cầu của 7 ngày trước và lịch của ngày hiện tại. Mô hình dự báo dưới đây cung cấp thông tin về nhu cầu sắp tới cho chính sách đối chứng dự báo rồi tối ưu và cho biến thể kết hợp dự báo. Đây là một mô hình LightGBM dùng chung cho cả 300 cặp, dự báo nhu cầu của ba ngày $t$, $t+1$ và $t+2$. Đầu vào gồm nhu cầu của 1, 7, 14 và 28 ngày trước, trung bình 7 và 28 ngày gần nhất, nhu cầu trung bình của cặp, tỷ lệ giá so với giá trung bình, đặc trưng lịch, mã kho và mã mặt hàng. Hàm mất mát (bình phương hoặc Tweedie) và số lá (31 hoặc 63) được chọn trên miền xác thực, sau đó mô hình được huấn luyện lại trên miền huấn luyện và miền xác thực để dự báo cho miền kiểm thử.
 
 Để tránh dùng dữ liệu tương lai, dự báo tại ngày $t$ chỉ dùng nhu cầu đến ngày $t - 1$. Trên miền huấn luyện, nếu dự báo bằng chính mô hình đã học dữ liệu đó thì kết quả sẽ chính xác hơn thực tế. Vì vậy miền huấn luyện được chia thành bốn khối, mỗi khối được dự báo bằng mô hình chỉ học các ngày trước khối đó. Năm đầu tiên chưa đủ dữ liệu nên dùng trung bình 28 ngày gần nhất.
 
 \subsection{Hệ số an toàn trên nền dự báo}
 \label{subsec:bienTheDuBaoZ}
 
-Biến thể này giữ nguyên thuật toán PS-IPPO và môi trường, chỉ đổi ý nghĩa của hành động. Ở mô hình chính, tác tử chọn trực tiếp một trong sáu mức đặt. Ở biến thể này, lượng đặt được tính theo công thức~(\ref{eq:baseStock}) với dự báo LightGBM, còn tác tử chọn hệ số an toàn $z_i^t$ trong tập $\{0;\ 0{,}2;\ 0{,}4;\ 0{,}6;\ 0{,}8;\ 1{,}2\}$ cho từng cặp mỗi ngày. Lượng đặt sau đó được làm tròn về sáu mức của công thức~(\ref{eq:orderTable}).
+Biến thể này giữ nguyên thuật toán PS-IPPO và môi trường, chỉ đổi ý nghĩa của hành động. Ở mô hình chính, tác tử chọn trực tiếp một trong sáu mức đặt. Ở biến thể này, lượng đặt được tính theo chính sách mức đặt mục tiêu với dự báo LightGBM, còn tác tử chọn hệ số an toàn $z_i^t$ trong tập $\{0;\ 0{,}2;\ 0{,}4;\ 0{,}6;\ 0{,}8;\ 1{,}2\}$ cho từng cặp mỗi ngày. Lượng đặt sau đó được làm tròn về sáu mức đặt hàng của mô hình chính.
 
 Quan sát được thêm hai chiều dự báo, cùng thang đo với lịch sử nhu cầu:
-\begin{equation}
+\begin{equation*}
     f_t^{(i)} = \frac{\log\bigl(1 + \frac{1}{3}\sum_{h=0}^{2} \hat{D}_{t+h}^{(i)}\bigr)}{\log\bigl(2 + 10\bar{D}^{(i)}\bigr)},
     \qquad
     e_t^{(i)} = \frac{\log\bigl(1 + \hat{\sigma}_t^{(i)}\bigr)}{\log\bigl(2 + 10\bar{D}^{(i)}\bigr)},
-    \label{eq:quanSatDuBao}
-\end{equation}
+\end{equation*}
 trong đó $\hat{D}_{t+h}^{(i)}$ là dự báo cho ngày $t+h$ và $\hat{\sigma}_t^{(i)}$ là độ lệch chuẩn sai số dự báo trong 28 ngày trước $t$. Khi đó quan sát có 46 chiều.
 
-Nếu mọi tác tử luôn chọn cùng một giá trị $z$, biến thể này trùng với chính sách dự báo rồi tối ưu. Phần tác tử phải học là điều chỉnh $z$ theo từng cặp và theo tình trạng kho, ví dụ giảm $z$ khi kho gần đầy hoặc tăng $z$ khi sai số dự báo lớn. Cách đặt bài toán này để mô hình dự báo lo phần ước lượng nhu cầu, còn học tăng cường lo phần quyết định mức an toàn có tính đến ràng buộc kho.
+Nếu mọi tác tử luôn chọn cùng một giá trị $z$, biến thể này trùng với chính sách dự báo rồi tối ưu. Phần tác tử phải học là điều chỉnh $z$ theo từng cặp và theo tình trạng kho, ví dụ giảm $z$ khi kho gần đầy hoặc tăng $z$ khi sai số dự báo lớn. Mô hình dự báo lo phần ước lượng nhu cầu, còn học tăng cường lo phần quyết định mức an toàn có tính đến ràng buộc kho. Hai giá trị $z$ gần nhau chỉ làm lượng đặt khác nhau một ít, nên tín hiệu học nhỏ hơn mô hình chính. Do đó nhóm dùng hệ số entropy nhỏ hơn (0,005 giảm dần về 0,0005) và hệ số phạt $\phi_{dv} = 1$, cùng tập giá trị $z$, đều được chọn trên miền xác thực.
 
-Tín hiệu học ở biến thể này nhỏ hơn mô hình chính, vì hai giá trị $z$ gần nhau chỉ làm lượng đặt khác nhau một ít. Do đó nhóm dùng hệ số entropy nhỏ hơn (0,005 giảm dần về 0,0005) và hệ số phạt $\phi_{dv} = 1$. Tập giá trị $z$, hệ số entropy và hệ số phạt đều được chọn trên miền xác thực.
-
-\subsection{Nguồn cung chung giữa các kho (điều kiện đánh giá)}
+\subsection{Nguồn cung chung giữa các kho}
 \label{subsec:bienTheNguonCung}
 
-Ở mô hình chính, quyết định của kho này không ảnh hưởng tới kho khác. Thực tế, các kho thường cùng lấy hàng từ một nhà cung cấp có năng lực giới hạn, nên khi một kho đặt nhiều thì kho khác có thể nhận ít đi. Điều kiện này thêm ràng buộc đó vào môi trường để các kho cạnh tranh với nhau. Nhóm không huấn luyện lại mô hình dưới điều kiện này mà chỉ chạy mô hình chính đã huấn luyện trong môi trường có nguồn cung giới hạn (không huấn luyện lại, \textit{zero-shot}). Vì vậy kết quả cho biết độ bền của mô hình, chưa cho biết mô hình học được gì khi được huấn luyện trong điều kiện này.
+Ở mô hình chính, quyết định của kho này không ảnh hưởng tới kho khác. Thực tế, các kho thường cùng lấy hàng từ một nhà cung cấp có năng lực giới hạn, nên khi một kho đặt nhiều thì kho khác có thể nhận ít đi. Điều kiện này thêm ràng buộc đó vào môi trường. Mô hình chính đã huấn luyện được chạy trong môi trường có nguồn cung giới hạn mà không huấn luyện lại (\textit{zero-shot}), nên kết quả cho biết độ bền của mô hình, chưa cho biết mô hình học được gì trong điều kiện này.
 
-Mỗi mặt hàng $m$ có sản lượng cung ứng một ngày trên toàn mạng lưới là:
-\begin{equation}
-    G_m = \rho \sum_{w} \bar{D}^{(w,m)},
-    \label{eq:nguonCung}
-\end{equation}
-trong đó $\rho$ là hệ số nguồn cung, $\bar{D}^{(w,m)}$ là nhu cầu trung bình một ngày của mặt hàng $m$ tại kho $w$ trên miền huấn luyện. Khi tổng lượng đặt của các kho vượt $G_m$, mọi kho bị cắt theo cùng một tỷ lệ:
-\begin{equation}
-    \tilde{q}_{(w,m)}^t = g_m^t \, q_{(w,m)}^t,
+Mỗi mặt hàng $j$ có sản lượng cung ứng một ngày trên toàn mạng lưới là:
+\begin{equation*}
+    G_j = \rho \sum_{w} \bar{D}^{(w,j)},
+\end{equation*}
+trong đó $\rho$ là hệ số nguồn cung, $\bar{D}^{(w,j)}$ là nhu cầu trung bình một ngày của mặt hàng $j$ tại kho $w$ trên miền huấn luyện. Khi tổng lượng đặt của các kho vượt $G_j$, mọi kho bị cắt theo cùng một tỷ lệ:
+\begin{equation*}
+    \tilde{q}_{(w,j)}^t = g_j^t \, q_{(w,j)}^t,
     \qquad
-    g_m^t = \min\Bigl(1,\ \frac{G_m}{\sum_{w} q_{(w,m)}^t}\Bigr).
-    \label{eq:chiaNguonCung}
-\end{equation}
-Bước này diễn ra ngay sau khi ánh xạ hành động, nên chi phí đặt hàng và hàng đợi giao đều tính theo lượng $\tilde{q}$ đã cắt. Ví dụ, một mặt hàng có $G_m = 80$ và ba kho đặt 60, 40 và 20 đơn vị. Tổng đặt là 120 nên $g_m^t = 2/3$, kho thứ nhất nhận 40 đơn vị, kho thứ hai nhận 26,7 đơn vị và kho thứ ba nhận 13,3 đơn vị.
+    g_j^t = \min\Bigl(1,\ \frac{G_j}{\sum_{w} q_{(w,j)}^t}\Bigr).
+\end{equation*}
+Bước này diễn ra ngay sau khi ánh xạ hành động, nên chi phí đặt hàng và hàng đợi giao đều tính theo lượng $\tilde{q}$ đã cắt. Ví dụ, một mặt hàng có $G_j = 80$ và ba kho đặt 60, 40 và 20 đơn vị. Tổng đặt là 120 nên $g_j^t = 2/3$, kho thứ nhất nhận 40 đơn vị, kho thứ hai nhận 26,7 đơn vị và kho thứ ba nhận 13,3 đơn vị.
 
-Mô hình chính giữ 44 chiều quan sát và không nhận tỷ lệ $g_m^{t-1}$ làm đầu vào, nên khi đánh giá nó chỉ biết nguồn cung bị cắt qua vị thế tồn kho thấp hơn. Các chính sách đối chứng cũng chỉ biết qua vị thế tồn kho, nên phần bị cắt khiến chúng tự đặt bù vào ngày sau.
-
-Cách chia theo tỷ lệ còn tạo ra động cơ đặt dư để được chia nhiều hơn. Đây là một nguyên nhân của hiệu ứng roi da \parencite{lee1997}. Vì vậy điều kiện này được đánh giá thêm bằng hệ số roi da, tính trên lượng đặt trước khi bị cắt.
+Mô hình chính không nhận tỷ lệ $g_j^{t-1}$ làm đầu vào, nên giống các chính sách đối chứng, nó chỉ biết nguồn cung bị cắt qua vị thế tồn kho thấp hơn. Cách chia theo tỷ lệ còn tạo ra động cơ đặt dư để được chia nhiều hơn, một nguyên nhân của hiệu ứng roi da \parencite{lee1997}. Vì vậy điều kiện này được đánh giá thêm bằng hệ số roi da, tính trên lượng đặt trước khi bị cắt.
 
 \section{Thiết kế ứng dụng mô phỏng}
 \label{sec:ungDung}
@@ -630,20 +485,13 @@ Cách chia theo tỷ lệ còn tạo ra động cơ đặt dư để được ch
 \subsection{Chức năng của ứng dụng}
 \label{subsec:chucNangUngDung}
 
-Ứng dụng mô phỏng giúp người quản lý xem kết quả của mô hình theo cách gần với công việc hằng ngày. Ứng dụng chỉ nạp mô hình đã huấn luyện và chạy tất định trên miền kiểm thử, không huấn luyện lại. Ứng dụng gồm năm màn hình:
-\begin{itemize}
-    \item Kết quả. Mỗi câu hỏi nghiên cứu được trình bày bằng một thẻ, với số liệu đọc từ kết quả đánh giá ở Chương~\ref{chap:chapter4}.
-    \item Phiếu mua sắm. Mỗi kho mỗi ngày có một phiếu đề nghị đặt hàng. Danh sách phiếu ghi mã phiếu, ngày lập, kho, số dòng, tổng số lượng và trạng thái. Mỗi dòng trong phiếu ghi mặt hàng, tồn kho, hàng đang về, số lượng đề nghị và ngày cần hàng, tính từ ngày lập cộng số ngày tồn kho còn bán được. Người dùng duyệt cả phiếu hoặc bỏ từng dòng trước khi gửi phòng mua hàng.
-    \item Chi tiết một mặt hàng. Màn hình vẽ diễn biến tồn kho, nhu cầu và lượng đặt của một cặp kho--mặt hàng trên miền kiểm thử, kèm quyết định của IPPO ở ngày được chọn.
-    \item So sánh chi tiết. Màn hình đặt cơ cấu chi phí của IPPO cạnh từng chính sách cổ điển và nêu chênh lệch.
-    \item Kịch bản tăng cầu. Người dùng nhân nhu cầu của một khoảng ngày lên rồi chạy lại các chính sách đã lưu để xem tỷ lệ đáp ứng và chi phí thay đổi thế nào.
-\end{itemize}
+Ứng dụng mô phỏng giúp người quản lý xem kết quả của mô hình theo cách gần với công việc hằng ngày. Ứng dụng chỉ nạp mô hình đã huấn luyện và chạy tất định trên miền kiểm thử, không huấn luyện lại. Ứng dụng có năm màn hình. Màn hình kết quả trình bày mỗi câu hỏi nghiên cứu bằng một thẻ số liệu. Màn hình phiếu mua sắm lập mỗi kho mỗi ngày một phiếu đề nghị đặt hàng, ghi mặt hàng, tồn kho, hàng đang về, số lượng đề nghị và ngày cần hàng, để người dùng duyệt cả phiếu hoặc bỏ từng dòng. Màn hình chi tiết vẽ diễn biến tồn kho, nhu cầu và lượng đặt của một cặp kho--mặt hàng. Màn hình so sánh đặt cơ cấu chi phí của IPPO cạnh từng chính sách cổ điển. Màn hình kịch bản tăng cầu cho phép nhân nhu cầu của một khoảng ngày rồi chạy lại các chính sách đã lưu.
 
-Người quản lý cần nhìn kết quả theo kho, theo ngành hàng và toàn mạng lưới, không thể đọc 300 quyết định rời rạc. Ứng dụng do đó có một lớp tổng hợp báo cáo nằm sau các tác tử. Lớp này cộng quyết định và kết quả của các tác tử thành chi phí, tỷ lệ đáp ứng, tồn kho và số phiếu đặt hàng. Lớp tổng hợp chỉ đọc kết quả và không gửi thông tin ngược lại cho tác tử nào, nên kiến trúc phi tập trung của hệ tác tử được giữ nguyên.
+Người quản lý cần nhìn kết quả theo kho, theo ngành hàng và toàn mạng lưới, không thể đọc 300 quyết định rời rạc. Ứng dụng do đó có một lớp tổng hợp nằm sau các tác tử, cộng quyết định và kết quả của các tác tử thành chi phí, tỷ lệ đáp ứng, tồn kho và số phiếu đặt hàng. Lớp này chỉ đọc kết quả và không gửi thông tin ngược lại cho tác tử nào, nên kiến trúc phi tập trung được giữ nguyên.
 
-Hình~\ref{fig:kienTrucHeThong} đặt ứng dụng vào kiến trúc chung của hệ thống. Hệ thống gồm ba lớp: lớp dữ liệu và hạ tầng ở dưới, lớp tác tử và mô phỏng ở giữa, lớp ứng dụng ở trên. Đường xanh lá là luồng huấn luyện, đường cam là luồng sử dụng. Khi sử dụng, ứng dụng nạp mô hình đã chọn từ kho lưu trữ, chạy 300 tác tử trên miền kiểm thử, rồi đưa chi phí, tỷ lệ đáp ứng và phiếu đề nghị đặt hàng lên giao diện.
+Hình~\ref{fig:kienTrucHeThong} đặt ứng dụng vào kiến trúc chung của hệ thống, gồm lớp dữ liệu và hạ tầng ở dưới, lớp tác tử và mô phỏng ở giữa, lớp ứng dụng ở trên. Đường xanh lá là luồng huấn luyện, đường cam là luồng sử dụng.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{media/kien_truc_he_thong.png}
     \caption{Kiến trúc hệ thống của ứng dụng mô phỏng}
@@ -653,49 +501,7 @@ Hình~\ref{fig:kienTrucHeThong} đặt ứng dụng vào kiến trúc chung củ
 \subsection{Lớp giao tiếp ngôn ngữ qua MCP}
 \label{subsec:mcp}
 
-Ngoài giao diện màn hình, nhóm thử nghiệm một lớp giao tiếp bằng ngôn ngữ tự nhiên dựa trên Model Context Protocol (MCP). MCP là giao thức chuẩn cho phép mô hình ngôn ngữ lớn (\textit{large language model}, LLM) gọi công cụ bên ngoài theo mô hình máy chủ--máy khách. Lớp này nằm phía trên IPPO và không tham gia trả lời các câu hỏi nghiên cứu.
-
-IPPO và MCP điều phối theo hai cách khác nhau. IPPO phù hợp khi hành động là lượng đặt hàng và tín hiệu phản hồi là chi phí, còn MCP phù hợp khi hệ thống cần trò chuyện với người dùng và gọi nhiều công cụ. Hai kiến trúc được ghép theo hướng bổ sung: LLM hiểu câu hỏi và chọn công cụ, còn IPPO vẫn là nơi ra quyết định định lượng. Khác biệt giữa hai cách điều phối thể hiện ở bốn khía cạnh sau.
-
-\begin{table}[H]
-    \centering
-    \caption{So sánh cách điều phối của IPPO và MCP}
-    \label{tab:soSanhMCP}
-    \small
-    \begin{tabular}{|l|>{\raggedright\arraybackslash}p{5.2cm}|>{\raggedright\arraybackslash}p{5.2cm}|}
-        \hline
-        Khía cạnh & IPPO & MCP \\
-        \hline
-        Phân công nhiệm vụ & Cố định, mỗi tác tử phụ trách một cặp kho--mặt hàng & LLM phân công cho từng công cụ theo câu hỏi \\ \hline
-        Chọn hành động & Mạng chính sách ánh xạ quan sát sang lượng đặt & LLM suy luận và chọn công cụ phù hợp \\ \hline
-        Lấy ngữ cảnh & Vector quan sát 44 chiều từ môi trường & Máy chủ cung cấp ngữ cảnh qua giao thức chuẩn \\ \hline
-        Kết quả trả về & Phần thưởng và trạng thái kế tiếp & Kết quả công cụ trả về LLM để tổng hợp câu trả lời \\
-        \hline
-    \end{tabular}
-\end{table}
-
-Luồng xử lý đi theo thứ tự câu hỏi $\rightarrow$ chọn công cụ $\rightarrow$ thực thi $\rightarrow$ trả lời. Ví dụ, người quản lý hỏi ``tuần tới kho CA\_3 có mặt hàng nào sắp thiếu không?''. LLM chọn công cụ cảnh báo thiếu hàng. Máy chủ MCP lấy tồn kho, hàng đang về và lịch từ môi trường mô phỏng, chạy chính sách IPPO tới ngày cần xem, rồi trả danh sách mặt hàng để LLM viết câu trả lời. Bản thử nghiệm dùng chung phần lõi mô phỏng với ứng dụng, gồm năm công cụ và một tài nguyên với chức năng như sau.
-
-\begin{table}[H]
-    \centering
-    \caption{Công cụ của lớp giao tiếp MCP}
-    \label{tab:congCuMCP}
-    \small
-    \begin{tabular}{|l|>{\raggedright\arraybackslash}p{9.4cm}|}
-        \hline
-        Công cụ & Chức năng \\
-        \hline
-        Danh sách kho, mặt hàng & Liệt kê 10 kho, 30 mặt hàng và chỉ số tương ứng \\ \hline
-        Cảnh báo thiếu hàng & Mô phỏng tới một ngày, trả về các cặp có tồn kho cộng hàng đang về dưới ngưỡng số ngày nhu cầu \\ \hline
-        Đề xuất đặt hàng & Tình trạng một cặp và lượng đặt đề xuất của IPPO cùng ba chính sách cổ điển \\ \hline
-        Mô phỏng & Chạy một chính sách trên toàn mạng lưới, trả về chi phí, tỷ lệ đáp ứng và số ngày--cặp thiếu hàng \\ \hline
-        Phân tích giả định & So sánh các chính sách khi thay đổi nhu cầu, sức chứa hoặc thời gian giao hàng \\ \hline
-        Kết quả tổng hợp & Tài nguyên chứa kết quả đánh giá chính thức để LLM trích dẫn khi trả lời \\
-        \hline
-    \end{tabular}
-\end{table}
-
-Bản thử nghiệm đã được kiểm tra bằng một máy khách MCP chuẩn: máy khách liệt kê đủ công cụ và gọi thành công từng công cụ. Lớp này chưa được đánh giá với người dùng thật và chưa có cơ chế xác thực, nên mới dừng ở mức minh họa.
+Ngoài giao diện màn hình, nhóm thử nghiệm một lớp giao tiếp bằng ngôn ngữ tự nhiên dựa trên giao thức ngữ cảnh mô hình (MCP), giao thức chuẩn cho phép mô hình ngôn ngữ lớn (LLM) gọi công cụ bên ngoài. Lớp này nằm phía trên IPPO và không tham gia trả lời các câu hỏi nghiên cứu. LLM hiểu câu hỏi và chọn công cụ, còn IPPO vẫn là nơi ra quyết định định lượng. Ví dụ, khi người quản lý hỏi ``tuần tới kho CA\_3 có mặt hàng nào sắp thiếu không?'', LLM chọn công cụ cảnh báo thiếu hàng. Máy chủ MCP lấy tồn kho, hàng đang về và lịch từ môi trường mô phỏng, chạy chính sách IPPO tới ngày cần xem, rồi trả danh sách mặt hàng để LLM viết câu trả lời. Bản thử nghiệm có năm công cụ gồm liệt kê kho và mặt hàng, cảnh báo thiếu hàng, đề xuất đặt hàng, mô phỏng một chính sách và phân tích giả định, cùng một tài nguyên chứa kết quả đánh giá chính thức. Lớp này mới dừng ở mức minh họa, chưa được đánh giá với người dùng thật.
 
 \FloatBarrier
 Từ quy trình nghiệp vụ, bài toán được phân rã thành 300 tác tử phối hợp gián tiếp qua sức chứa kho dùng chung. Phần thưởng cục bộ có chuẩn hóa theo cặp giúp một mạng Actor--Critic dùng chung học ổn định trên các cặp có quy mô rất khác nhau. Chương~\ref{chap:chapter4} đánh giá thiết kế này bằng thực nghiệm.

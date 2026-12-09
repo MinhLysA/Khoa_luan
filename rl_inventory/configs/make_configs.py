@@ -7,6 +7,7 @@ MOT thay doi (nguyen tac ablation). Chay lai moi khi sua config.yaml:
     python configs/make_configs.py
 """
 import copy
+import json
 from pathlib import Path
 
 import yaml
@@ -50,20 +51,25 @@ for _k, _v in PHI.items():
 # Cau 4 (he so an toan tren nen du bao): co dinh z thi trung Newsvendor du bao, nen RL chi phai hoc phan dieu
 # chinh theo trang thai. z_levels, entropy va phi_dv chon tren mien val: luoi hep va entropy thap
 # de tac tu khong chon z gan ngau nhien khi tin hieu loi the nho
-ABLATIONS["forecast_safety_factor"] = ("Tac tu chon he so an toan tren nen du bao",
-                            lambda c: (c["env"].update(include_forecast=True, phi_dv=1.0),
-                                       c["ppo"].update(action_mode="base_stock", ent_coef=0.005,
-                                                       ent_coef_end=0.0005,
-                                                       base_stock=dict(z_levels=[0.0, 0.2, 0.4, 0.6, 0.8, 1.2],
-                                                                       lead_time=3.0, du_bao=True))))
+def du_bao(c):
+    c["env"].update(include_forecast=True, phi_dv=1.0)
+    c["ppo"].update(action_mode="base_stock", ent_coef=0.005, ent_coef_end=0.0005,
+                    base_stock=dict(z_levels=[0.0, 0.2, 0.4, 0.6, 0.8, 1.2], lead_time=3.0, du_bao=True))
 
 
-def dieu_kien(ten, mo_ta, **env):
-    """Dieu kien van hanh chi dung de DANH GIA zero-shot mo hinh chinh (khong train lai), ket qua o thu muc rieng.
-    supply_hide_obs: giu 44 chieu quan sat cua mo hinh chinh, tran nguon cung van ap dung."""
+ABLATIONS["forecast_safety_factor"] = ("Tac tu chon he so an toan tren nen du bao", du_bao)
+
+
+def dieu_kien(ten, mo_ta, ket_hop_du_bao=False, thu_muc=None, **env):
+    """Moi truong khac moi truong goc, ket qua (va tham so baseline tinh chinh lai) o thu muc rieng.
+    ket_hop_du_bao: dung cau hinh PS-IPPO ket hop du bao; thu_muc: dung chung thu muc ket qua voi
+    dieu kien cung moi truong (cung tham so baseline). supply_hide_obs: giu 44 chieu cua mo hinh
+    chinh de danh gia zero-shot, tran nguon cung van ap dung."""
     def cap_nhat(c):
+        if ket_hop_du_bao:
+            du_bao(c)
         c["env"].update(env)
-        c["paths"].update(results_dir=f"results/{ten}")
+        c["paths"].update(results_dir=f"results/{thu_muc or ten}")
     ABLATIONS[ten] = (mo_ta, cap_nhat)
 
 
@@ -71,6 +77,40 @@ def dieu_kien(ten, mo_ta, **env):
 # thi khong chinh sach nao giu duoc 85% vi don dat theo lo hay vuot tran ngay
 dieu_kien("shared_supply_tight", "Nguon cung chung cang", supply_cover=2.0, supply_hide_obs=True)
 dieu_kien("shared_supply_mild", "Nguon cung chung vua", supply_cover=3.0, supply_hide_obs=True)
+
+# ---- Dot cai tien (12/2026) ----
+# T1: PS-IPPO ket hop du bao duoi nguon cung chung, zero-shot, dung chung thu muc (va baseline) voi mo hinh chinh
+for _ten, _rho in (("tight", 2.0), ("mild", 3.0)):
+    dieu_kien(f"shared_supply_{_ten}_fs", f"PS-IPPO ket hop du bao, nguon cung chung {_ten}",
+              ket_hop_du_bao=True, thu_muc=f"shared_supply_{_ten}", supply_cover=_rho, supply_hide_obs=True)
+# T3: HUAN LUYEN lai o suc chua 4 va 8 ngay cau (goc 5); mo hinh chinh va ket hop du bao dung chung thu muc
+for _d in (4, 8):
+    dieu_kien(f"capacity_{_d}", f"Suc chua {_d} ngay cau, huan luyen lai", capacity_cover_days=float(_d))
+    dieu_kien(f"capacity_{_d}_fs", f"Suc chua {_d} ngay cau, PS-IPPO ket hop du bao, huan luyen lai",
+              ket_hop_du_bao=True, thu_muc=f"capacity_{_d}", capacity_cover_days=float(_d))
+# H1: phat Lagrange theo tung cap (lambda_i cap nhat bang PID theo fill cua so 30 ngay). KI nho vi lambda
+# giu qua cac tap va cap nhat 12 lan moi tap: phai cham hon toc do chinh sach thay doi.
+ABLATIONS["lagrange_per_pair"] = ("Phat muc phuc vu Lagrange theo tung cap, PID (1,0; 0,05; 0)",
+                                  lambda c: c["env"].update(lagrange_per_pair=True, lagrange=dict(
+                                      kp=1.0, ki=0.05, kd=0.0, lambda_max=20.0)))
+# H3: Critic thay ngu canh cac SKU cung kho (huan luyen tap trung theo kho, thuc thi van phan tan)
+ABLATIONS["critic_warehouse"] = ("Critic co ngu canh theo kho",
+                                 lambda c: c["ppo"].update(critic_context="warehouse", batch_mode="warehouse",
+                                                           warehouse_skus=c["env"]["n_skus"]))
+
+# Bo du lieu doi chung Favorita (Ecuador): giu nguyen moi truong va sieu tham so, chi doi du lieu
+# (scripts/data_preprocessing.py --favorita). Du bao rieng o results/favorita.
+def favorita(c, ket_hop_du_bao=False):
+    meta = json.loads((ROOT / "data/processed_favorita/env_config.json").read_text(encoding="utf-8"))
+    if ket_hop_du_bao:
+        du_bao(c)
+    c["paths"].update(data_dir="data/processed_favorita", results_dir="results/favorita")
+    c["env"].update(warehouse_stores=meta["stores"], split_day=meta["split_day"], val_day=meta["val_day"],
+                    forecast_dir="results/favorita")
+
+
+ABLATIONS["favorita"] = ("Bo du lieu doi chung Favorita (Ecuador)", favorita)
+ABLATIONS["favorita_fs"] = ("Favorita, PS-IPPO ket hop du bao", lambda c: favorita(c, True))
 
 
 def main():

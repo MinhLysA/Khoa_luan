@@ -26,7 +26,8 @@ from build_results import dinh_dang_danh_gia, ghi_ket_qua
 from agents.ppo_agent import PPOAgent
 from baselines.traditional_policies import (
     EOQPolicy, SsPolicy, NewsvendorPolicy, CapacityAwareSs, ForecastNewsvendor,
-    build_env_state, demand_group_index, expand_group_params)
+    CapacityAwareForecastNewsvendor, NV_DB_K, build_env_state, demand_group_index,
+    expand_group_params, doc_tham_so)
 
 
 def run_episode(env, policy, is_ppo=False, seed=None, deterministic=True,
@@ -34,6 +35,7 @@ def run_episode(env, policy, is_ppo=False, seed=None, deterministic=True,
     obs, _ = env.reset(seed=seed, options={"start_day": start_day})
     hold = stock = order = over = svc = 0.0
     demand_tot = stockout_tot = 0.0
+    cau_cap = thieu_cap = 0.0
     n_order_events = 0
     inv_trace, don_ngay, cau_ngay = [], [], []
 
@@ -54,6 +56,8 @@ def run_episode(env, policy, is_ppo=False, seed=None, deterministic=True,
 
         demand_tot     += info["demand"]
         stockout_tot   += info["stockout"]
+        cau_cap = cau_cap + info["demand_pairs"]
+        thieu_cap = thieu_cap + info["stockout_pairs"]
         n_order_events += info["n_orders"]
         inv_trace.append(info["inventory"])
         don_ngay.append(info["order_requested"])
@@ -63,12 +67,17 @@ def run_episode(env, policy, is_ppo=False, seed=None, deterministic=True,
             break
 
     fill_rate = (demand_tot - stockout_tot) / max(demand_tot, 1e-6)
+    # Muc phuc vu theo tung cap (bo cap khong co cau trong tap)
+    co_cau = cau_cap > 0
+    fill_cap = 1.0 - thieu_cap[co_cau] / cau_cap[co_cau]
     res = {
         "total_cost":    hold + stock + order + over,
         "holding_cost":  hold, "stockout_cost": stock,
         "ordering_cost": order, "overflow_cost": over,
         "service_penalty_shaping": svc,
         "fill_rate": fill_rate, "stockout_units": stockout_tot,
+        "ty_le_cap_dat": float(np.mean(fill_cap >= env.muc_dv)),
+        "fill_cap_p10": float(np.quantile(fill_cap, 0.10)),
         "demand_units": demand_tot, "n_order_events": n_order_events,
         "avg_inventory": float(np.mean(inv_trace)),
         "inventory_std": float(np.std(inv_trace)),
@@ -165,8 +174,8 @@ def main():
     params_path = results_dir / "baseline_params.json"
     tuned = {}
     if params_path.exists():
-        tuned = json.loads(params_path.read_text(encoding="utf-8"))
-        print(f"Da nap tham so baseline da tinh chinh tu {params_path.name}")
+        tuned = doc_tham_so(results_dir)
+        print(f"Da nap tham so baseline da tinh chinh tu {results_dir.name}/baseline_params*.json")
     else:
         # Dung han: baseline tham so mac dinh khong dat fill 85% -> bang so sanh
         # sai ma khong ai de y (da xay ra o lan chay thu 29/09).
@@ -216,6 +225,8 @@ def main():
         F, sigma = load_forecast(results_dir)
         if F.shape[1] == env.n_pairs:           # hold-out 6 SKU: du bao da hoc ca SKU chua gap
             specs.append(("Newsvendor dự báo", ForecastNewsvendor, dict(forecast=F, sigma=sigma)))
+            if NV_DB_K in tuned:
+                specs.append((NV_DB_K, CapacityAwareForecastNewsvendor, dict(forecast=F, sigma=sigma)))
     for name, cls, kw in specs:
         kw.update(tuned.get(name, {}))
         pol = cls(n_pairs=env.n_pairs, **kw)
@@ -238,7 +249,8 @@ def main():
 
     metrics = ["total_cost", "holding_cost", "stockout_cost", "ordering_cost",
                "overflow_cost", "fill_rate", "avg_inventory", "n_order_events",
-               "inventory_std", "service_penalty_shaping", "bullwhip"]
+               "inventory_std", "service_penalty_shaping", "bullwhip",
+               "ty_le_cap_dat", "fill_cap_p10"]
     summary = df_all.groupby("policy")[metrics].agg(["mean", "std"])
     summary.columns = ["_".join(c) for c in summary.columns]
     summary = summary.reset_index()

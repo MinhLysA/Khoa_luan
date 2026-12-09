@@ -38,3 +38,6 @@ texput.log
 
 # File khoa tam cua Office khi dang mo tai lieu
 ~$*
+
+# Favorita (Kaggle) - du lieu tho ~5 GB, khong dua len git; chi commit data/processed_favorita/
+rl_inventory/data/raw_favorita/

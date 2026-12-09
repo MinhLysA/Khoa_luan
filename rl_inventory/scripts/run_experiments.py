@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import time
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -77,8 +78,44 @@ NHOM_LAN_CHAY_MO_RONG = {"penalty_trial": [t for t in LAN_CHAY_MO_RONG if t.star
                          "forecast_safety": [t for t in LAN_CHAY_MO_RONG if t.startswith("forecast_safety_")]}
 # Cau 5: dieu kien van hanh KHONG train lai, chi danh gia zero-shot mo hinh chinh (main_s42)
 DIEU_KIEN_ZERO_SHOT = ("shared_supply_tight", "shared_supply_mild")
-RUNS = {**MAIN, **ABLATIONS, **LAN_CHAY_MO_RONG}
-MO_HINH_DU_BAO = RESULTS / "forecast_model.txt"
+
+# ---- Dot cai tien (12/2026), thu tu = thu tu train (viec quyet dinh ket luan truoc) ----
+#  T3 cap{4,8}[_fs]_s*: huan luyen lai o suc chua 4 / 8 ngay cau (goc 5), mo hinh chinh 5.000 tap,
+#     (3 ngay: fill cao nhat tren luoi baseline chi 76-79% < 85%, muc tieu bat kha thi -> khong dung)
+#     ket hop du bao 2.000 tap (mo hinh tot nhat cua Cau 4 nam o tap 25-50)
+#  H4, H1, H3 abl_*: 3 seed x 1.000 tap, so voi abl_ref CUNG seed nhu Cau 3
+#  T5 pen*_3k: duong bien chi phi - muc phuc vu cua IPPO, 5 gia tri phi_dv x 3.000 tap, train moi
+SUC_CHUA = (4, 8)
+LAP_3_SEED = {"abl_nowh": "configs/ablation_drop_warehouse.yaml",
+              "abl_lagrange": "configs/lagrange_per_pair.yaml",
+              "abl_critic_wh": "configs/critic_warehouse.yaml"}
+CAI_TIEN = {}
+# Bo du lieu doi chung Favorita (Ecuador), train truoc: cung moi truong, sieu tham so va ngan sach
+# tap nhu T3 (5.000 / 2.000), chi doi du lieu. Danh gia o results/favorita.
+FAVORITA = {}
+for _s in MAIN_SEEDS:
+    FAVORITA[f"fav_s{_s}"] = ("configs/favorita.yaml", _s, 5000, f"Favorita, seed {_s}")
+for _s in MAIN_SEEDS:
+    FAVORITA[f"fav_fs_s{_s}"] = ("configs/favorita_fs.yaml", _s, 2000, f"Favorita ket hop du bao, seed {_s}")
+CAI_TIEN.update(FAVORITA)
+for _d in SUC_CHUA:
+    for _s in MAIN_SEEDS:
+        CAI_TIEN[f"cap{_d}_fs_s{_s}"] = (f"configs/capacity_{_d}_fs.yaml", _s, 2000,
+                                        f"Suc chua {_d} ngay, ket hop du bao, seed {_s}")
+for _d in SUC_CHUA:
+    for _s in MAIN_SEEDS:
+        CAI_TIEN[f"cap{_d}_s{_s}"] = (f"configs/capacity_{_d}.yaml", _s, 5000, f"Suc chua {_d} ngay, seed {_s}")
+for _base, _cfg in LAP_3_SEED.items():
+    for _s in MAIN_SEEDS:
+        _t = _base if _s == 42 else f"{_base}_s{_s}"
+        if _t not in ABLATIONS:
+            CAI_TIEN[_t] = (_cfg, _s, 1000, f"{_base}, seed {_s}")
+for _p in PHI:
+    CAI_TIEN[f"pen{_p}_3k"] = (f"configs/service_penalty_{_p}.yaml", 42, 3000, f"Duong bien IPPO, phi_dv {_p}")
+NHOM_LAN_CHAY_MO_RONG["cai_tien"] = list(CAI_TIEN)
+NHOM_LAN_CHAY_MO_RONG["favorita"] = list(FAVORITA)
+RUNS = {**MAIN, **ABLATIONS, **LAN_CHAY_MO_RONG, **CAI_TIEN}
+NV_DB_K = "Newsvendor dự báo biết sức chứa"
 THU = int(os.environ.get("KLTN_THU", 0))
 if THU:
     RUNS = {t: (c, s, THU, d) for t, (c, s, _, d) in RUNS.items()}
@@ -126,8 +163,9 @@ def train(tag):
     if done(tag):
         print(f"[{tag}] da xong ({eps} episode) - bo qua.")
         return
-    if tag.startswith("forecast_safety_") and not MO_HINH_DU_BAO.exists():
-        sh([PY, "scripts/forecast_demand.py"])
+    E = yaml.safe_load(open(ROOT / cfg, encoding="utf-8"))["env"]
+    if E.get("include_forecast"):
+        chuan_bi_du_bao(cfg, E.get("forecast_dir"))
     cmd = [PY, "scripts/train.py", "--config", cfg, "--seed", seed, "--episodes", eps, "--tag", tag]
     ck = latest_checkpoint(tag)
     if ck:
@@ -140,7 +178,7 @@ def train(tag):
 
 def train_full():
     """Moi lan chay, viec quyet dinh ket luan truoc: mo hinh chinh, du bao, phi_dv, roi ablation."""
-    for tag in [*MAIN, *LAN_CHAY_MO_RONG, *ABLATIONS]:
+    for tag in [*MAIN, *LAN_CHAY_MO_RONG, *ABLATIONS, *CAI_TIEN]:
         train(tag)
 
 
@@ -175,11 +213,124 @@ def buoc(ket_qua, dau_vao, cmd):
         print(f"[bo qua] {ket_qua.relative_to(ROOT).as_posix()} da moi hon dau vao")
 
 
+def chuan_bi_du_bao(cfg, forecast_dir=None):
+    """Du bao LightGBM ma env se doc: M5 o results/ (config.yaml), bo du lieu khac o forecast_dir
+    cua chinh config do (forecast_demand.py ghi vao results_dir = forecast_dir)."""
+    if not (ROOT / (forecast_dir or "results") / "forecast_model.txt").exists():
+        sh([PY, "scripts/forecast_demand.py", *(["--config", cfg] if forecast_dir else [])])
+
+
 def chep_du_bao_sang(thu_muc):
     """Dieu kien van hanh dung chung du bao cua mien du lieu goc."""
     (ROOT / thu_muc).mkdir(parents=True, exist_ok=True)
     for m in ("train_oof", "val", "test", "sigma"):
         shutil.copy(RESULTS / f"forecast_{m}.npy", ROOT / thu_muc)
+
+
+def tinh_chinh_bo_sung(cfg, thu_muc, tune_eps):
+    """Newsvendor du bao biet suc chua (dot cai tien) -> <thu_muc>/baseline_params_bo_sung.json."""
+    if (ROOT / thu_muc / "forecast_test.npy").exists() and not (ROOT / thu_muc / "baseline_params_bo_sung.json").exists():
+        sh([PY, "scripts/tune_baselines.py", "--config", cfg, "--episodes", tune_eps, "--only", NV_DB_K])
+
+
+def danh_gia_cai_tien(danh_gia, BO_SUNG, THAM_SO_BASELINE, n_eval, tune_eps, it):
+    """8. Dot cai tien (12/2026). Cac buoc chi can danh gia (T1, T4, T6) chay duoc ngay tren checkpoint da co."""
+    R = "results/"
+    nho = ["--episodes", 2, "--ghi_episodes", 1] if THU else []
+
+    # T1 + T4: soc cau va dut gay chuoi cung ung, mo hinh chinh va ket hop du bao, moi seed.
+    #   Seed 42 chay them B1 (giai doan tu nhien) nhu truoc; cung muc phuc vu theo dung seed do.
+    for goc, cfg in (("main", "config.yaml"), ("forecast_safety", "configs/forecast_safety_factor.yaml")):
+        for s in MAIN_SEEDS:
+            ck = duong_checkpoint(f"{goc}_s{s}")
+            if not ck:
+                continue
+            tag = goc if s == 42 else f"{goc}_s{s}"
+            iso = R + f"same_service_{goc}_s{s}.json"
+            buoc(R + f"regime_analysis_{tag}.json", [ck, iso, *THAM_SO_BASELINE, BO_SUNG],
+                 [PY, "scripts/regime_analysis.py", "--config", cfg, "--checkpoint", ck, "--tag", tag,
+                  "--iso_tag", f"{goc}_s{s}", *([] if s == 42 else ["--bo_b1"]), *it])
+    # Do ben (suc chua 4/6 ngay, lead time, cau +-20%): them Newsvendor du bao biet suc chua; ket hop du bao seed 42
+    for goc, cfg in (("main", "config.yaml"), ("forecast_safety", "configs/forecast_safety_factor.yaml")):
+        ck = duong_checkpoint(f"{goc}_s42")
+        if ck:
+            buoc(R + f"robustness_{goc}.json", [ck, *THAM_SO_BASELINE, BO_SUNG],
+                 [PY, "scripts/robustness.py", "--config", cfg, "--checkpoint", ck, "--tag", goc, *it])
+    # T6: he so an toan da hoc va tach gia tri (z chung -> z co dinh theo cap -> z theo trang thai)
+    for s in MAIN_SEEDS:
+        ck = duong_checkpoint(f"forecast_safety_s{s}")
+        if ck:
+            buoc(R + f"he_so_an_toan_forecast_safety_s{s}.json", [ck, BO_SUNG],
+                 [PY, "scripts/phan_tich_he_so_an_toan.py", "--checkpoint", ck,
+                  "--tag", f"forecast_safety_s{s}", *nho])
+
+    def moi_truong_rieng(cfgs, thu_muc, goc, them_z=()):
+        """Moi truong da train lai: baseline tinh chinh lai trong moi truong do (ca Newsvendor du bao biet
+        suc chua), danh gia, cung muc phuc vu, he so an toan cua <goc>_fs_s* (moi seed, them_z: tham so
+        them cho phan_tich_he_so_an_toan.py). Tra ve tham so baseline."""
+        cfg = cfgs[f"{goc}_s42"]
+        ts = [thu_muc + "baseline_params.json", thu_muc + "baseline_params_group.json"]
+        if not all((ROOT / p).exists() for p in ts):
+            sh([PY, "scripts/tune_baselines.py", "--config", cfg, "--episodes", tune_eps, "--per_group"])
+        tinh_chinh_bo_sung(cfg, thu_muc, tune_eps)
+        ts.append(thu_muc + "baseline_params_bo_sung.json")
+        for tag, c in cfgs.items():
+            danh_gia(tag, c, thu_muc=thu_muc, them=ts)
+            ck = duong_checkpoint(tag)
+            if ck:
+                buoc(thu_muc + f"same_service_{tag}.json", [ck, *ts],
+                     [PY, "scripts/compare_same_service.py", "--config", c, "--checkpoint", ck,
+                      "--tune_episodes", 1 if THU else 2, "--eval_episodes", n_eval, "--tag", tag])
+        for s in MAIN_SEEDS:
+            t = f"{goc}_fs_s{s}"
+            ck = duong_checkpoint(t)
+            if ck:
+                buoc(thu_muc + f"he_so_an_toan_{t}.json", [ck, *ts],
+                     [PY, "scripts/phan_tich_he_so_an_toan.py", "--config", cfgs[t],
+                      "--checkpoint", ck, "--tag", t, *them_z, *nho])
+        return ts
+
+    # Favorita: du bao rieng; cung muc phuc vu; soc nhan tao 200 ngay sau dau mien test (nhu M5) va
+    #   cu soc that: dong dat Manabi 16/04/2016 (28 ngay). Giai thich hanh vi: he so an toan moi seed
+    #   (ca z quanh dong dat), hanh vi dat hang va muc quan trong cua trang thai (mo hinh chinh seed 42)
+    F = "results/favorita/"
+    cfgs = {t: RUNS[t][0] for t in FAVORITA}
+    if any(duong_checkpoint(t) for t in cfgs):
+        chuan_bi_du_bao("configs/favorita.yaml", F)
+        dong_dat = (date(2016, 4, 16) - date(2013, 1, 1)).days       # ngay 0 cua Favorita = 01/01/2013
+        ts = moi_truong_rieng(cfgs, F, "fav", ["--cu_soc_that", dong_dat, 28])
+        ck = duong_checkpoint("fav_s42")
+        if ck:
+            buoc(F + "policy_behavior_fav.json", [ck, F + "same_service_fav_s42.json", *ts],
+                 [PY, "scripts/policy_behavior.py", "--config", cfgs["fav_s42"], "--checkpoint", ck,
+                  "--tag", "fav", "--iso_tag", "fav_s42", *it])
+        E = yaml.safe_load(open(ROOT / "configs/favorita.yaml", encoding="utf-8"))["env"]
+        for goc in ("fav", "fav_fs"):
+            for s in MAIN_SEEDS:
+                tag, ck = f"{goc}_s{s}", duong_checkpoint(f"{goc}_s{s}")
+                if ck:
+                    buoc(F + f"regime_analysis_{tag}.json", [ck, F + f"same_service_{tag}.json", *ts],
+                         [PY, "scripts/regime_analysis.py", "--config", cfgs[tag], "--checkpoint", ck,
+                          "--tag", tag, "--iso_tag", tag, "--shock_start", E["val_day"] + 200,
+                          "--cu_soc_that", dong_dat, 28, *([] if s == 42 else ["--bo_b1"]), *it])
+
+    # T3: suc chua 4 / 8 ngay, cung du bao voi M5 goc
+    for d in SUC_CHUA:
+        ten, thu_muc = f"capacity_{d}", f"results/capacity_{d}/"
+        cfgs = {f"cap{d}_s{s}": f"configs/{ten}.yaml" for s in MAIN_SEEDS}
+        cfgs.update({f"cap{d}_fs_s{s}": f"configs/{ten}_fs.yaml" for s in MAIN_SEEDS})
+        if any(duong_checkpoint(t) for t in cfgs):
+            if not (ROOT / thu_muc / "forecast_test.npy").exists():
+                chep_du_bao_sang(thu_muc)
+            moi_truong_rieng(cfgs, thu_muc, f"cap{d}")
+
+    # H1, H3, H4: 3 seed x 1.000 tap, so voi abl_ref cung seed (tong hop o ablation_3seed.json).
+    #   Danh gia lai moc + abl_nowh cu de co chi so theo cap (ty_le_cap_dat, fill_cap_p10).
+    for base in ("abl_ref", *LAP_3_SEED):
+        for s in MAIN_SEEDS:
+            tag = base if s == 42 else f"{base}_s{s}"
+            if tag in RUNS:
+                danh_gia(tag, RUNS[tag][0], them=["scripts/evaluate.py"])
 
 
 def evaluate_all(n_eval=30):
@@ -193,33 +344,43 @@ def evaluate_all(n_eval=30):
 
     # 0. Du bao LightGBM dung chung cho Newsvendor du bao va Cau 4; tham so baseline tinh chinh tren VAL.
     #    Muon tinh chinh lai: xoa results/baseline_params*.json
-    if not MO_HINH_DU_BAO.exists():
-        sh([PY, "scripts/forecast_demand.py"])
+    chuan_bi_du_bao("config.yaml")
     if not all((ROOT / p).exists() for p in THAM_SO_BASELINE):
         sh([PY, "scripts/tune_baselines.py", "--episodes", tune_eps, "--per_group"])
+    # 0b. Dot cai tien: Newsvendor du bao biet suc chua tinh chinh rieng (giu nguyen tham so da co)
+    BO_SUNG = R + "baseline_params_bo_sung.json"
+    tinh_chinh_bo_sung("config.yaml", R, tune_eps)
 
-    def danh_gia(tag, cfg="config.yaml", out_tag=None, thu_muc=R):
+    def danh_gia(tag, cfg="config.yaml", out_tag=None, thu_muc=R, them=()):
         ck = duong_checkpoint(tag)
         if ck:
             out_tag = out_tag or tag
-            buoc(ROOT / thu_muc / f"summary_{out_tag}.json", [ck, *THAM_SO_BASELINE],
+            buoc(ROOT / thu_muc / f"summary_{out_tag}.json", [ck, *THAM_SO_BASELINE, *them],
                  [PY, "scripts/evaluate.py", "--config", cfg, "--checkpoint", ck,
                   "--episodes", n_eval, "--tag", out_tag])
 
     # 1. Cau 1: mo hinh chinh moi seed; Cau 4: he so an toan tren nen du bao moi seed
     for s in MAIN_SEEDS:
-        danh_gia(f"main_s{s}")
-        danh_gia(f"forecast_safety_s{s}", "configs/forecast_safety_factor.yaml")
+        danh_gia(f"main_s{s}", them=[BO_SUNG])
+        danh_gia(f"forecast_safety_s{s}", "configs/forecast_safety_factor.yaml", them=[BO_SUNG])
 
-    # 2. Cau 5: zero-shot mo hinh chinh duoi nguon cung chung (khong train lai, so sanh truc tiep)
-    for ten in DIEU_KIEN_ZERO_SHOT if duong_checkpoint("main_s42") else ():
+    # 2. Cau 5: zero-shot duoi nguon cung chung (khong train lai, so sanh truc tiep). Dot cai tien: them
+    #    seed 1, 2 cua mo hinh chinh va PS-IPPO ket hop du bao (T1), cung thu muc va baseline.
+    for ten in DIEU_KIEN_ZERO_SHOT:
+        if not any(duong_checkpoint(f"{g}_s{s}") for g in ("main", "forecast_safety") for s in MAIN_SEEDS):
+            break
         cfg = f"configs/{ten}.yaml"
         thu_muc = yaml.safe_load(open(ROOT / cfg, encoding="utf-8"))["paths"]["results_dir"] + "/"
         if not (ROOT / thu_muc / "forecast_test.npy").exists():
             chep_du_bao_sang(thu_muc)
         if not (ROOT / thu_muc / "baseline_params_group.json").exists():
             sh([PY, "scripts/tune_baselines.py", "--config", cfg, "--episodes", tune_eps, "--per_group"])
-        danh_gia("main_s42", cfg, f"zeroshot_{ten}", thu_muc)
+        tinh_chinh_bo_sung(cfg, thu_muc, tune_eps)
+        bs = [thu_muc + "baseline_params_bo_sung.json"]
+        for s in MAIN_SEEDS:
+            hau_to = "" if s == 42 else f"_s{s}"
+            danh_gia(f"main_s{s}", cfg, f"zeroshot_{ten}{hau_to}", thu_muc, bs)
+            danh_gia(f"forecast_safety_s{s}", f"configs/{ten}_fs.yaml", f"zeroshot_fs_{ten}_s{s}", thu_muc, bs)
 
     # 3. Cung muc phuc vu (luoi min). Duong bien baseline quet MOT lan, cache o baseline_frontier.json
     #    (lau nhat: vai gio), cac seed va Cau 4 dung chung.
@@ -227,7 +388,7 @@ def evaluate_all(n_eval=30):
                      *[(f"forecast_safety_s{s}", "configs/forecast_safety_factor.yaml") for s in MAIN_SEEDS]]:
         ck = duong_checkpoint(tag)
         if ck:
-            buoc(R + f"same_service_{tag}.json", [ck],
+            buoc(R + f"same_service_{tag}.json", [ck, BO_SUNG],
                  [PY, "scripts/compare_same_service.py", "--config", cfg, "--checkpoint", ck,
                   "--tune_episodes", 1 if THU else 2, "--eval_episodes", n_eval, "--tag", tag])
 
@@ -235,17 +396,11 @@ def evaluate_all(n_eval=30):
     main = duong_checkpoint("main_s42")
     if main:
         cung_muc = R + "same_service_main_s42.json"
-        for script, ket_qua, them in [("regime_analysis.py", "regime_analysis_main.json", it),
-                                      ("sensitivity.py", "sensitivity_main.json", it),
-                                      ("robustness.py", "robustness_main.json", it),
+        for script, ket_qua, them in [("sensitivity.py", "sensitivity_main.json", it),
                                       ("analyze_scale_groups.py", "scale_group_v2_main.json", []),
                                       ("policy_behavior.py", "policy_behavior_main.json", it)]:
             buoc(R + ket_qua, [main, cung_muc, *THAM_SO_BASELINE],
                  [PY, f"scripts/{script}", "--checkpoint", main, "--tag", "main", *them])
-    if duong_checkpoint("forecast_safety_s42"):
-        buoc(R + "regime_analysis_forecast_safety.json", [duong_checkpoint("forecast_safety_s42"), *THAM_SO_BASELINE],
-             [PY, "scripts/regime_analysis.py", "--config", "configs/forecast_safety_factor.yaml",
-              "--checkpoint", duong_checkpoint("forecast_safety_s42"), "--tag", "forecast_safety", *it])
 
     # 5. Ablation, Cau 3, phi_dv: danh gia tren mien test voi DUNG config da train
     for tag, (cfg, *_rest) in {**ABLATIONS, **{t: LAN_CHAY_MO_RONG[t] for t in NHOM_LAN_CHAY_MO_RONG["penalty_trial"]}}.items():
@@ -266,10 +421,14 @@ def evaluate_all(n_eval=30):
     buoc(R + "perfect_demand.json", [R + "forecast_test.npy"],
          [PY, "scripts/perfect_demand_benchmark.py", "--episodes", n_eval])
     if (RESULTS / "baseline_frontier.json").exists():
-        diem = [t for t in ["main_s42", "forecast_safety_s42", "abl_ref", *NHOM_LAN_CHAY_MO_RONG["penalty_trial"]]
+        for p in PHI:                                  # T5: duong bien IPPO
+            danh_gia(f"pen{p}_3k", RUNS[f"pen{p}_3k"][0])
+        diem = [t for t in [*MAIN, *[f"forecast_safety_s{s}" for s in MAIN_SEEDS], "abl_ref",
+                            *NHOM_LAN_CHAY_MO_RONG["penalty_trial"], *[f"pen{p}_3k" for p in PHI]]
                 if (RESULTS / f"summary_{t}.json").exists()]
         sh([PY, "scripts/cost_service_frontier.py", "--tags", *diem])
 
+    danh_gia_cai_tien(danh_gia, BO_SUNG, THAM_SO_BASELINE, n_eval, tune_eps, it)
     tong_hop()
     print("\nXONG. So lieu tong: results/KET_QUA.txt")
 
@@ -277,13 +436,19 @@ def evaluate_all(n_eval=30):
 def tong_hop():
     tong_hop_nhieu_seed("main", "multiseed_main.json")
     tong_hop_nhieu_seed("forecast_safety", "multiseed_forecast_safety.json")
+    tong_hop_nhieu_seed("fav", "multiseed_fav.json", RESULTS / "favorita")
+    tong_hop_nhieu_seed("fav_fs", "multiseed_fav_fs.json", RESULTS / "favorita")
+    for d in SUC_CHUA:
+        tong_hop_nhieu_seed(f"cap{d}", f"multiseed_cap{d}.json", RESULTS / f"capacity_{d}")
+        tong_hop_nhieu_seed(f"cap{d}_fs", f"multiseed_cap{d}_fs.json", RESULTS / f"capacity_{d}")
     tong_hop_rq3()
+    tong_hop_rq3(LAP_3_SEED, "ablation_3seed.json")
     sys.path.insert(0, str(ROOT / "scripts"))
     from build_results import ghi_ket_qua
     print("Da luu", ghi_ket_qua(ROOT))
 
 
-def tong_hop_rq3():
+def tong_hop_rq3(cfgs=RQ3_CFG, ten_file="rq3_multiseed.json"):
     """Cau 3 tren moi hat giong: moi bien the (toan mang luoi, khong chuan hoa) so voi moc abl_ref
     CUNG hat giong. Hieu nang: kiem dinh theo cap tren 30 lan danh gia test. On dinh huan luyen:
     tu train_log (episode dau tien dat fill >= 85% tren val; chi phi, entropy, explained variance
@@ -317,7 +482,7 @@ def tong_hop_rq3():
                 "explained_var_cuoi": float(cuoi.explained_variance.dropna().mean())}
 
     out = {}
-    for base in RQ3_CFG:
+    for base in {"abl_ref": None, **cfgs}:
         out[base] = {"seeds": {}}
         for s in SEEDS:
             t = tag(base, s)
@@ -325,6 +490,9 @@ def tong_hop_rq3():
             if e is None:
                 continue
             row = {"cost": float(e.total_cost.mean()), "fill": float(e.fill_rate.mean()), **on_dinh(t)}
+            for c in ("ty_le_cap_dat", "fill_cap_p10"):        # co tu dot cai tien
+                if c in e:
+                    row[c] = float(e[c].mean())
             ref = ippo_costs(tag("abl_ref", s))
             if base != "abl_ref" and ref is not None:
                 row["so_voi_ref"] = paired_test(e.total_cost.values, ref.total_cost.values)
@@ -336,19 +504,19 @@ def tong_hop_rq3():
                 r["so_voi_ref"]["gap_percent"] > 0 and r["so_voi_ref"]["p_paired"] < 0.05
                 for r in out[base]["seeds"].values() if "so_voi_ref" in r))
             out[base]["n_seeds"] = len(g)
-    (RESULTS / "rq3_multiseed.json").write_text(
+    (RESULTS / ten_file).write_text(
         json.dumps(out, indent=2, ensure_ascii=False, default=float), encoding="utf-8")
-    print("Da luu results/rq3_multiseed.json")
+    print(f"Da luu results/{ten_file}")
 
 
-def tong_hop_nhieu_seed(goc, ten_file):
+def tong_hop_nhieu_seed(goc, ten_file, thu_muc=RESULTS):
     """Tong hop cac hat giong DUNG CACH: kiem dinh theo cap tinh RIENG tung hat giong
     (evaluate.py), roi bao cao trung binh +- do lech chuan GIUA cac hat giong - khong gop moi
     lan danh gia cua cac seed nhu quan sat doc lap. goc: 'main' hoac 'forecast_safety'."""
     import numpy as np
     rows = {}
     for s in MAIN_SEEDS:
-        p = RESULTS / f"summary_{goc}_s{s}.json"
+        p = thu_muc / f"summary_{goc}_s{s}.json"
         if p.exists():
             d = json.loads(p.read_text(encoding="utf-8"))
             ippo = next(r for r in d["summary"] if r["policy"] == "IPPO")
@@ -369,8 +537,8 @@ def tong_hop_nhieu_seed(goc, ten_file):
                                        "n_seeds_re_hon": int(sum(s and x < 0 for s, x in zip(sig, g))),
                                        "n_seeds_dat_hon": int(sum(s and x > 0 for s, x in zip(sig, g))),
                                        "n_seeds": len(g)}
-    (RESULTS / ten_file).write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Da luu results/{ten_file}")
+    (thu_muc / ten_file).write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Da luu {(thu_muc / ten_file).relative_to(ROOT).as_posix()}")
 
 
 def main():

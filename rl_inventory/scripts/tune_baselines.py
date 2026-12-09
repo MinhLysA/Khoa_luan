@@ -25,6 +25,7 @@ if str(ROOT) not in sys.path:
 from env.inventory_env import MultiWarehouseInventoryEnv, load_forecast
 from baselines.traditional_policies import (
     EOQPolicy, SsPolicy, NewsvendorPolicy, CapacityAwareSs, ForecastNewsvendor,
+    CapacityAwareForecastNewsvendor, NV_DB_K,
     build_env_state, demand_group_index, expand_group_params, DEMAND_GROUP_NAMES, DEMAND_GROUP_EDGES)
 
 
@@ -65,6 +66,9 @@ def main():
     ap.add_argument("--per_group", action="store_true",
                     help="Tinh chinh them mot bo tham so rieng cho moi nhom quy mo cau")
     ap.add_argument("--passes", type=int, default=1, help="So vong tim kiem theo toa do")
+    ap.add_argument("--only", nargs="+", default=None,
+                    help="Chi tinh chinh cac baseline nay, ghi vao baseline_params_bo_sung.json "
+                         "(giu nguyen baseline_params.json da co)")
     args = ap.parse_args()
 
     cfg = yaml.safe_load(open(ROOT / args.config, encoding="utf-8"))
@@ -120,6 +124,16 @@ def main():
             dict(cr_override=float(cr), lead_time=lt, forecast=F, sigma=sigma)
             for cr, lt in itertools.product(CR_LUOI,
                                             [1.0, 2.0, 3.0, 4.0])])
+        # kappa giong (s,S) biet suc chua
+        luoi[NV_DB_K] = (CapacityAwareForecastNewsvendor, [
+            dict(cr_override=float(cr), lead_time=lt, kappa=kp, forecast=F, sigma=sigma)
+            for cr, lt, kp in itertools.product(CR_LUOI, [1.0, 2.0, 3.0, 4.0],
+                                                [0.8, 1.0, 1.1, 1.2, 1.5])])
+    if args.only:
+        thieu = [t for t in args.only if t not in luoi]
+        if thieu:
+            sys.exit(f"Khong co baseline {thieu} (thieu du bao? chon trong {list(luoi)})")
+        luoi = {t: luoi[t] for t in args.only}
     results, chi_tiet = {}, {}
     for ten, (cls, grid) in luoi.items():
         print(f"\n[{ten}] quet {len(grid)} cau hinh")
@@ -135,15 +149,16 @@ def main():
         print(f"   => {kw}  cost={c:,.0f}  fill={f:.1%}  "
               f"({'dat' if dat else 'KHONG dat'} fill >= {env.muc_dv:.0%}; "
               f"{len(dat)}/{len(grid)} cau hinh dat)")
-    (ROOT / paths["results_dir"] / "baseline_tuning.json").write_text(
+    hau_to = "_bo_sung" if args.only else ""
+    (ROOT / paths["results_dir"] / f"baseline_tuning{hau_to}.json").write_text(
         json.dumps({"tune_mode": args.tune_mode, "muc_dv": env.muc_dv,
                     "chon": chi_tiet}, indent=2, ensure_ascii=False), encoding="utf-8")
-    out = ROOT / paths["results_dir"] / "baseline_params.json"
+    out = ROOT / paths["results_dir"] / f"baseline_params{hau_to}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(f"\nDa luu tham so baseline da tinh chinh vao {out}")
 
-    if args.per_group:
+    if args.per_group and not args.only:
         co_dien = {k: luoi[k] for k in ("EOQ", "(s,S)", "Newsvendor")}
         tune_theo_nhom(env, co_dien, an, results, args, seed, paths)
 

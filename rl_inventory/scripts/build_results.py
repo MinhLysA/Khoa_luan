@@ -53,6 +53,18 @@ TEN_DAY_DU = {
     "penalty100_trial": "Chạy thử hệ số phạt mức phục vụ φ = 10,0 (1.000 tập)",
     "zeroshot_shared_supply_tight": "Câu 5: mô hình chính, nguồn cung chung chặt (2 × cầu TB), không huấn luyện lại",
     "zeroshot_shared_supply_mild": "Câu 5: mô hình chính, nguồn cung chung vừa (3 × cầu TB), không huấn luyện lại",
+    "zeroshot_fs_shared_supply_tight": "PS-IPPO + dự báo, nguồn cung chung chặt, không huấn luyện lại",
+    "zeroshot_fs_shared_supply_mild": "PS-IPPO + dự báo, nguồn cung chung vừa, không huấn luyện lại",
+    "fav": "Bộ dữ liệu đối chứng Favorita (Ecuador): cùng môi trường và siêu tham số, 5.000 tập",
+    "fav_fs": "Favorita, PS-IPPO + dự báo, 2.000 tập",
+    "cap4": "Sức chứa kho 4 ngày cầu, huấn luyện lại 5.000 tập",
+    "cap8": "Sức chứa kho 8 ngày cầu, huấn luyện lại 5.000 tập",
+    "cap4_fs": "Sức chứa kho 4 ngày cầu, PS-IPPO + dự báo, 2.000 tập",
+    "cap8_fs": "Sức chứa kho 8 ngày cầu, PS-IPPO + dự báo, 2.000 tập",
+    "abl_lagrange": "Ràng buộc mức phục vụ theo từng cặp bằng nhân tử Lagrange (PID)",
+    "abl_critic_wh": "Critic nhận ngữ cảnh cả kho (30 SKU)",
+    **{f"pen{p}_3k": f"Đường biên IPPO: φ = {int(p) / 10:g}".replace(".", ",") + " (3.000 tập)"
+       for p in ("05", "10", "20", "60", "100")},
 }
 TEN_CHINH_SACH = {
     "IPPO": "PS-IPPO: một mạng Actor–Critic dùng chung cho 300 tác tử (cặp kho–SKU)",
@@ -63,6 +75,7 @@ TEN_CHINH_SACH = {
     "… theo nhóm (-N)": "Cùng chính sách, tham số riêng cho 4 nhóm quy mô cầu (đối chứng mạnh hơn)",
     "(s,S) biết sức chứa (-K)": "(s,S) cắt lượng đặt theo chỗ trống còn lại của kho",
     "Newsvendor dự báo (NV-DB)": "Dự báo rồi tối ưu: Newsvendor dùng dự báo LightGBM 1–3 ngày",
+    "NV dự báo biết sức chứa (NV-DB-K)": "NV-DB cắt lượng đặt theo chỗ trống còn lại của kho (đối chứng mạnh nhất)",
     "… (cùng mức PV) (=PV)": "Chỉnh tham số để đạt cùng mức phục vụ (fill) với IPPO rồi so chi phí",
 }
 
@@ -180,17 +193,18 @@ def dinh_dang_danh_gia(s):
 def _thu_tu(tag):
     tt = tag.replace("_s42", "_s0")          # seed 42 (chinh) dung truoc seed 1, 2
     for i, p in enumerate(["main", "forecast_safety", "abl_ref", "abl_global", "abl_q3", "abl", "holdout",
-                           "penalty", "zeroshot"]):
+                           "penalty", "zeroshot", "fav", "cap", "pen"]):
         if tag.startswith(p):
             return (i, tt)
     return (99, tt)
 
 
 BASE = ["(s,S)", "(s,S) theo nhóm", "EOQ", "EOQ theo nhóm", "Newsvendor", "Newsvendor theo nhóm",
-        "(s,S) biết sức chứa", "Newsvendor dự báo"]
+        "(s,S) biết sức chứa", "Newsvendor dự báo", "Newsvendor dự báo biết sức chứa"]
 NGAN = {"(s,S)": "(s,S)", "(s,S) theo nhóm": "(s,S)-N", "EOQ": "EOQ", "EOQ theo nhóm": "EOQ-N",
         "Newsvendor": "NV", "Newsvendor theo nhóm": "NV-N",
         "(s,S) biết sức chứa": "(s,S)-K", "Newsvendor dự báo": "NV-DB",
+        "Newsvendor dự báo biết sức chứa": "NV-DB-K", "Newsvendor dự báo biết sức chứa (cùng mức PV)": "NV-DB-K=PV",
         "(s,S) (cùng mức PV)": "(s,S)=PV", "Newsvendor (cùng mức PV)": "NV=PV",
         "(s,S) biết sức chứa (cùng mức PV)": "(s,S)-K=PV", "Newsvendor dự báo (cùng mức PV)": "NV-DB=PV",
         "EOQ (cùng mức PV)": "EOQ=PV", "EOQ theo nhóm (cùng mức PV)": "EOQ-N=PV",
@@ -509,6 +523,234 @@ def _bo_sung(res, info):
     return L
 
 
+# Doi chung cho cac bang dot cai tien: manh nhat truoc
+DC = ["Newsvendor dự báo biết sức chứa", "Newsvendor dự báo", "(s,S) biết sức chứa",
+      "Newsvendor dự báo (cùng mức PV)", "Newsvendor dự báo biết sức chứa (cùng mức PV)"]
+
+
+def _soc_dut_gay(res, cac_goc=(("main", "PS-IPPO"), ("forecast_safety", "PS-IPPO + dự báo")),
+                 tag=lambda goc, s: goc if s == "42" else f"{goc}_s{s}"):
+    """T1 + T4: chi phi/ngay va fill trong su co, moi seed, mo hinh chinh va ket hop du bao.
+    Co B0 (cu soc that, vd dong dat tren Favorita) thi dat len dau."""
+    L = []
+    for goc, nhan in cac_goc:
+        g = {s: _doc_json(res / f"regime_analysis_{tag(goc, s)}.json") for s in ("42", "1", "2")}
+        g = {s: v for s, v in g.items() if v}
+        if not g:
+            continue
+        ks = []
+        for s, v in g.items():
+            if v.get("B0_cu_soc_that"):
+                ks.append((f"Sốc thật ({v['B0_cu_soc_that']['len']} ngày)", s, v["B0_cu_soc_that"]["results"]))
+            for f, kq in v["B2_shock"]["results"].items():
+                ks.append((f"Cầu ×{f}".replace(".", ","), s, kq))
+            for ten, kq in v.get("B3_gian_doan", {}).get("results", {}).items():
+                ks.append((ten, s, kq["results"]))
+        dc = [b for b in DC if any(b in kq for _, _, kq in ks)]
+        L += [f"  {nhan} ({len(g)} seed: {', '.join(g)}) - trong sự cố: fill, Δ% chi phí/ngày so với đối chứng"
+              " (TB các seed; ngoặc = số seed IPPO rẻ hơn); sau sự cố: fill 28 ngày:",
+              f"    {'Sự cố':<26}{'Fill':>7}{'NV-DB':>7}" + "".join(f"{NGAN.get(b, b):>15}" for b in dc)
+              + f"{'Fill sau':>10}"]
+        for ten in dict.fromkeys(k[0] for k in ks):
+            rows = [kq for k, _, kq in ks if k == ten]
+            tb = lambda f: sum(f(kq) for kq in rows) / len(rows)
+            o = []
+            for b in dc:
+                d = [kq["IPPO"]["Trong sốc"]["cost_per_day"] / kq[b]["Trong sốc"]["cost_per_day"] * 100 - 100
+                     for kq in rows if b in kq]
+                o.append(f"{sum(d) / len(d):+9.1f} ({sum(x < 0 for x in d)}/{len(d)})" if d else f"{'—':>15}")
+            nv = [kq["Newsvendor dự báo"]["Trong sốc"]["fill_rate"] for kq in rows if "Newsvendor dự báo" in kq]
+            L.append(f"    {ten:<26}{tb(lambda k: k['IPPO']['Trong sốc']['fill_rate']):>7.1%}"
+                     + (f"{sum(nv) / len(nv):>7.1%}" if nv else f"{'—':>7}") + "".join(o)
+                     + f"{tb(lambda k: k['IPPO']['Sau sốc']['fill_rate']):>10.1%}")
+        L.append("")
+    L.append("  Cùng mức PV (=PV) lấy theo đúng seed của mô hình (same_service_<tag>.json).")
+    return L
+
+
+def _do_ben_du_bao(res):
+    """Do ben (suc chua 4/6 ngay, lead time, cau +-20%) cua ban ket hop du bao, seed 42."""
+    r = _doc_json(res / "robustness_forecast_safety.json")
+    if not r:
+        return ["  chưa có (chạy run.py cai_tien)."]
+    return [f"  PS-IPPO + dự báo (seed 42), {r.get('episodes')} lần đánh giá/kịch bản, Δ% so với đối chứng:"] +         _bang_kich_ban([(k, v["IPPO"]["cost"], v["IPPO"]["fill"], {b: v.get(b, {}).get("ippo_vs") for b in BASE})
+                        for k, v in r["kich_ban"].items()])
+
+
+def _cung_chung(res):
+    """T1: nguon cung chung, mo hinh chinh va ket hop du bao, moi seed (khong huan luyen lai)."""
+    L = []
+    for ten in ("shared_supply_tight", "shared_supply_mild"):
+        for goc, nhan, tags in (("main", "PS-IPPO", [f"zeroshot_{ten}", f"zeroshot_{ten}_s1", f"zeroshot_{ten}_s2"]),
+                                ("fs", "PS-IPPO + dự báo", [f"zeroshot_fs_{ten}_s{s}" for s in (42, 1, 2)])):
+            sm = [x for x in (_doc_json(res / ten / f"summary_{t}.json") for t in tags) if x]
+            if not sm:
+                continue
+            ip = [_ippo(x) for x in sm]
+            o = []
+            for b in DC[:3]:
+                g = [x["stat"]["per_baseline"][b] for x in sm if b in x["stat"].get("per_baseline", {})]
+                if g:
+                    m = sum(r["gap_percent"] for r in g) / len(g)
+                    re = sum(r["gap_percent"] < 0 and r["p_paired"] < 0.05 for r in g)
+                    dat = sum(r["gap_percent"] > 0 and r["p_paired"] < 0.05 for r in g)
+                    o.append(f"{NGAN[b]} {m:+.1f}% ({_ket_luan(re, dat, len(g))})")
+            L.append(f"  {ten.removeprefix('shared_supply_'):<6}{nhan:<18}{len(sm)} seed, CP {sum(r['total_cost_mean'] for r in ip) / len(ip):,.0f},"
+                     f" fill {sum(r['fill_rate_mean'] for r in ip) / len(ip):.1%}")
+            L += [f"      {x}" for x in o]
+    return L or ["  chưa có (chạy run.py cai_tien)."]
+
+
+def _suc_chua(res):
+    """T3 + T2: huan luyen lai o suc chua 4 / 8 ngay, so voi baseline tinh chinh lai o dung suc chua do."""
+    L = []
+    for d in (4, 8):
+        r = res / f"capacity_{d}"
+        for goc, nhan in ((f"cap{d}", "PS-IPPO"), (f"cap{d}_fs", "PS-IPPO + dự báo")):
+            if not (r / f"multiseed_{goc}.json").exists():
+                continue
+            L += [f"  --- Sức chứa {d} ngày cầu, {nhan} ({goc}) ---"] + _so_voi_baseline(r, goc, nhan) + [""]
+            g = _doc_json(r / f"multiseed_{goc}.json")["gap_vs_baseline"].get("Newsvendor dự báo biết sức chứa")
+            if d == 4 and goc.endswith("_fs") and g:
+                dat = g["n_seeds_re_hon"] >= 2
+                L += [f"  QUY TẮC QUYẾT ĐỊNH (T3): {nhan} rẻ hơn NV-DB-K có ý nghĩa ở {g['n_seeds_re_hon']}/{g['n_seeds']} seed"
+                      f" → {'ĐẠT: dùng làm thông điệp chính' if dat else 'không đạt: viết “dự báo vẫn đủ khi kho chật”'}", ""]
+    return L or ["  chưa có (chạy run.py cai_tien)."]
+
+
+def _he_so_an_toan(res):
+    """T6: z da hoc theo trang thai va tach gia tri."""
+    L = []
+    for p in sorted([*res.glob("he_so_an_toan_*.json"), *res.glob("capacity_*/he_so_an_toan_*.json"),
+                     *res.glob("favorita/he_so_an_toan_*.json")]):
+        d = _doc_json(p)
+        if not d:
+            continue
+        z = d["z_theo_trang_thai"]
+        L += [f"  {p.stem.removeprefix('he_so_an_toan_')}: z TB {z['z_tb']:.2f}; phương sai z giữa các cặp"
+              f" {z['ty_le_phuong_sai_giua_cap']:.0%}; {z['ty_le_ngay_z_khac_z_tb_cap']:.0%} ngày z lệch z TB của cặp > 0,1"]
+        for k, nhan in (("theo_muc_day_kho", "mức đầy kho"), ("theo_bat_dinh_du_bao", "bất định dự báo"),
+                        ("theo_nhom_cau", "nhóm cầu")):
+            L.append(f"    z theo {nhan:<16}" + "  ".join(f"{g} {v['z_tb']:.2f}" for g, v in z[k].items()))
+        L.append(f"    z theo sự kiện 7 ngày tới  " + "  ".join(f"{g} {v:.2f}" for g, v in z["theo_su_kien_7_ngay_toi"].items()))
+        if "theo_cu_soc_that" in z:
+            L.append(f"    z quanh sốc thật           " + "  ".join(f"{g} {v:.2f}" for g, v in z["theo_cu_soc_that"].items()))
+        for ten, v in d["tach_gia_tri"].items():
+            L.append(f"    {ten:<26}CP {v['cost']:>11,.0f}  fill {v['fill']:.1%}  cặp đạt 85% {v['ty_le_cap_dat']:.0%}")
+        for k, v in d["kiem_dinh"].items():
+            L.append(f"    {k:<38}{v['gap_percent']:+7.2f}%{_sao(v['p_paired'])} (p = {v['p_paired']:.1e})")
+        L.append("")
+    return L or ["  chưa có (chạy run.py cai_tien)."]
+
+
+def _ablation_3seed(res):
+    """H1, H3, H4: 3 seed x 1.000 tap so voi abl_ref cung seed, them chi so theo cap."""
+    d = _doc_json(res / "ablation_3seed.json")
+    if not d:
+        return ["  chưa có (chạy run.py cai_tien)."]
+    L = [f"  {'Lần chạy':<14}{'seed':>5}{'Tổng CP':>12}{'Fill':>7}{'Cặp ≥85%':>10}{'Fill P10':>10}{'Δ abl_ref':>11}"]
+    for base, v in d.items():
+        for sd, r in v["seeds"].items():
+            ss = r.get("so_voi_ref")
+            L.append(f"  {base:<14}{sd:>5}{r['cost']:>12,.0f}{r['fill']:>7.1%}"
+                     + (f"{r['ty_le_cap_dat']:>10.0%}{r['fill_cap_p10']:>10.1%}" if "ty_le_cap_dat" in r else f"{'—':>10}{'—':>10}")
+                     + (f"{ss['gap_percent']:+10.1f}{_sao(ss['p_paired'])}" if ss else f"{'—':>11}"))
+        if "gap_vs_ref_mean" in v:
+            L.append(f"  → {ten_day_du(base)}: TB {v['gap_vs_ref_mean']:+.1f}% so với abl_ref;"
+                     f" abl_ref rẻ hơn có ý nghĩa ở {v['n_seeds_ref_re_hon_co_y_nghia']}/{v['n_seeds']} seed")
+        L.append("")
+    L.append("  Cặp ≥85% = tỷ lệ cặp kho–SKU có fill ≥ 85%; Fill P10 = fill của cặp ở phân vị 10 (cặp kém nhất).")
+    return L
+
+
+def _favorita(res):
+    """Bo du lieu doi chung: cung moi truong, sieu tham so, giao thuc; baseline tinh chinh tren val Favorita."""
+    r, L = res / "favorita", []
+    meta = _doc_json(res.parent / "data" / "processed_favorita" / "env_config.json")
+    if meta:
+        L += [f"  {meta['n_warehouses']} cửa hàng × {meta['n_skus']} SKU, {meta['n_days']} ngày từ {meta['start_date']};"
+              f" train [0, {meta['split_day']}), val [{meta['split_day']}, {meta['val_day']}),"
+              f" test [{meta['val_day']}, {meta['n_days']}) có động đất 16/04/2016.", ""]
+    fm = _doc_json(r / "forecast_metrics.json")
+    if fm:
+        L += ["  Dự báo LightGBM trên test (RMSSE dự báo / seasonal naive):  " + "  ".join(
+            f"{k} {v['rmsse']:.3f}/{v['rmsse_naive']:.3f}" for k, v in fm["test"].items()), ""]
+    if not any(r.glob("summary_fav*.json")):
+        return L + ["  chưa có kết quả (run_experiments.py train favorita rồi eval)."]
+    for goc, nhan in (("fav", "PS-IPPO"), ("fav_fs", "PS-IPPO + dự báo")):
+        if (r / f"multiseed_{goc}.json").exists():
+            L += [f"  --- {nhan} ({goc}) ---"] + _so_voi_baseline(r, goc, nhan) + [""]
+    L += ["  Sự cố trên Favorita (sốc thật = động đất Manabi, cầu không bị sửa; sốc nhân tạo / đứt gãy từ"
+          " ngày val_day + 200):", ""]
+    L += _soc_dut_gay(r, (("fav", "PS-IPPO"), ("fav_fs", "PS-IPPO + dự báo")), lambda goc, s: f"{goc}_s{s}")
+    hv = _an_toan(_hanh_vi_soc_that, r)
+    if hv:
+        L += ["", "  Giải thích hành vi quanh động đất (chính sách phản ứng bằng tồn kho / lượng đặt thế nào):", ""] + hv
+    hv = _an_toan(_hanh_vi, r)
+    if hv:
+        L += ["", "  Hành vi đặt hàng và mức dùng trạng thái, PS-IPPO seed 42 (policy_behavior_fav.json):", ""] + hv
+    L += ["", "  Hệ số an toàn đã học trên Favorita (z theo trạng thái, quanh động đất): mục 8d, dòng fav_fs_s*."]
+    return L
+
+
+def _hanh_vi_soc_that(r, cac_goc=(("fav", "PS-IPPO"), ("fav_fs", "PS-IPPO + dự báo"))):
+    """Giai thich hanh vi quanh cu soc that (B0): ton kho va luong dat trong / sau su co so voi
+    truoc su co, TB cac seed. Cho biet chinh sach phan ung bang cach nao, khong chi ket qua."""
+    L = []
+    for goc, nhan in cac_goc:
+        b0 = [v["B0_cu_soc_that"] for v in (_doc_json(r / f"regime_analysis_{goc}_s{s}.json")
+                                           for s in (42, 1, 2)) if v and v.get("B0_cu_soc_that")]
+        b0 = [b for b in b0 if "ton_kho_ngay" in b["results"]["IPPO"]["Trước sốc"]]
+        if not b0:
+            continue
+        tb = lambda f, ten: sum(f(b["results"][ten]) for b in b0 if ten in b["results"]) / sum(ten in b["results"] for b in b0)
+        tl = lambda k, w: lambda x: x[w][k] / max(x["Trước sốc"][k], 1e-9) * 100 - 100
+        L += [f"  {nhan} ({len(b0)} seed), {b0[0]['len']} ngày sau sự cố; trước sự cố = "
+              f"{b0[0]['results']['IPPO']['Trước sốc']['n_days']} ngày cuối trước đó trong miền test:",
+              f"    {'Chính sách':<26}{'Fill trước':>11}{'trong':>7}{'sau':>7}"
+              f"{'Δ tồn kho trong':>17}{'Δ đặt trong':>13}{'Δ tồn kho sau':>15}"]
+        for ten in [t for t in ["IPPO", *DC, "(s,S)", "Newsvendor"] if any(t in b["results"] for b in b0)]:
+            L.append(f"    {NGAN.get(ten, ten):<26}"
+                     + "".join(f"{tb(lambda x, w=w: x[w]['fill_rate'], ten):>{n}.1%}"
+                               for w, n in (("Trước sốc", 11), ("Trong sốc", 7), ("Sau sốc", 7)))
+                     + f"{tb(tl('ton_kho_ngay', 'Trong sốc'), ten):>+16.1f}%"
+                     + f"{tb(tl('dat_hang_ngay', 'Trong sốc'), ten):>+12.1f}%"
+                     + f"{tb(tl('ton_kho_ngay', 'Sau sốc'), ten):>+14.1f}%")
+        L.append("")
+    if L:
+        L.append("  Δ = thay đổi so với trước sự cố (tồn kho cuối ngày, lượng đặt mỗi ngày). Hình: soc_that_<tag>.png.")
+    return L
+
+
+def _hanh_vi(r, ten="policy_behavior_fav.json"):
+    """Hanh vi dat hang theo muc ton kho va muc quan trong cua cac nhom trang thai."""
+    d = _doc_json(r / ten)
+    if not d:
+        return []
+    L = [f"  {'Chính sách':<26}{'ρ(tồn, đặt)':>12}{'Mức đặt max':>13}{'Tràn kho':>10}{'Cặp sát 85%':>13}"]
+    for n, b in d["behavior"].items():
+        L.append(f"  {NGAN.get(n, n):<26}{b['spearman_cover_action']:>+12.2f}{b['share_max_action']:>13.1%}"
+                 f"{b['overflow_cost_share']:>10.1%}{b['pairs_fill_within_3pp_above_threshold']:>13.1%}")
+    L += ["  ρ < 0: càng nhiều ngày tồn kho càng đặt ít. Cặp sát 85% = cặp có fill trong [85%, 88%) (dấu hiệu lách phạt).",
+          "  Xáo trộn từng nhóm trạng thái của IPPO (nhóm làm chi phí tăng nhiều = được dùng nhiều):"]
+    for g, v in sorted(d["permutation_importance"].items(), key=lambda kv: -kv[1]["delta_cost_percent"]):
+        L.append(f"    {g:<36}chi phí {v['delta_cost_percent']:+6.1f}%   fill {v['delta_fill_pp']:+5.1f} điểm")
+    return L
+
+
+def _cai_tien(res):
+    L = []
+    for ten, f in (("a) Sốc cầu và đứt gãy chuỗi cung ứng (T1, T4)", _soc_dut_gay),
+                   ("b) Nguồn cung chung, 3 seed, không huấn luyện lại (T1)", _cung_chung),
+                   ("b2) Sức chứa, thời gian giao hàng, mức nhu cầu - bản kết hợp dự báo (T1)", _do_ben_du_bao),
+                   ("c) Huấn luyện lại ở sức chứa 4 / 8 ngày cầu (T3), so với NV-DB-K (T2)", _suc_chua),
+                   ("d) Hệ số an toàn đã học (T6)", _he_so_an_toan),
+                   ("e) Ablation 3 seed: bỏ tín hiệu kho, Lagrange theo cặp, Critic theo kho (H4, H1, H3)", _ablation_3seed)):
+        L += ["", f"  {ten}", ""] + _an_toan(f, res)
+    L += ["", "  f) Đường biên chi phí - mức phục vụ của IPPO (T5, pen*_3k): xem mục 6d."]
+    return L
+
+
 def _huan_luyen(info):
     if not info:
         return ["  (chưa có lần chạy nào)"]
@@ -563,7 +805,7 @@ def ghi_ket_qua(root=ROOT):
     import pandas as pd
     res, ck = Path(root) / "results", Path(root) / "checkpoints"
     info = {}
-    for p in res.glob("train_log_*.csv"):
+    for p in res.rglob("train_log_*.csv"):
         t = p.stem[len("train_log_"):]
         try:
             d = pd.read_csv(p)
@@ -584,6 +826,9 @@ def ghi_ket_qua(root=ROOT):
                       ("5. CÂU HỎI 5 - ĐỔI ĐIỀU KIỆN VẬN HÀNH, KHÔNG HUẤN LUYỆN LẠI (zero-shot)", _cau5, (res,)),
                       ("6. PHÂN TÍCH BỔ SUNG CỦA MÔ HÌNH CHÍNH", _bo_sung, (res, info)),
                       ("7. HUẤN LUYỆN - MỌI LẦN CHẠY", _huan_luyen, (info,)),
+                      ("8. ĐỢT CẢI TIẾN 12/2026 - ĐIỂM MẠNH KHI HỆ THỐNG BỊ XÁO TRỘN HOẶC RÀNG BUỘC", _cai_tien, (res,)),
+                      ("9. BỘ DỮ LIỆU ĐỐI CHỨNG FAVORITA (ECUADOR) - CÙNG MÔI TRƯỜNG, SIÊU THAM SỐ VÀ GIAO THỨC",
+                       _favorita, (res,)),
                       ("PHỤ LỤC - CHI TIẾT KIỂM ĐỊNH THEO CẶP (30 lần đánh giá)", _phu_luc, (res,))]:
         L += ["", GACH, ten, GACH] + _an_toan(f, *a)
 

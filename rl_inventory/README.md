@@ -62,6 +62,64 @@ và Câu 4 (3 seed) → zero-shot nguồn cung chung (Câu 5) → cùng mức ph
 độ nhạy, độ bền, quy mô cầu, hành vi → ablation, Câu 3, phi_dv → mặt hàng chưa gặp → mốc biết trước nhu cầu,
 đường đánh đổi → `KET_QUA.txt`.
 
+### Đợt cải tiến 12/2026 (máy có GPU)
+
+```bash
+git pull
+py -3.12 -m pip install -r requirements.txt     # cần lightgbm
+py -3.12 run.py cai_tien                        # test -> train nhóm cai_tien -> đánh giá
+```
+
+Một số phần chỉ cần checkpoint đã có, không cần train: NV dự báo biết sức chứa (T2), sốc cầu và đứt gãy
+chuỗi cung ứng cho mô hình chính lẫn bản kết hợp dự báo, 3 seed (T1, T4), nguồn cung chung cho bản kết hợp
+dự báo và seed 1, 2 (T1), hệ số an toàn đã học (T6). Muốn có các số này sớm, mở cửa sổ thứ hai chạy
+`py -3.12 run.py eval_all` song song với train (đánh giá chạy CPU, train chạy GPU; chạy lại về sau chỉ làm
+phần còn thiếu).
+Mô hình chính và Câu 4 được đánh giá lại một lần vì có thêm `baseline_params_bo_sung.json`; số cũ giữ nguyên,
+chỉ thêm cột NV-DB-K. Nhóm `cai_tien` (khoảng 47 giờ, thứ tự = thứ tự cần kết luận):
+
+| Lần chạy | Nội dung | Episode | Thời gian ước tính |
+|---|---|---:|---:|
+| `fav_s*`, `fav_fs_s*` | Bộ dữ liệu đối chứng Favorita: mô hình chính và kết hợp dự báo, 3 seed | 3 × 5.000 + 3 × 2.000 | khoảng 11 giờ |
+| `cap4_fs_s*`, `cap8_fs_s*` | T3: sức chứa 4 / 8 ngày cầu, kết hợp dự báo, 3 seed | 6 × 2.000 | khoảng 10 giờ |
+| `cap4_s*`, `cap8_s*` | T3: sức chứa 4 / 8 ngày cầu, mô hình chính, 3 seed | 6 × 5.000 | khoảng 12 giờ |
+| `abl_nowh_s1/s2`, `abl_lagrange*`, `abl_critic_wh*` | H4, H1, H3: 3 seed × 1.000 tập, so với `abl_ref` cùng seed | 8 × 1.000 | khoảng 3–4 giờ |
+| `pen05_3k` … `pen100_3k` | T5: đường biên chi phí–mức phục vụ của IPPO | 5 × 3.000 | khoảng 11 giờ |
+
+Kết quả: mục 8 của `results/KET_QUA.txt`. Quy tắc quyết định T3 (in sẵn ở mục 8c): nếu bản kết hợp dự báo rẻ hơn
+NV-DB-K có ý nghĩa ở ≥ 2/3 seed khi sức chứa 4 ngày thì dùng làm thông điệp chính.
+Mang về máy viết báo cáo: `results/` (cả `results/favorita`, `results/capacity_*`, `results/shared_supply_*`) và `logs/`.
+
+### Bộ dữ liệu đối chứng Favorita (Ecuador)
+
+Giữ nguyên môi trường, siêu tham số và giao thức đánh giá, chỉ đổi dữ liệu. Mục đích là kiểm tra kết luận của M5
+trên một chuỗi bán lẻ khác. Dữ liệu đã xử lý (`data/processed_favorita/`, khoảng 4 MB) đã có trong git, nên máy
+train không cần dữ liệu thô. Muốn tạo lại từ đầu:
+
+```bash
+# Kaggle "Corporación Favorita Grocery Sales Forecasting": train.csv, items.csv, stores.csv, holidays_events.csv
+# giải nén vào data/raw_favorita/ (train.csv khoảng 5 GB, không đưa lên git)
+py -3.12 scripts/data_preprocessing.py --favorita --raw_dir data/raw_favorita --output_dir data/processed_favorita   # cần pyarrow
+py -3.12 configs/make_configs.py                 # configs/favorita.yaml, favorita_fs.yaml
+py -3.12 scripts/run_experiments.py train favorita   # chỉ train 6 lần chạy Favorita (cũng nằm đầu nhóm cai_tien)
+```
+
+- Quy tắc chọn giống M5: lấy 10 cửa hàng bán nhiều nhất trên miền train, trong số 40/54 cửa hàng mở suốt kỳ. SKU phải
+  có cầu TB ≥ 0,2 đv/ngày ở ≥ 80% số cửa hàng và được chọn phân tầng theo hàng tươi sống / không. Bỏ hàng bán theo
+  cân (có số lượng lẻ). Ngày không có dòng dữ liệu tính là 0, trả hàng tính là 0. Cửa hàng đặt tên `EC_<số>`.
+- Chia miền: train từ 01/01/2013, val từ 01/04/2015 (366 ngày, vừa một tập 365 ngày), test 01/04/2016 – 15/08/2017.
+  Miền test chứa động đất Manabi 16/04/2016, là cú sốc thật mà mô hình không được báo trước. Lịch Favorita không
+  đánh dấu ngày này, và phần đánh giá đo riêng 28 ngày sau động đất (B0 trong `regime_analysis.py`).
+- Đặc trưng lịch giữ bố cục 20 cột của M5. Cột 0 là ngày lĩnh lương (ngày 15 và cuối tháng), thay cho SNAP.
+  Lễ quốc gia quy về 4 loại sự kiện. Favorita không có giá bán, nên `price_series` = 1 − cờ khuyến mãi: kênh
+  "đang giảm giá" của quan sát và đặc trưng giá của dự báo mang đúng cờ khuyến mãi.
+- Khác M5: có mặt hàng bị rút khỏi kệ trong miền test (3 SKU ngừng bán ở cả 10 cửa hàng, lần bán cuối 09/02, 22/05 và 07/07/2017). Không
+  chọn lại SKU vì như vậy là dùng thông tin miền test.
+- Dự báo LightGBM riêng ở `results/favorita/` (`env.forecast_dir`). Kết quả đọc ở mục 9 của `results/KET_QUA.txt`.
+- Giải thích hành vi (mục 9): tồn kho và lượng đặt từng ngày quanh động đất so với trước đó (`soc_that_fav*_s*.png`),
+  hệ số an toàn z của bản kết hợp dự báo ở cả 3 seed kèm z trước / trong / sau động đất, cách đặt hàng theo mức tồn
+  kho và mức dùng từng nhóm trạng thái của mô hình chính seed 42 (`policy_behavior_fav.json`).
+
 ### Thời gian train đã đo (RTX 3050 Laptop)
 
 | Nhóm | Episode | Thời gian |
@@ -91,9 +149,15 @@ Tag giữ nguyên vì đã gắn vào tên file checkpoint/kết quả. Tên đ�
 | `abl_event` / `abl_warm` | Thêm sự kiện sắp tới / khởi tạo lịch sử cầu thật | ablation |
 | `holdout`, `holdout_unseen`, `holdout_seen_*` | Mặt hàng chưa gặp (train 24 SKU, đánh giá 6 SKU) | 2 |
 | `penalty05_trial` … `penalty100_trial` | Chạy thử hệ số phạt φ = 0,5 … 10 | đường đánh đổi |
-| `zeroshot_shared_supply_tight/mild` | Mô hình chính dưới nguồn cung chung 2 / 3 × cầu TB, không train lại | 5 |
+| `zeroshot_shared_supply_tight/mild[_s1/_s2]` | Mô hình chính dưới nguồn cung chung 2 / 3 × cầu TB, không train lại | 5 |
+| `zeroshot_fs_shared_supply_*_s*` | PS-IPPO + dự báo dưới nguồn cung chung, không train lại | 5, T1 |
+| `fav_s*`, `fav_fs_s*` | Bộ dữ liệu đối chứng Favorita, mô hình chính / kết hợp dự báo (kết quả ở `results/favorita`) | đối chứng |
+| `cap4_s*`, `cap8_s*`, `cap4_fs_s*`, `cap8_fs_s*` | Train lại ở sức chứa 4 / 8 ngày cầu (kết quả ở `results/capacity_*`) | T3 |
+| `abl_lagrange*` / `abl_critic_wh*` | Ràng buộc mức phục vụ theo cặp (Lagrange) / Critic theo kho | H1 / H3 |
+| `pen05_3k` … `pen100_3k` | Đường biên chi phí–mức phục vụ, 3.000 tập | T5 |
 
 Tên tắt chính sách trong bảng: `-N` theo nhóm quy mô cầu, `-K` biết sức chứa, `NV-DB` Newsvendor dự báo,
+`NV-DB-K` Newsvendor dự báo biết sức chứa,
 `=PV` chỉnh về cùng mức phục vụ với IPPO.
 
 ---
@@ -125,6 +189,7 @@ rl_inventory/
 │   └── data_preprocessing.py     tiền xử lý M5
 ├── app/                          Streamlit, mcp_server.py
 ├── data/processed/               dữ liệu đã xử lý
+├── data/processed_favorita/      bộ đối chứng Favorita đã xử lý (data/raw_favorita/ không đưa lên git)
 ├── checkpoints/ results/ runs/   đầu ra
 └── tests/                        test_env.py, test_demo.py
 ```

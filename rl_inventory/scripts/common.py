@@ -18,8 +18,8 @@ if str(ROOT) not in sys.path:
 
 from env.inventory_env import MultiWarehouseInventoryEnv, load_forecast
 from agents.ppo_agent import PPOAgent
-from baselines.traditional_policies import (POLICY_REGISTRY, build_env_state,
-                                            demand_group_index, expand_group_params)
+from baselines.traditional_policies import (POLICY_REGISTRY, NV_DB_K, build_env_state,
+                                            demand_group_index, expand_group_params, doc_tham_so)
 
 
 def load_config(path="config.yaml"):
@@ -79,13 +79,13 @@ def make_policies(cfg, env, checkpoint, include_iso=True, include_group=True,
     if du_bao and (results / "forecast_test.npy").exists():
         F, sigma = du_bao if isinstance(du_bao, tuple) else load_forecast(results)
         defaults["Newsvendor dự báo"] = dict(forecast=F, sigma=sigma)
+        defaults[NV_DB_K] = dict(forecast=F, sigma=sigma)
 
     def build(name, params):
         pol = POLICY_REGISTRY[name](n_pairs=env.n_pairs, **{**defaults[name], **params})
         return lambda obs, e, pol=pol: pol.get_action(build_env_state(e))
 
-    p = results / "baseline_params.json"
-    tuned = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    tuned = doc_tham_so(results)
     for name in defaults:
         if name in tuned or name in ("EOQ", "(s,S)", "Newsvendor"):
             pols[name] = build(name, tuned.get(name, {}))

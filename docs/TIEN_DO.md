@@ -1,10 +1,40 @@
 # Theo dõi tiến độ khóa luận (PS-IPPO tồn kho đa kho)
 
-Cập nhật: 05/11/2026 (tối) · Chú thích: ✅ xong · 🟡 đang triển khai / chờ train · ⬜ chưa làm · ⚠️ cần tự kiểm tra
+Cập nhật: 10/12/2026 · Chú thích: ✅ xong · 🟡 đang triển khai / chờ train · ⬜ chưa làm · ⚠️ cần tự kiểm tra
 
 > **[25/09/2026] Quyết định thiết kế:** Bật `include_price_signal: true` → môi trường dùng **44 chiều** (thêm tín hiệu giảm giá [V3-4]). Cần cập nhật Chương 3 báo cáo (Bảng đối chiếu biến trạng thái, công thức obs\_per\_pair, mô tả đặc trưng giá) trước khi nộp.
 
 > Từ 31/10 nhóm train local trên máy MinhLysA (RTX 3050); `checkpoints/`, `results/` chỉ có trên máy đó (không đưa lên git). Máy còn lại chỉ có `app/demo_data/` (mô hình 23/10) và `results/` cũ của đợt chạy thử 31/10, không dùng cho báo cáo.
+
+## Đợt cải tiến 03/12/2026 → nộp 23/01/2027
+
+Thông điệp mới: **PS-IPPO mạnh nhất khi hệ thống bị xáo trộn hoặc bị ràng buộc.** Lệnh trên máy GPU: `py -3.12 run.py cai_tien` (README mục 2; Favorita train đầu tiên). Kết quả: mục 8 (cải tiến) và mục 9 (Favorita) của `KET_QUA.txt`.
+
+| Mã | Việc | Mức | Trạng thái 03/12 |
+|---|---|---|---|
+| K0 | Kiểm tra tái lập: code sau dọn dẹp cho đúng 2.052.496 / 90,65% (seed 42) | Bắt buộc | ✅ |
+| D1 | Bộ dữ liệu đối chứng Favorita (Ecuador): cùng môi trường, siêu tham số, giao thức; 3 seed × (5.000 + 2.000 tập); cú sốc thật là động đất 16/04/2016 trong miền test | Bắt buộc | 🟡 dữ liệu + dự báo xong (LightGBM RMSSE test 1,174 so với 1,525 của seasonal naive), chờ train |
+| T1 | Stress test IPPO + dự báo: sốc ×1,5/×2/×3/×4/sụt-hồi, nguồn cung chung, 3 seed | Bắt buộc | 🟡 code xong, chờ chạy |
+| T2 | Newsvendor dự báo biết sức chứa (NV-DB-K) | Bắt buộc | 🟡 code xong, chờ chạy |
+| T3 | Train lại ở sức chứa 4 / 8 ngày cầu, 3 seed (3 ngày bất khả thi: fill tối đa 76–79%) | Nên làm | 🟡 code xong, chờ train |
+| T4 | Đứt gãy chuỗi cung ứng: giao thiếu 50%, ngừng giao 7/14 ngày | Nên làm | 🟡 code xong, chờ chạy |
+| T5 | Đường biên chi phí–mức phục vụ của IPPO (5 φ × 3.000 tập) | Nên làm | 🟡 code xong, chờ train |
+| T6 | Giải mã hệ số an toàn z đã học, tách giá trị z theo trạng thái | Nên làm | 🟡 code xong, chờ chạy |
+| T7 | Giải thích hành vi trên Favorita: tồn kho, lượng đặt quanh động đất (hình `soc_that_*.png`); z mọi seed, z trước/trong/sau động đất; hành vi đặt hàng và mức dùng trạng thái (`policy_behavior_fav`) | Nên làm | 🟡 code xong, chờ chạy |
+| H1 | Lagrange theo cặp, 3 seed | Nên làm | 🟡 chờ train |
+| H2 | Chính sách lai | Tùy chọn | ⬜ chỉ làm nếu T3 không đạt |
+| H3 | Critic theo kho, 3 seed | Nên làm | 🟡 chờ train |
+| H4 | Bỏ tín hiệu kho, lặp 3 seed | Nên làm | 🟡 chờ train |
+| V1 | Mục "Điểm mới và đóng góp" ở C1, "Đóng góp và ứng dụng" ở C5, mỗi ý có số | Bắt buộc | ✅ (số hiện có) |
+| V2 | Thông điệp mới ở đầu Thảo luận C4, Kết luận C5, tóm tắt Việt/Anh (tóm tắt giữ quy tắc không số) | Bắt buộc | ✅ |
+| V3 | Hạn chế 6 đoạn → 3 nhóm có cách kiểm soát; phạm vi chuyển sang C1; bảng hướng phát triển 10 → 5 dòng | Bắt buộc | ✅ |
+| V4 | Bỏ "chỉ/chưa" tự hạ thấp kết quả ở C4 | Nên làm | ✅ 12 chỗ |
+| V5 | `van_dap.md` Phần VI: câu mở đầu điểm mạnh, câu 13–18; sửa "Phụ lục B" | Bắt buộc | ✅ (ô [mục 8x] điền sau) |
+| V6 | Báo cáo: mô tả Favorita + thiết kế (C4), phạm vi/phương pháp (C1), tóm tắt; chuẩn hóa ngoặc viết tắt; sửa số đặc trưng nhu cầu M5 (3,30 / 0,79 / 54,6% / 3 cặp) | Bắt buộc | ✅ 10/12, phần kết quả để khung `% CAP NHAT SAU` |
+
+**10/12:** `run.py full --quick` trên bản sao chạy trọn 206 lệnh, kể cả toàn bộ nhóm `cai_tien` và Favorita; 89 test pass. **Chặn train:** code mới, 10 config mới, `phan_tich_he_so_an_toan.py` và `data/processed_favorita/` chưa commit nên máy GPU chưa `git pull` được.
+
+Mốc: 10–23/12 train · 24–31/12 đánh giá · **31/12 chốt thông điệp theo T1/T3** · 03/01 đóng băng thực nghiệm · 04–14/01 viết (điền các chỗ `% CAP NHAT SAU ...` trong C1, C4, C5) · 15–22/01 cô duyệt · 23/01 nộp. Bài báo làm sau 23/01. Không làm trước 23/01: seed 4–5, train dưới nguồn cung chung, ablation phần thưởng dài hơn.
 
 ## 0. Trạng thái 05/11 (tối) — đã xong toàn bộ số liệu, chuẩn bị bảo vệ
 

@@ -12,6 +12,8 @@ Dot thuc nghiem cuoi (so lieu bao cao; danh sach lan chay o scripts/run_experime
     train_main       chi train mo hinh chinh (3 seed x ppo.total_episodes)
     train_ablations  chi train ablation, Cau 3, mat hang chua gap (1.000 episode)
     forecast         du bao LightGBM (truoc khi tinh chinh baseline va train Cau 4)
+    cai_tien         dot cai tien 12/2026: test -> train nhom cai_tien -> danh gia (gom ca phan chi can
+                     checkpoint cu: soc cau, dut gay, he so an toan, NV du bao biet suc chua)
     Bi ngat thi chay lai cung lenh, tu noi tiep. Log ghi vao logs/<lenh>.txt.
 
 Chuan bi:  check | data (tien xu ly M5) | test
@@ -68,7 +70,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("lenh", choices=["full", "status", "train_main", "train_ablations", "eval_all",
-                                     "tonghop", "forecast", "nv_lai", "app", "demo_data", "data", "test", "check"])
+                                     "tonghop", "forecast", "nv_lai", "cai_tien", "app", "demo_data", "data",
+                                     "test", "check"])
     ap.add_argument("--quick", action="store_true", help="full: thu ca day chuyen tren ban sao")
     a = ap.parse_args()
 
@@ -84,7 +87,7 @@ def main():
         sys.exit(code)
 
     global LOG
-    if a.lenh in ("full", "train_main", "train_ablations", "eval_all", "nv_lai"):
+    if a.lenh in ("full", "train_main", "train_ablations", "eval_all", "nv_lai", "cai_tien"):
         (ROOT / "logs").mkdir(exist_ok=True)
         LOG = open(ROOT / "logs" / f"{a.lenh}.txt", "a", encoding="utf-8")
         LOG.write(f"\n===== {time.strftime('%Y-%m-%d %H:%M:%S')}  python run.py {a.lenh} =====\n")
@@ -100,6 +103,11 @@ def main():
         sh(CAMPAIGN + ["train", "full"])
         sh(CAMPAIGN + ["eval", "--n_eval", str(eval_eps)])
         print("\nXONG. So lieu cho bao cao: results/KET_QUA.txt (chi tiet: results/*.json, *.png)")
+    elif a.lenh == "cai_tien":
+        sh([PY, "-c", "import lightgbm"])
+        sh([PY, "-m", "pytest", "tests/", "-q"])
+        sh(CAMPAIGN + ["train", "cai_tien"])                   # GPU chay truoc; muon co so som: eval_all song song
+        sh(CAMPAIGN + ["eval", "--n_eval", str(eval_eps)])
     elif a.lenh == "status":
         sh(CAMPAIGN + ["status"])
     elif a.lenh == "train_main":

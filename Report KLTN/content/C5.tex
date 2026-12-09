@@ -4,9 +4,9 @@
 \section{Kết quả đạt được}
 \label{sec:tongKet}
 
-Đề tài đã hoàn thành cả sáu mục tiêu đặt ra ở Chương~\ref{chap:tongquan}. Mỗi mục tiêu được đặt cạnh kết quả tương ứng để thấy mức độ hoàn thành.
+Đề tài đã hoàn thành cả sáu mục tiêu đặt ra ở Chương~\ref{chap:tongquan}. Kết quả tương ứng với từng mục tiêu được trình bày ở Bảng~\ref{tab:doiChieuMucTieu}.
 
-\begin{table}[H]
+\begin{table}[htbp]
     \centering
     \caption{Đối chiếu mục tiêu và kết quả}
     \label{tab:doiChieuMucTieu}
@@ -15,12 +15,12 @@
         \hline
         STT & Mục tiêu & Kết quả \\
         \hline
-        1 & Môi trường mô phỏng nhiều kho, nhiều mặt hàng theo chuẩn Gymnasium & Môi trường 10 kho, 30 mặt hàng (300 cặp) với nhu cầu M5, thời gian giao hàng 1--3 ngày, sức chứa riêng từng kho, bốn thành phần chi phí và hình phạt mức phục vụ tách khỏi chi phí vận hành \\ \hline
-        2 & Phần thưởng phân rã cục bộ kèm phạt mức phục vụ & Phần thưởng theo từng cặp, chuẩn hóa theo cặp, phạt mức phục vụ trên cửa sổ trượt 30 ngày. Thí nghiệm loại trừ xác nhận thiết kế này là cần thiết \\ \hline
-        3 & Cài đặt và huấn luyện IPPO chia sẻ tham số & 300 tác tử dùng chung một mạng, huấn luyện 10.000 tập với 3 hạt giống, hội tụ ổn định ở cả 3 hạt giống. Biến thể kết hợp dự báo cũng được huấn luyện với 3 hạt giống \\ \hline
-        4 & Đánh giá so với các chính sách đối chứng & So sánh trực tiếp và ở cùng mức phục vụ với chính sách cổ điển, chính sách biết sức chứa và chính sách dự báo rồi tối ưu, có kiểm định thống kê, phân tích theo giai đoạn nhu cầu và độ nhạy đơn giá \\ \hline
-        5 & Độ bền của mô hình khi điều kiện vận hành thay đổi & Đánh giá mô hình chính đã huấn luyện, không huấn luyện lại, khi đổi sức chứa, thời gian giao hàng, mức nhu cầu và khi có nguồn cung chung giữa các kho \\ \hline
-        6 & Ứng dụng mô phỏng & Ứng dụng nạp mô hình đã huấn luyện, chạy trên miền kiểm thử, hiển thị kết quả, diễn biến từng cặp, kịch bản tăng cầu và phiếu đề nghị đặt hàng \\
+        1 & Môi trường mô phỏng nhiều kho, nhiều mặt hàng & Môi trường 10 kho, 30 mặt hàng với nhu cầu M5, thời gian giao hàng 1--3 ngày, sức chứa riêng từng kho, bốn thành phần chi phí và hình phạt mức phục vụ \\ \hline
+        2 & Phần thưởng phân rã cục bộ kèm phạt mức phục vụ & Phần thưởng theo từng cặp, chuẩn hóa theo cặp. Thí nghiệm loại trừ xác nhận thiết kế này là cần thiết \\ \hline
+        3 & Cài đặt và huấn luyện IPPO chia sẻ tham số & 300 tác tử dùng chung một mạng, hội tụ ổn định ở cả ba hạt giống. Biến thể kết hợp dự báo cũng được huấn luyện với ba hạt giống \\ \hline
+        4 & Đánh giá so với các chính sách đối chứng & So sánh trực tiếp và ở cùng mức phục vụ, có kiểm định thống kê, phân tích theo giai đoạn nhu cầu và độ nhạy đơn giá \\ \hline
+        5 & Độ bền khi điều kiện vận hành thay đổi & Đánh giá không huấn luyện lại khi đổi sức chứa, thời gian giao hàng, mức nhu cầu và khi có nguồn cung chung \\ \hline
+        6 & Ứng dụng mô phỏng & Hiển thị kết quả, diễn biến từng cặp, kịch bản tăng cầu và phiếu đề nghị đặt hàng \\
         \hline
     \end{tabular}
 \end{table}
@@ -28,41 +28,57 @@
 \section{Kết luận}
 \label{subsec:traLoiCauHoi}
 
-Trên mạng lưới nhiều kho có sức chứa dùng chung, học tăng cường đa tác tử với chia sẻ tham số rẻ hơn các chính sách cổ điển khi so ở cùng mức phục vụ. Khi được kết hợp với dự báo nhu cầu, mô hình đạt chi phí của chính sách dự báo rồi tối ưu và rẻ hơn mọi chính sách cổ điển.
+Trên mạng lưới nhiều kho có sức chứa dùng chung, PS-IPPO rẻ hơn các chính sách cổ điển khi so ở cùng mức phục vụ, và lợi thế này lớn nhất khi hệ thống bị xáo trộn hoặc bị ràng buộc. Khi được kết hợp với dự báo nhu cầu, mô hình đạt chi phí của chính sách dự báo rồi tối ưu và rẻ hơn mọi chính sách cổ điển.
+% CAP NHAT SAU T1/T4 (31/12): them so lieu 3 hat giong cua soc cau, dut gay chuoi cung ung va PS-IPPO ket hop du bao duoi soc / nguon cung chung.
 
-Với Câu hỏi 1, ở cùng mức phục vụ IPPO rẻ hơn các chính sách cổ điển từ 7,3\% đến 16,3\% ở cả ba hạt giống, kể cả các phiên bản theo nhóm và phiên bản biết sức chứa, và rẻ hơn EOQ trên 22\%. Kết luận này không đổi trên 36 bộ đơn giá và ở mọi giai đoạn nhu cầu. Khi mỗi phương pháp dùng cấu hình tốt nhất của mình, IPPO rẻ hơn $(s, S)$ và EOQ ở cả ba hạt giống và giữ mức phục vụ cao hơn 4--5 điểm phần trăm. Ưu thế của IPPO tập trung ở ngày có sự kiện, cuối tuần và khi có sốc cầu. Khi nhu cầu ổn định, chính sách cổ điển tinh chỉnh theo nhóm vẫn cạnh tranh được.
+Với Câu hỏi 1, câu trả lời là có khi so ở cùng mức phục vụ. Các chính sách cổ điển đắt hơn PS-IPPO từ 7,3\% đến 16,3\% ở cả ba hạt giống, kể cả phiên bản theo nhóm và phiên bản biết sức chứa. Kết luận này giữ nguyên trên 36 bộ đơn giá và ở mọi giai đoạn nhu cầu. Khi mỗi phương pháp dùng cấu hình tốt nhất của mình, IPPO rẻ hơn $(s, S)$ và EOQ và giữ mức phục vụ cao hơn 4--5 điểm phần trăm. Ưu thế của IPPO tập trung ở ngày có sự kiện, cuối tuần và khi có sốc cầu. Khi nhu cầu tăng gấp ba, PS-IPPO rẻ hơn $(s, S)$ và Newsvendor tới 28,1\%. Khi nhu cầu ổn định, chính sách cổ điển tinh chỉnh theo nhóm vẫn cạnh tranh được.
 
-Với Câu hỏi 2, một bộ trọng số dùng chung điều khiển được 300 cặp có nhu cầu chênh nhau hơn ba bậc độ lớn. Ở nhóm nhu cầu trung bình và cao, IPPO tốt hơn $(s, S)$ cả về chi phí lẫn mức phục vụ. Chính sách học được cũng áp dụng được cho mặt hàng chưa gặp khi huấn luyện mà không suy giảm. Ở nhóm bán chậm, IPPO hạ mức phục vụ vì đó là lựa chọn rẻ hơn theo hàm mục tiêu cấp hệ thống.
+Với Câu hỏi 2, một bộ trọng số dùng chung điều khiển được 300 cặp có nhu cầu chênh nhau hơn ba bậc độ lớn và áp dụng được cho mặt hàng chưa gặp mà không suy giảm. Ở nhóm bán chậm, IPPO hạ mức phục vụ vì đó là lựa chọn rẻ hơn theo hàm mục tiêu cấp hệ thống.
 
 Với Câu hỏi 3, phần thưởng phân rã cục bộ có chuẩn hóa theo cặp là cần thiết. Thay bằng phần thưởng toàn cục hoặc bỏ chuẩn hóa đều làm chi phí tăng hơn gấp ba ở cả ba hạt giống.
 
-Với Câu hỏi 4, kết hợp dự báo giảm chi phí của PS-IPPO 7,7\% so với mô hình chính. Khi tác tử chọn hệ số an toàn trên nền dự báo LightGBM, PS-IPPO rẻ hơn mọi chính sách cổ điển từ 6,2\% đến 24,1\% và ngang Newsvendor dự báo ở cả ba hạt giống. Khi so ở cùng mức phục vụ, mô hình vẫn rẻ hơn chính sách cổ điển từ 6,0\% đến 17,8\%. Phần lớn lợi thế này đến từ dự báo. Học tăng cường cho phép tích hợp dự báo mà không đổi môi trường hay thuật toán, và tự chọn mức an toàn thay cho việc quét lưới tham số.
+Với Câu hỏi 4, kết hợp dự báo giảm chi phí của PS-IPPO 7,7\% so với mô hình chính. Khi tác tử chọn hệ số an toàn trên nền dự báo, PS-IPPO rẻ hơn mọi chính sách cổ điển từ 6,2\% đến 24,1\% và ngang Newsvendor dự báo ở cả ba hạt giống. Phần lớn lợi thế này đến từ dự báo, còn học tăng cường cho phép tự chọn mức an toàn thay cho việc quét lưới tham số.
 
-Với Câu hỏi 5, mô hình đã huấn luyện vẫn rẻ hơn $(s, S)$ và EOQ khi sức chứa và thời gian giao hàng thay đổi, và rẻ hơn mọi chính sách cổ điển khi nhu cầu tăng 20\%. Khi các kho dùng chung một nguồn cung có giới hạn, mô hình rẻ hơn mọi chính sách cổ điển từ 1,1\% đến 22,4\%, dù các chính sách đối chứng đã được tinh chỉnh lại cho môi trường mới. Nguồn cung càng chặt thì lợi thế càng lớn. Khi nhu cầu giảm, mô hình đắt hơn phần lớn chính sách đối chứng vì tiếp tục giữ mức phục vụ cao. Nhóm không huấn luyện lại mô hình dưới các điều kiện này, nên kết luận chỉ nói về độ bền của mô hình đã có.
+Với Câu hỏi 5, mô hình đã huấn luyện giữ được hiệu quả khi sức chứa và thời gian giao hàng thay đổi và khi nhu cầu tăng 20\%. Khi các kho dùng chung một nguồn cung có giới hạn, PS-IPPO rẻ hơn mọi chính sách cổ điển từ 1,1\% đến 22,4\% dù không được huấn luyện lại, và nguồn cung càng chặt thì lợi thế càng lớn. Khi nhu cầu giảm, mô hình đắt hơn phần lớn chính sách đối chứng vì tiếp tục giữ mức phục vụ cao.
 
-Từ các kết quả trên, đề tài có bốn đóng góp. Thứ nhất, đề tài xây dựng một môi trường mô phỏng tồn kho 10 kho, 30 mặt hàng hiệu chỉnh từ dữ liệu bán lẻ thực tế. Trong môi trường này, sức chứa dùng chung là yếu tố tạo nên bản chất đa tác tử của bài toán. Thứ hai, đề tài thiết kế và kiểm chứng phần thưởng phân rã cục bộ có chuẩn hóa theo cặp, giúp 300 tác tử với quy mô rất khác nhau học ổn định trên cùng một mạng. Thứ ba, đề tài cho thấy PS-IPPO rẻ hơn các chính sách cổ điển ở cùng mức phục vụ và tự học được cách thu hẹp lô hàng khi kho chật. Khi kết hợp với dự báo nhu cầu, mô hình đạt chi phí của chính sách dự báo tốt nhất. Thứ tư, đề tài áp dụng một giao thức đánh giá có kiểm soát. Giao thức gồm so sánh ở cùng mức phục vụ, chính sách đối chứng chia theo loại thông tin, nhiều hạt giống, kiểm định theo cặp và phân tích theo giai đoạn nhu cầu. Giao thức này giúp kết luận không bị sai lệch khi các phương pháp nằm ở những điểm khác nhau trên đường đánh đổi giữa chi phí và mức phục vụ.
+\section{Đóng góp và ứng dụng}
+\label{sec:dongGop}
 
-Về ứng dụng, kết quả gợi ý doanh nghiệp nên đầu tư vào dự báo nhu cầu trước, vì đây là phần mang lại lợi ích lớn nhất. Khi đã có dự báo, học tăng cường có thể đảm nhận việc chọn mức an toàn cho từng mặt hàng có tính tới sức chứa kho, thay cho việc chỉnh tay tham số. Chính sách cổ điển vẫn đủ tốt cho nhóm hàng có nhu cầu ổn định. Ứng dụng mô phỏng của đề tài cho phép người quản lý xem trước tác động của chính sách trước khi áp dụng.
+Từ các kết quả trên, đề tài có năm đóng góp.
+
+Thứ nhất, đề tài xây dựng một môi trường mô phỏng tồn kho 10 kho, 30 mặt hàng hiệu chỉnh từ dữ liệu bán lẻ thực tế, trong đó sức chứa dùng chung tạo nên bản chất đa tác tử của bài toán. Một bộ trọng số dùng chung điều khiển được cả 300 cặp và mặt hàng chưa gặp.
+
+Thứ hai, đề tài thiết kế và kiểm chứng phần thưởng phân rã cục bộ có chuẩn hóa theo cặp. Bỏ thiết kế này làm chi phí tăng hơn gấp ba ở cả ba hạt giống.
+
+Thứ ba, đề tài cho thấy PS-IPPO rẻ hơn các chính sách cổ điển ở cùng mức phục vụ ở cả ba hạt giống và trên 36 bộ đơn giá. Tác tử tự học được cách giữ tồn kho đệm ở những cặp cần và thu hẹp lô hàng khi kho chật.
+
+Thứ tư, đề tài chỉ ra điều kiện mà học tăng cường có ưu thế rõ nhất là khi hệ thống bị xáo trộn hoặc bị ràng buộc. Khi nhu cầu tăng gấp ba, PS-IPPO rẻ hơn cả chính sách dự báo rồi tối ưu 7,5\%. Khi nguồn cung chặt, khoảng cách với chính sách này thu hẹp từ 8,6\% xuống 3,5\% dù mô hình không được huấn luyện lại.
+
+Thứ năm, đề tài áp dụng một giao thức đánh giá có kiểm soát. Giao thức gồm so sánh ở cùng mức phục vụ, chính sách đối chứng chia theo loại thông tin, ba hạt giống, kiểm định theo cặp và phân tích theo giai đoạn nhu cầu. Ví dụ, ở phép so trực tiếp IPPO đắt hơn Newsvendor theo nhóm 1,7\%, nhưng ở cùng mức phục vụ lại rẻ hơn 8,2--10,8\%.
+
+Về ứng dụng, kết quả gợi ý doanh nghiệp nên đầu tư vào dự báo nhu cầu trước, vì đây là phần mang lại lợi ích lớn nhất. Khi đã có dự báo, học tăng cường có thể đảm nhận việc chọn mức an toàn cho từng mặt hàng có tính tới sức chứa kho. Học tăng cường có lợi nhất ở mạng lưới thường gặp sốc nhu cầu, kho chật hoặc nguồn cung bị giới hạn, còn chính sách cổ điển vẫn đủ tốt cho nhóm hàng có nhu cầu ổn định.
 
 \section{Hạn chế}
 \label{sec:hanChe}
 
-Các hạn chế dưới đây được xếp theo mức ảnh hưởng tới kết luận. Hạn chế ảnh hưởng nhiều nhất là phần đóng góp riêng của học tăng cường khi đã có dự báo còn nhỏ. Biến thể kết hợp dự báo đạt chi phí ngang Newsvendor dự báo nhưng chưa rẻ hơn rõ rệt, và mô hình được chọn nằm ở giai đoạn đầu của quá trình huấn luyện. Mô hình chính không nhận dự báo nên đắt hơn chính sách dự báo. Vì vậy đề tài chưa thể kết luận học tăng cường thay được dự báo rồi tối ưu, mà chỉ cho thấy hai cách tiếp cận kết hợp được với nhau.
+Các hạn chế được gom thành ba nhóm, xếp theo mức ảnh hưởng tới kết luận, kèm cách đã dùng để kiểm soát ảnh hưởng của từng nhóm.
 
-Hạn chế thứ hai là mức phục vụ không đồng đều giữa các mặt hàng. Dù đã dùng hình phạt chuẩn hóa, 28,7\% số cặp vẫn có tỷ lệ đáp ứng dưới 85\%, tập trung ở nhóm bán chậm. Mục tiêu mức phục vụ chỉ được đáp ứng ở cấp hệ thống. Hạn chế này ảnh hưởng tới việc áp dụng trong thực tế, khi doanh nghiệp cần cam kết mức phục vụ cho từng mặt hàng.
+Nhóm thứ nhất thuộc về mô hình và ảnh hưởng nhiều nhất. Khi đã có dự báo, biến thể kết hợp dự báo đạt chi phí ngang Newsvendor dự báo nhưng chưa rẻ hơn rõ rệt. Mục tiêu mức phục vụ được đáp ứng ở cấp hệ thống, còn 28,7\% số cặp vẫn có tỷ lệ đáp ứng dưới 85\%, tập trung ở nhóm bán chậm. Các tác tử phối hợp gián tiếp qua tín hiệu sức chứa, chưa có Critic tập trung theo hướng CTDE \parencite{yu2022mappo}, trong khi Zhu và Wu \cite{zhu2026spatiotemporal} báo cáo hiệu năng giảm đáng kể khi bỏ cơ chế phối hợp. Để hạn chế này không làm sai kết luận, mô hình luôn được so với chính sách dự báo rồi tối ưu đã tinh chỉnh, nên đề tài không quy phần lợi thế của dự báo cho học tăng cường. Phân bố mức phục vụ theo từng cặp cũng được báo cáo riêng để người áp dụng biết mặt hàng nào cần thêm ràng buộc.
+% CAP NHAT SAU T6, H1, H3: gia tri cua viec chon he so an toan theo trang thai; rang buoc Lagrange theo cap; Critic theo kho.
 
-Hạn chế thứ ba là số hạt giống của từng phân tích. Kết quả chính được kiểm chứng với ba hạt giống, nên khoảng tin cậy giữa các hạt giống còn rộng. Các phân tích sâu chỉ dùng mô hình của một hạt giống. Phần lớn thí nghiệm loại trừ chỉ có một hạt giống và 1.000 tập. Do đó các kết luận từ những thí nghiệm này, nhất là vai trò của tín hiệu cấp kho, mới ở mức gợi ý.
+Nhóm thứ hai thuộc về độ tin cậy của bằng chứng. Kết quả chính có ba hạt giống, phần lớn phân tích sâu và thí nghiệm loại trừ dùng một hạt giống với 1.000 tập, và nguồn cung chung chỉ được đánh giá trên mô hình không huấn luyện lại. Để kiểm soát, mỗi hạt giống được kiểm định theo cặp riêng, và một kết luận chỉ được ghi khi cùng dấu ở cả ba hạt giống. Chênh lệch của thí nghiệm loại trừ được đọc so với mức dao động 1,6\% giữa các hạt giống. Ở phần nguồn cung chung, chính sách đối chứng được tinh chỉnh lại còn mô hình giữ nguyên trọng số, nên phép so sánh nghiêng về phía bất lợi cho mô hình đề xuất.
+% CAP NHAT SAU H4, T3: bo tin hieu kho lap lai 3 hat giong; huan luyen lai o suc chua 4 va 8 ngay.
 
-Hạn chế thứ tư là đề tài chưa so sánh với phối hợp tường minh. Các tác tử chỉ phối hợp gián tiếp qua tín hiệu sức chứa. Vì vậy chưa định lượng được giá trị mà một Critic tập trung theo hướng CTDE \parencite{yu2022mappo} có thể mang lại. Câu hỏi này đáng quan tâm vì Zhu và Wu \cite{zhu2026spatiotemporal} báo cáo hiệu năng giảm đáng kể khi bỏ cơ chế phối hợp trong khung của họ.
-
-Hạn chế thứ năm thuộc về phạm vi mô hình. Mô hình chính gồm các kho song song. Nguồn cung chung giữa các kho chỉ được xét ở phần đánh giá không huấn luyện lại, với một cách chia theo tỷ lệ. Đề tài không huấn luyện lại mô hình dưới nguồn cung chung hay sức chứa khác, không khảo sát mức chia sẻ tham số, quy mô trên 300 tác tử và độ nhạy siêu tham số. Đề tài chưa xét cấu trúc đa cấp \parencite{clark1960} hay điều chuyển hàng giữa các kho. Không gian hành động chỉ có 6 mức đặt hàng. Mô hình chính dùng trực tiếp lịch sử nhu cầu, còn dự báo chỉ được tích hợp ở một biến thể. Các đặc trưng lịch và giá gần như không được khai thác, và IPPO yếu nhất ở mùa lễ.
-
-Hạn chế cuối cùng thuộc về dữ liệu và môi trường đánh giá. Dữ liệu M5 là dữ liệu bán lẻ của Walmart tại Hoa Kỳ. M5 ghi doanh số chứ không ghi nhu cầu thật và không đánh dấu ngày hết hàng, nên nhu cầu đầu vào có thể thấp hơn thực tế ở mức chưa đo được. Mười kho của đề tài là mười cửa hàng của M5 được xem như các điểm lưu trữ độc lập, và sức chứa là giả định. Đơn giá chi phí cũng là giả định của đề tài, và phân tích độ nhạy giữ nguyên chính sách đã học. Mô hình mới được kiểm chứng trên môi trường mô phỏng, chưa trên dữ liệu vận hành trực tiếp. Mô hình học từ dữ liệu nên khi áp dụng cho Việt Nam cần huấn luyện lại trên dữ liệu bán hàng trong nước và thay vector lịch Hoa Kỳ bằng lịch lễ Việt Nam. Kiến trúc mô hình và quy trình huấn luyện có thể giữ nguyên.
+% CAP NHAT SAU D1 (Favorita, 31/12): mo ta du lieu va thiet ke da co o C4 (subsubsec:favorita, bang thi nghiem mo rong).
+% Con lai: (1) nhom han che thu ba them cach kiem soat "lap lai tren bo Favorita, giu nguyen moi truong va sieu tham so"
+% kem mot cau ket qua 3 hat giong va tran dong dat 16/04/2016; (2) dong 4 bang doi chieu muc tieu them "tren M5 va Favorita";
+% (3) Ket luan Cau hoi 1 them mot cau Favorita. So lay tu KET_QUA.txt muc 9.
+Nhóm thứ ba thuộc về dữ liệu và môi trường đánh giá. Cả M5 và Favorita đều ghi doanh số, không ghi nhu cầu thật và không đánh dấu ngày hết hàng. Vào những ngày cửa hàng hết hàng, doanh số ghi nhận thấp hơn nhu cầu thật. Do đó nhu cầu đầu vào của môi trường có thể thấp hơn thực tế, và tỷ lệ đáp ứng đo được có thể cao hơn khi vận hành thật. Mặt hàng bán chậm chịu ảnh hưởng nhiều nhất, vì một ngày doanh số bằng không có thể do hết hàng, không hẳn do không có khách mua. Ngoài ra, mười kho là mười cửa hàng được xem như các điểm lưu trữ độc lập, còn sức chứa, thời gian giao hàng và đơn giá chi phí là giả định của đề tài. Để kiểm soát, mọi chính sách được đánh giá trên cùng một chuỗi nhu cầu, và kết luận được kiểm tra lại trên 36 bộ đơn giá, hai mức sức chứa, hai cách giao hàng và hai mức nhu cầu. Khi áp dụng cho Việt Nam, cần huấn luyện lại trên dữ liệu bán hàng trong nước và thay vector lịch Hoa Kỳ bằng lịch lễ Việt Nam, như cách đã thay ngày SNAP bằng ngày lĩnh lương với Favorita. Kiến trúc mô hình và quy trình huấn luyện có thể giữ nguyên.
 
 \section{Hướng phát triển}
 \label{sec:huongPhatTrien}
 
-Các hướng dưới đây cần dữ liệu hoặc hệ thống thật, hoặc đổi sang một lớp bài toán khác, nên nằm ngoài những gì đề tài làm được với dữ liệu M5. Với mỗi hướng, nhóm ghi lại lý do chưa thực hiện và phần đề tài đã chuẩn bị sẵn để có thể làm tiếp.
+Các hướng phát triển được xếp theo thứ tự ba nhóm hạn chế, rồi tới mở rộng quy mô và đưa mô hình vào vận hành. Mỗi hướng kèm lý do chưa thực hiện và phần đề tài đã chuẩn bị, được trình bày ở Bảng~\ref{tab:huongPhatTrien}.
 
 \begin{longtable}{|c|>{\raggedright\arraybackslash}p{3.9cm}|>{\raggedright\arraybackslash}p{5.1cm}|>{\raggedright\arraybackslash}p{3.8cm}|}
     \caption{Hướng phát triển và phần đề tài đã chuẩn bị}
@@ -75,15 +91,10 @@ Các hướng dưới đây cần dữ liệu hoặc hệ thống thật, hoặc
     STT & Hướng phát triển & Lý do chưa thực hiện & Phần đã chuẩn bị \\
     \hline
     \endhead
-    1 & Triển khai trên hệ thống quản lý kho thật và thử nghiệm đối chứng tại doanh nghiệp & Cần quyền truy cập hệ thống và dữ liệu vận hành & Phiếu mua sắm, bản thử nghiệm Model Context Protocol \\ \hline
-    2 & Dữ liệu Việt Nam và hiệu chỉnh chi phí thật & Không có dữ liệu. M5 không có giá vốn, chi phí đặt hàng, chi phí lưu kho & Độ nhạy theo 36 bộ đơn giá. Giữ nguyên kiến trúc, thay vector lịch \\ \hline
-    3 & Khôi phục nhu cầu bị cắt do hết hàng & Cần cờ hết hàng hoặc tồn kho theo ngày, M5 không có & Kịch bản nhu cầu tăng 20\%, nêu rõ ở hạn chế \\ \hline
-    4 & Chuyển hàng ngang giữa kho và mạng nhiều tầng có kho trung tâm & Đổi lớp bài toán. Cần chi phí, thời gian chuyển hàng mà M5 không có, và phải thiết kế lại môi trường, chính sách đối chứng và phép so sánh & Đánh giá không huấn luyện lại với nguồn cung chung giữa các kho \\ \hline
-    5 & Học tăng cường ngoại tuyến từ nhật ký quyết định & Cần nhật ký quyết định và kết quả thật & Ứng dụng mô phỏng ghi lại quyết định theo ngày \\ \hline
-    6 & Bảo đảm hình thức cho ràng buộc mức phục vụ & Cần khung lý thuyết có chặn xác suất vi phạm. Đề tài chỉ xử lý ràng buộc mềm & Khảo sát thực nghiệm hệ số phạt mức phục vụ \\ \hline
-    7 & Tương tác với nhà cung cấp: giá động, số lượng tối thiểu, hợp đồng, nhiều nguồn cung & Sản phẩm của đề tài dừng ở phiếu gửi phòng mua hàng. Thiếu dữ liệu & Ghi chú phạm vi trên trang phiếu \\ \hline
-    8 & Nghiên cứu người dùng với nhân viên mua hàng & Cần người dùng thật & Luồng duyệt phiếu trong ứng dụng \\ \hline
-    9 & Critic tập trung trên toàn mạng 300 cặp & Các cặp chỉ liên kết qua sức chứa trong từng kho. Đầu vào khoảng 13.200 chiều với một quỹ đạo mỗi bước làm giảm hiệu quả mẫu & Tín hiệu cấp kho trong quan sát \\ \hline
-    10 & Huấn luyện lại dưới nguồn cung chung hoặc sức chứa khác, mở rộng quy mô, khảo sát mức chia sẻ tham số và độ nhạy siêu tham số & Mỗi nội dung cần huấn luyện riêng, nằm ngoài phạm vi của đề tài & Cấu hình môi trường và đánh giá không huấn luyện lại \\
+    1 & Ràng buộc mức phục vụ cho từng mặt hàng có bảo đảm, và Critic có phối hợp tường minh trên toàn mạng & Cần khung lý thuyết có chặn xác suất vi phạm. Critic trên cả 300 cặp có đầu vào khoảng 13.200 chiều, làm giảm hiệu quả mẫu & Khảo sát hệ số phạt mức phục vụ, tín hiệu cấp kho trong quan sát \\ \hline
+    2 & Huấn luyện lại khi các kho cạnh tranh nguồn cung, mạng nhiều tầng có kho trung tâm \parencite{clark1960} và chuyển hàng ngang giữa kho & Đổi lớp bài toán. Cần chi phí, thời gian chuyển hàng mà cả hai bộ dữ liệu đều không có, và phải thiết kế lại chính sách đối chứng & Cơ chế chia nguồn cung trong môi trường, đánh giá không huấn luyện lại \\ \hline
+    3 & Dữ liệu Việt Nam, chi phí thật và khôi phục nhu cầu bị cắt do hết hàng & Không có dữ liệu. M5 và Favorita không có giá vốn, chi phí đặt hàng, chi phí lưu kho và cờ hết hàng & Độ nhạy theo 36 bộ đơn giá. Quy trình thay dữ liệu và vector lịch đã làm với Favorita \\ \hline
+    4 & Mở rộng quy mô trên 300 tác tử, khảo sát mức chia sẻ tham số và không gian hành động liên tục & Mỗi nội dung cần một loạt huấn luyện riêng, nằm ngoài phạm vi của đề tài & Môi trường cấu hình được số kho, số mặt hàng và bảng mức đặt hàng \\ \hline
+    5 & Triển khai trên hệ thống quản lý kho thật: thử nghiệm đối chứng, làm việc với nhà cung cấp, học ngoại tuyến từ nhật ký quyết định & Cần quyền truy cập hệ thống, dữ liệu vận hành và người dùng thật & Ứng dụng mô phỏng, phiếu đề nghị đặt hàng, bản thử nghiệm giao tiếp qua MCP \\
     \hline
 \end{longtable}

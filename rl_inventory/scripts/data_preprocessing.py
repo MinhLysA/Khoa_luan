@@ -8,6 +8,8 @@ Tien xu ly du lieu nhu cau (Demand Data).
 - Gia ban: trung binh chi tren mien train -> price_per_pair.npy (n_warehouses,
   n_skus); gia theo ngay -> price_series.npy.
 - Metadata (env_config.json) luu ten SKU, ten kho, cau trung binh cho app.
+- --favorita: bo du lieu doi chung Corporacion Favorita (Ecuador), cung quy tac chon
+  cua hang / SKU va cung bo cuc mang, ghi vao data/processed_favorita.
 """
 
 import os
@@ -70,6 +72,22 @@ def generate_calendar_features(raw_dir: str, n_days: int = 1941) -> np.ndarray:
     return features
 
 
+def chon_phan_tang(item_total, nhom_cua, n_skus):
+    """Chia deu n_skus cho cac nhom hang; trong moi nhom lay trai deu (linspace) tren danh
+    sach SKU sap giam dan theo tong cau, de co ca hang ban chay lan hang ban cham."""
+    nhom = nhom_cua.reindex(item_total.index)
+    cac_nhom = sorted(nhom.unique())
+    top, moi_nhom = [], max(1, n_skus // len(cac_nhom))
+    for ci, g in enumerate(cac_nhom):
+        c = item_total[nhom == g]
+        c = c[c > 0].sort_values(ascending=False)
+        if len(c) == 0:
+            continue
+        k = min(moi_nhom if ci < len(cac_nhom) - 1 else n_skus - len(top), len(c))
+        top += c.index[np.linspace(0, len(c) - 1, k).round().astype(int)].tolist()
+    return top[:n_skus]
+
+
 def preprocess_m5_data(raw_dir, n_warehouses=10, n_skus=30,
                        sku_selection="stratified", min_mean_demand=0.2,
                        split_day=1450):
@@ -100,19 +118,8 @@ def preprocess_m5_data(raw_dir, n_warehouses=10, n_skus=30,
 
     if sku_selection == "stratified":
         cat_of = df_f.drop_duplicates("item_id").set_index("item_id")["cat_id"]
-        cats = sorted(cat_of.reindex(item_total.index).unique())
-        top_items, per_cat = [], max(1, n_skus // len(cats))
-        for ci, cat in enumerate(cats):
-            items_c = item_total[cat_of.reindex(item_total.index) == cat]
-            items_c = items_c[items_c > 0].sort_values(ascending=False)
-            if len(items_c) == 0:
-                continue
-            k = per_cat if ci < len(cats) - 1 else n_skus - len(top_items)
-            k = min(k, len(items_c))
-            idx = np.linspace(0, len(items_c) - 1, k).round().astype(int)
-            top_items += items_c.index[idx].tolist()
-        top_items = top_items[:n_skus]
-        print(f"  Chon {len(top_items)} SKU phan tang tren {len(cats)} nhom nganh hang")
+        top_items = chon_phan_tang(item_total, cat_of, n_skus)
+        print(f"  Chon {len(top_items)} SKU phan tang tren {cat_of.nunique()} nhom nganh hang")
     else:
         top_items = item_total.nlargest(n_skus).index.tolist()
         print(f"  Chon {len(top_items)} SKU ban chay nhat (che do 'top')")
@@ -187,10 +194,120 @@ def load_price_data(raw_dir, top_stores, top_items, day_cols, split_day):
     return price_avg_train, price_series
 
 
+# ---------------------------------------------------------------------------
+# Favorita (Ecuador, 2013-01-01 -> 2017-08-15): bo du lieu doi chung
+# ---------------------------------------------------------------------------
+FAV_GOC = np.datetime64("2013-01-01", "D")
+# train [2013-01-01, 2015-04-01), val [2015-04-01, 2016-04-01) dai 366 ngay >= 1 tap 365 ngay,
+# test [2016-04-01, 2017-08-15]: chua dong dat Manabi 16/04/2016 (cu soc that, khong biet truoc).
+FAV_SPLIT, FAV_VAL = np.datetime64("2015-04-01", "D"), np.datetime64("2016-04-01", "D")
+# Le quoc gia -> 4 loai su kien cua M5 (cot 4 Sporting, 5 Cultural, 6 National, 7 Religious);
+# khong khop tu khoa nao thi la le quoc gia.
+LOAI_LE = (("futbol", 4), ("Madre", 5), ("Black Friday", 5), ("Cyber Monday", 5), ("Carnaval", 5),
+           ("Navidad", 7), ("Viernes Santo", 7), ("Difuntos", 7))
+
+
+def _doc_favorita(path):
+    """Doc train.csv (5 GB, 125 trieu dong) theo khoi -> (ngay, cua hang, ma hang, so luong, khuyen mai)."""
+    import pyarrow as pa
+    import pyarrow.csv as pv
+    kieu = {"date": pa.date32(), "store_nbr": pa.int16(), "item_nbr": pa.int32(),
+            "unit_sales": pa.float32(), "onpromotion": pa.bool_()}
+    doc = pv.open_csv(path, read_options=pv.ReadOptions(block_size=1 << 26),
+                      convert_options=pv.ConvertOptions(column_types=kieu, include_columns=list(kieu)))
+    for b in doc:
+        c = {k: b.column(k) for k in kieu}
+        yield ((c["date"].to_numpy(zero_copy_only=False) - FAV_GOC).astype(np.int64),
+               c["store_nbr"].to_numpy().astype(np.int64), c["item_nbr"].to_numpy(),
+               c["unit_sales"].to_numpy(), c["onpromotion"].fill_null(False).to_numpy(zero_copy_only=False))
+
+
+def lich_favorita(raw_dir, T):
+    """calendar_features (T, 20) cung bo cuc M5: [0] ngay linh luong (15 va cuoi thang, thay
+    SNAP; cot 1-2 = 0), [3] khong le, [4-7] le quoc gia theo LOAI_LE, [8-19] thang.
+    Bo 'Terremoto Manabi': cu soc khong biet truoc, mo hinh phai tu gap no tren mien test."""
+    ngay = pd.DatetimeIndex(FAV_GOC + np.arange(T))
+    f = np.zeros((T, 20), dtype=np.float32)
+    f[:, 0] = (ngay.day == 15) | ngay.is_month_end
+    h = pd.read_csv(Path(raw_dir) / "holidays_events.csv", parse_dates=["date"])
+    h = h[(h["locale"] == "National") & ~h["transferred"] & (h["type"] != "Work Day")
+          & ~h["description"].str.startswith("Terremoto")]
+    for i, mo_ta in zip((h["date"] - pd.Timestamp(FAV_GOC)).dt.days, h["description"]):
+        if 0 <= i < T and not f[i, 4:8].any():
+            f[i, next((c for k, c in LOAI_LE if k in mo_ta), 6)] = 1.0
+    f[:, 3] = f[:, 4:8].sum(axis=1) == 0
+    f[np.arange(T), 7 + ngay.month] = 1.0
+    print(f"  Ngay linh luong: {int(f[:, 0].sum())} | co le: {int(f[:, 4:8].sum())} "
+          f"(Sporting/Cultural/National/Religious = {f[:, 4:8].sum(axis=0).astype(int).tolist()})")
+    return f
+
+
+def preprocess_favorita_data(raw_dir, n_warehouses=10, n_skus=30, min_mean_demand=0.2):
+    """Favorita -> (demand (T, W, S), cua hang, SKU, khuyen mai (T, W, S)). Cung quy tac M5:
+    W cua hang ban nhieu nhat tren mien train (chi xet cua hang mo suot ky du lieu), SKU co cau
+    TB >= min_mean_demand o >= 80% cua hang, chon phan tang theo nhom hang tuoi song / khong.
+    Bo hang ban theo can (so luong le); ngay khong co dong = 0; tra hang (so am) = 0."""
+    raw = Path(raw_dir)
+    path = str(raw / "train.csv")
+    split = int((FAV_SPLIT - FAV_GOC).astype(int))
+    items = pd.read_csv(raw / "items.csv").sort_values("item_nbr").reset_index(drop=True)
+    ma = items["item_nbr"].to_numpy()
+    N, T_MAX, CH = len(ma), 2000, 64                     # store_nbr 1..54
+
+    # Luot 1: doanh so theo (cua hang, ngay), tong cau mien train theo (cua hang, SKU), so dong le
+    ban_ngay, tong_train, le = np.zeros(CH * T_MAX), np.zeros(CH * N), np.zeros(N)
+    print(f"Luot 1/2: doc {path} ...", flush=True)
+    for d, st, it, sl, _ in _doc_favorita(path):
+        j = np.searchsorted(ma, it)
+        ban_ngay += np.bincount(st * T_MAX + d, sl, CH * T_MAX)
+        tr = d < split
+        tong_train += np.bincount(st[tr] * N + j[tr], sl[tr], CH * N)
+        le += np.bincount(j, sl != np.round(sl), N)
+    ban_ngay, tong_train = ban_ngay.reshape(CH, T_MAX), tong_train.reshape(CH, N)
+    T = int(np.nonzero(ban_ngay.any(axis=0))[0].max()) + 1
+    ngay_dong = (ban_ngay[:, :T] <= 0).sum(axis=1)
+    mo_suot = np.nonzero(ngay_dong <= 0.01 * T)[0]       # chi dong vai ngay le (25/12, 1/1)
+    tong_ch = ban_ngay[mo_suot, :split].sum(axis=1)
+    stores = mo_suot[np.argsort(-tong_ch)[:n_warehouses]].tolist()
+    print(f"  {T} ngay; {len(mo_suot)}/54 cua hang mo suot ky; chon {stores}")
+
+    tb = tong_train[stores] / split                      # (W, N) cau TB mien train
+    du_cau = (tb >= min_mean_demand).sum(axis=0) >= int(np.ceil(0.8 * n_warehouses))
+    hop_le = du_cau & (le == 0)
+    print(f"  SKU dat nguong cau >= {min_mean_demand} dv/ngay o >=80% cua hang: {du_cau.sum()}, "
+          f"bo {int((du_cau & (le > 0)).sum())} hang ban theo can -> con {hop_le.sum()}")
+    tong = pd.Series(tong_train[stores].sum(axis=0)[hop_le], index=np.nonzero(hop_le)[0])
+    chon = chon_phan_tang(tong, items["perishable"], n_skus)
+    print(f"  Chon {len(chon)} SKU phan tang theo hang tuoi song / khong")
+
+    # Luot 2: chuoi ngay cua cac cap da chon
+    W, S = len(stores), len(chon)
+    w_of, s_of = np.full(CH, -1), np.full(N, -1)
+    w_of[stores], s_of[chon] = np.arange(W), np.arange(S)
+    dem, km = np.zeros(T * W * S), np.zeros(T * W * S)
+    print("Luot 2/2: lay chuoi nhu cau ...", flush=True)
+    for d, st, it, sl, pr in _doc_favorita(path):
+        w, s = w_of[st], s_of[np.searchsorted(ma, it)]
+        m = (w >= 0) & (s >= 0)
+        k = (d[m] * W + w[m]) * S + s[m]
+        dem += np.bincount(k, np.maximum(sl[m], 0.0), T * W * S)
+        km += np.bincount(k, pr[m], T * W * S)
+    demand = dem.reshape(T, W, S).astype(np.float32)
+    ten_kho = [f"EC_{s}" for s in stores]
+    ten_sku = [f"{items.at[j, 'family']}_{items.at[j, 'item_nbr']}" for j in chon]
+    md = demand[:split].reshape(split, -1).mean(axis=0)
+    print(f"  Cau TB/cap: {md.mean():.2f}  trung vi: {np.median(md):.2f}  min: {md.min():.2f}  "
+          f"max: {md.max():.1f}; ty le ngay bang 0: {(demand == 0).mean():.1%}; "
+          f"khuyen mai: {(km > 0).mean():.1%}")
+    return demand, ten_kho, ten_sku, (km > 0).reshape(T, W, S)
+
+
 def main():
     p = argparse.ArgumentParser(description="Tien xu ly du lieu nhu cau ton kho.")
     p.add_argument("--synthetic", action="store_true")
     p.add_argument("--m5", action="store_true")
+    p.add_argument("--favorita", action="store_true",
+                   help="Bo du lieu doi chung: --raw_dir data/raw_favorita --output_dir data/processed_favorita")
     p.add_argument("--n_days", type=int, default=365)
     p.add_argument("--n_warehouses", type=int, default=10)
     p.add_argument("--n_skus", type=int, default=30)
@@ -238,6 +355,25 @@ def main():
                                               md.reshape(args.n_warehouses, args.n_skus).sum(1)],
                 # gia ban trung binh (mien train), USD/don vi hang
                 "price_per_pair": [round(float(x), 4) for x in price_wh_sku.reshape(-1)]}
+    elif args.favorita:
+        print("=== CHE DO: Favorita (Ecuador) ===")
+        demand, stores, items, km = preprocess_favorita_data(
+            args.raw_dir, args.n_warehouses, args.n_skus, args.min_mean_demand)
+        T, sd = demand.shape[0], int((FAV_SPLIT - FAV_GOC).astype(int))
+        np.save(Path(args.output_dir) / "calendar_features.npy", lich_favorita(args.raw_dir, T))
+        # Favorita khong co gia ban: gia = 1, ngay khuyen mai = 0, nen kenh "dang giam gia" cua quan
+        # sat (1 - gia / gia TB) va dac trung gia cua du bao chinh la co khuyen mai.
+        np.save(Path(args.output_dir) / "price_per_pair.npy", np.ones(demand.shape[1:], np.float32))
+        np.save(Path(args.output_dir) / "price_series.npy", 1.0 - km.astype(np.float32))
+        md = demand[:sd].reshape(sd, -1).mean(axis=0)
+        meta = {"mode": "favorita", "n_days": int(T), "start_date": str(FAV_GOC),
+                "n_warehouses": args.n_warehouses, "n_skus": args.n_skus,
+                "stores": stores, "top_items": items, "calendar_features_dim": 20,
+                "split_day": sd, "val_day": int((FAV_VAL - FAV_GOC).astype(int)),
+                "min_mean_demand": args.min_mean_demand, "sku_selection": "stratified_perishable",
+                "mean_demand_pairs": [round(float(x), 4) for x in md],
+                "mean_demand_per_warehouse": [round(float(x), 2) for x in
+                                              md.reshape(args.n_warehouses, args.n_skus).sum(1)]}
     elif args.synthetic:
         print("=== CHE DO: Synthetic Data ===")
         demand = generate_synthetic_data(args.n_days, args.n_warehouses,
@@ -255,7 +391,7 @@ def main():
                 "mean_demand_per_warehouse": [round(float(x), 2) for x in
                                               md.reshape(args.n_warehouses, args.n_skus).sum(1)]}
     else:
-        print("Vui long them --synthetic hoac --m5")
+        print("Vui long them --synthetic, --m5 hoac --favorita")
         return
 
     np.save(out_path, demand)

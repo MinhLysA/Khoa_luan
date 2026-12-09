@@ -7,55 +7,30 @@
 \subsection{Thực trạng quản lý tồn kho trong mạng lưới bán lẻ đa điểm}
 \label{subsec:thuctrang}
 
-Trong bán lẻ hiện đại, hàng hóa được lưu trữ tại nhiều kho hoặc nhiều cửa hàng khác nhau. Mỗi điểm phục vụ một nhóm khách hàng riêng và phải tự quyết định khi nào đặt thêm hàng, đặt bao nhiêu cho hàng trăm đến hàng nghìn mặt hàng. Nếu đặt quá nhiều, doanh nghiệp tốn chi phí lưu kho. Nếu đặt quá ít, doanh nghiệp thiếu hàng để bán. Vì vậy quyết định đặt hàng lại ảnh hưởng trực tiếp tới chi phí và mức phục vụ khách hàng.
+Trong bán lẻ hiện đại, hàng hóa được lưu trữ tại nhiều kho hoặc cửa hàng, và mỗi điểm phải tự quyết định khi nào đặt thêm hàng, đặt bao nhiêu cho hàng trăm đến hàng nghìn mặt hàng. Đặt quá nhiều thì tốn chi phí lưu kho, đặt quá ít thì thiếu hàng để bán, nên quyết định đặt hàng lại ảnh hưởng trực tiếp tới chi phí và mức phục vụ khách hàng.
 
-Đề tài sử dụng bộ dữ liệu bán lẻ M5 của Walmart. Bộ dữ liệu ghi nhận doanh số theo ngày của 3.049 mặt hàng tại 10 cửa hàng ở ba bang California, Texas và Wisconsin, trong 1.941 ngày từ 29/01/2011 đến 22/05/2016. Kết hợp cửa hàng và mặt hàng tạo thành 30.490 chuỗi nhu cầu theo ngày.
-
-Dữ liệu này có hai đặc điểm gây khó cho việc đặt hàng lại:
-\begin{itemize}
-    \item Nhu cầu của từng mặt hàng tại từng cửa hàng rất nhỏ, trung bình 1,13 đơn vị mỗi ngày và trung vị chỉ 0,45 đơn vị.
-    \item Nhu cầu không đều. Trung bình 68\% số ngày không có giao dịch, và khoảng 95\% số chuỗi thuộc nhóm nhu cầu gián đoạn.
-\end{itemize}
-
-Với dữ liệu như vậy, các công thức tồn kho dựa trên giả định nhu cầu liên tục và phân phối chuẩn không còn phù hợp. Doanh nghiệp cần một cách ra quyết định thay đổi theo tình hình từng ngày, thay vì dùng một bộ tham số cố định.
+Đề tài sử dụng bộ dữ liệu bán lẻ M5 của Walmart, ghi doanh số theo ngày của 3.049 mặt hàng tại 10 cửa hàng ở ba bang California, Texas và Wisconsin trong 1.941 ngày, từ 29/01/2011 đến 22/05/2016. Nhu cầu của từng mặt hàng tại từng cửa hàng rất nhỏ, trung bình 1,13 đơn vị mỗi ngày. Nhu cầu cũng không đều, với 68\% số ngày không có giao dịch và khoảng 95\% số chuỗi thuộc nhóm nhu cầu gián đoạn. Với dữ liệu như vậy, các công thức tồn kho dựa trên nhu cầu liên tục và phân phối chuẩn không còn phù hợp.
 
 \subsection{Thách thức trong việc tối ưu hóa chính sách đặt hàng lại}
 \label{subsec:thachthuc}
 
 Bài toán đặt hàng lại cho nhiều kho, nhiều mặt hàng có các khó khăn chính sau:
 \begin{itemize}
-    \item Nhu cầu và thời gian giao hàng đều không biết trước. Khi thời gian giao hàng ngẫu nhiên, đơn hàng có thể về không đúng thứ tự, nên công thức tồn kho an toàn cổ điển chỉ còn là xấp xỉ.
-    \item Các loại chi phí ảnh hưởng ngược chiều nhau. Giảm tồn kho giúp giảm chi phí lưu kho nhưng dễ thiếu hàng. Đặt lô lớn giúp giảm số lần đặt nhưng làm tăng chi phí lưu kho và dễ tràn kho.
-    \item Doanh nghiệp phải giữ một mức phục vụ tối thiểu. Trong đề tài, tỷ lệ đáp ứng nhu cầu phải đạt từ 85\% trở lên.
-    \item Các mặt hàng trong cùng kho dùng chung sức chứa. Mặt hàng này đặt nhiều thì mặt hàng khác có ít chỗ hơn, nên không thể xử lý từng mặt hàng một cách riêng lẻ.
-    \item Số trường hợp cần xét rất lớn. Với 10 kho, 30 mặt hàng và 6 mức đặt cho mỗi cặp, không gian hành động chung có $6^{300}$ phần tử, không thể tìm kiếm hết bằng một phương pháp tập trung.
+    \item Nhu cầu và thời gian giao hàng đều không biết trước, nên công thức tồn kho an toàn cổ điển chỉ còn là xấp xỉ.
+    \item Các loại chi phí ảnh hưởng ngược chiều nhau. Giảm tồn kho giúp giảm chi phí lưu kho nhưng dễ thiếu hàng, còn đặt lô lớn giúp giảm số lần đặt nhưng dễ tràn kho.
+    \item Doanh nghiệp phải giữ tỷ lệ đáp ứng nhu cầu tối thiểu, trong đề tài là 85\%.
+    \item Các mặt hàng trong cùng kho dùng chung sức chứa, nên không thể xử lý từng mặt hàng riêng lẻ.
+    \item Với 10 kho, 30 mặt hàng và 6 mức đặt cho mỗi cặp, không gian hành động chung có $6^{300}$ phần tử, không thể tìm kiếm hết bằng một phương pháp tập trung.
 \end{itemize}
 
 \subsection{Hạn chế của phương pháp truyền thống và sự cần thiết của học tăng cường đa tác tử}
 \label{subsec:khoangtrong}
 
-Ba chính sách tồn kho cổ điển thường được sử dụng là lượng đặt hàng kinh tế (EOQ), chính sách $(s, S)$ và mô hình người bán báo (Newsvendor). Mỗi chính sách đều dựa trên những giả định riêng:
-\begin{itemize}
-    \item EOQ giả định nhu cầu biết trước, đều theo thời gian và không xảy ra thiếu hàng.
-    \item $(s, S)$ tối ưu cho trường hợp một kho, nhu cầu độc lập giữa các kỳ và khách hàng chấp nhận chờ khi thiếu hàng.
-    \item Newsvendor chỉ xét một chu kỳ và không tính tới hàng đang trên đường về.
-\end{itemize}
+Ba chính sách tồn kho cổ điển thường dùng là lượng đặt hàng kinh tế (EOQ), chính sách $(s, S)$ và mô hình người bán báo (Newsvendor). EOQ giả định nhu cầu biết trước và đều, $(s, S)$ tối ưu cho một kho với khách hàng chấp nhận chờ khi thiếu hàng, còn Newsvendor chỉ xét một chu kỳ. Các giả định này không còn đúng khi nhu cầu ngẫu nhiên, thời gian giao hàng thay đổi, các mặt hàng dùng chung sức chứa và phần nhu cầu không đáp ứng được bị mất.
 
-Các giả định này không còn đúng với bài toán của đề tài, vì nhu cầu ngẫu nhiên, thời gian giao hàng thay đổi, các mặt hàng dùng chung sức chứa và phần nhu cầu không đáp ứng được sẽ bị mất.
+Học tăng cường (\textit{reinforcement learning}) là một cách tiếp cận khác, trong đó tác tử học cách ra quyết định qua thử và nhận phản hồi từ môi trường, không cần giả định trước phân phối nhu cầu. Dùng một tác tử cho cả mạng lưới thì số hành động phải xét quá lớn. Học tăng cường đa tác tử (MARL) khắc phục điều này bằng cách xem mỗi cặp kho--mặt hàng là một tác tử chỉ chọn một trong 6 mức đặt hàng. Khi dùng chia sẻ tham số, các tác tử học chung một mạng nơ-ron nên số tham số không tăng theo số tác tử.
 
-Học tăng cường (\textit{reinforcement learning}, RL) là một cách tiếp cận khác. Thay vì giả định trước phân phối nhu cầu, tác tử học cách ra quyết định thông qua việc thử và nhận phản hồi từ môi trường. Tuy nhiên, nếu dùng một tác tử cho cả mạng lưới thì số hành động phải xét là quá lớn.
-
-Học tăng cường đa tác tử (\textit{multi-agent reinforcement learning}, MARL) khắc phục vấn đề này bằng cách xem mỗi cặp kho--mặt hàng là một tác tử. Mỗi tác tử chỉ chọn một trong 6 mức đặt hàng từ thông tin của riêng mình. Khi dùng chia sẻ tham số, các tác tử học chung một mạng nơ-ron nên số tham số không tăng theo số tác tử.
-
-Phần lớn nghiên cứu học tăng cường cho tồn kho được thực hiện ở quy mô nhỏ, với nhu cầu sinh theo phân phối lý thuyết. Hai công trình gần nhất với đề tài vẫn chưa xét đồng thời nhiều kho và sức chứa dùng chung. Khi so sánh, các chính sách cổ điển cũng thường không biết sức chứa, không có dự báo nhu cầu và được so ở mức phục vụ khác với học tăng cường.
-
-Đề tài được thực hiện để bổ sung các điểm sau:
-\begin{itemize}
-    \item Mở rộng học tăng cường đa tác tử tới hàng trăm cặp kho--mặt hàng bằng chia sẻ tham số, với phần thưởng được thiết kế cho các cặp có quy mô nhu cầu chênh nhau nhiều bậc.
-    \item Đưa sức chứa hữu hạn của từng kho trực tiếp vào môi trường mô phỏng.
-    \item So sánh với các chính sách đối chứng có thông tin tương đương, ở cùng mức phục vụ, trên dữ liệu bán lẻ thực tế.
-    \item Kết hợp học tăng cường với dự báo nhu cầu, thay vì xem hai cách tiếp cận là tách biệt.
-\end{itemize}
+Phần lớn nghiên cứu học tăng cường cho tồn kho được thực hiện ở quy mô nhỏ, với nhu cầu sinh theo phân phối lý thuyết. Hai công trình gần nhất với đề tài chưa xét đồng thời nhiều kho và sức chứa dùng chung. Khi so sánh, các chính sách cổ điển cũng thường không biết sức chứa, không có dự báo nhu cầu và được so ở mức phục vụ khác với học tăng cường. Đề tài được thực hiện để lấp các khoảng trống này.
 
 \section{Mục tiêu và câu hỏi nghiên cứu}
 \label{sec:muctieu}
@@ -65,11 +40,11 @@ Phần lớn nghiên cứu học tăng cường cho tồn kho được thực hi
 
 Mục tiêu chung của đề tài là xây dựng một mô hình học tăng cường để các tác tử tự quyết định đặt hàng lại mỗi ngày, nhằm giảm tổng chi phí vận hành mà vẫn giữ mức phục vụ tối thiểu. Các mục tiêu cụ thể gồm:
 \begin{itemize}
-    \item Xây dựng môi trường mô phỏng tồn kho nhiều kho, nhiều mặt hàng với nhu cầu từ bộ dữ liệu M5. Môi trường có thời gian giao hàng ngẫu nhiên, sức chứa kho, bốn thành phần chi phí và mục tiêu mức phục vụ.
+    \item Xây dựng môi trường mô phỏng nhiều kho, nhiều mặt hàng với nhu cầu M5, thời gian giao hàng ngẫu nhiên, sức chứa kho, bốn thành phần chi phí và mục tiêu mức phục vụ.
     \item Thiết kế phần thưởng riêng cho từng cặp kho--mặt hàng, kèm hình phạt mức phục vụ tính trên cửa sổ trượt.
-    \item Cài đặt và huấn luyện thuật toán IPPO (\textit{Independent Proximal Policy Optimization}) với chia sẻ tham số cho 300 cặp kho--mặt hàng, cùng một biến thể kết hợp dự báo nhu cầu.
+    \item Cài đặt và huấn luyện thuật toán tối ưu hóa chính sách lân cận độc lập (IPPO) với chia sẻ tham số cho 300 cặp kho--mặt hàng, cùng một biến thể kết hợp dự báo nhu cầu.
     \item Đánh giá mô hình so với các chính sách cổ điển, chính sách biết sức chứa và chính sách dự báo rồi tối ưu, với nhiều lần huấn luyện độc lập và kiểm định thống kê.
-    \item Kiểm tra độ bền của mô hình đã huấn luyện khi điều kiện vận hành thay đổi, gồm nguồn cung có giới hạn dùng chung giữa các kho, sức chứa, thời gian giao hàng và mức nhu cầu, mà không huấn luyện lại.
+    \item Kiểm tra độ bền của mô hình đã huấn luyện khi nguồn cung, sức chứa, thời gian giao hàng và mức nhu cầu thay đổi.
     \item Xây dựng ứng dụng mô phỏng để xem kết quả, phiếu đề nghị đặt hàng và kịch bản tăng cầu.
 \end{itemize}
 
@@ -85,11 +60,7 @@ Mục tiêu chung của đề tài là xây dựng một mô hình học tăng c
     \item Mô hình đã huấn luyện có giữ được hiệu quả khi điều kiện vận hành của mạng lưới kho thay đổi hay không?
 \end{enumerate}
 
-Câu hỏi~1 là câu hỏi chính của đề tài. Chính sách đối chứng gồm EOQ, $(s, S)$, Newsvendor, phiên bản tinh chỉnh tham số theo nhóm mặt hàng và phiên bản $(s, S)$ có xét sức chứa kho. Bên cạnh so sánh ở cùng mức phục vụ, đề tài so sánh trực tiếp khi mỗi chính sách dùng cấu hình tốt nhất của mình và xét kết quả theo từng giai đoạn nhu cầu.
-
-Câu hỏi~2 và Câu hỏi~3 kiểm tra hai lựa chọn thiết kế của mô hình là chia sẻ tham số giữa các tác tử và phần thưởng phân rã theo từng cặp kho--mặt hàng. Câu hỏi~4 xét một biến thể trong đó tác tử chọn hệ số an toàn dựa trên dự báo nhu cầu, và so sánh biến thể này với chính sách dự báo rồi tối ưu. Câu hỏi~5 xét các thay đổi về nguồn cung chung giữa các kho, sức chứa, thời gian giao hàng và mức nhu cầu, trong đó mô hình không được huấn luyện lại.
-
-Mức phục vụ tối thiểu 85\% được xác định trước khi thực nghiệm và áp dụng như nhau cho mọi phương pháp.
+Câu hỏi~1 là câu hỏi chính. Bên cạnh so sánh ở cùng mức phục vụ, đề tài so sánh trực tiếp khi mỗi chính sách dùng cấu hình tốt nhất của mình và xét kết quả theo từng giai đoạn nhu cầu. Câu hỏi~2 và Câu hỏi~3 kiểm tra hai lựa chọn thiết kế là chia sẻ tham số và phần thưởng phân rã theo từng cặp. Câu hỏi~4 xét biến thể trong đó tác tử chọn hệ số an toàn dựa trên dự báo nhu cầu. Câu hỏi~5 xét các thay đổi về điều kiện vận hành mà không huấn luyện lại mô hình. Mức phục vụ tối thiểu 85\% được xác định trước khi thực nghiệm và áp dụng như nhau cho mọi phương pháp.
 
 \section{Đối tượng và phạm vi nghiên cứu}
 \label{sec:phamvi}
@@ -104,12 +75,11 @@ Mức phục vụ tối thiểu 85\% được xác định trước khi thực n
 
 Phạm vi dữ liệu và thực nghiệm của đề tài như sau:
 \begin{itemize}
-    \item Hệ thống gồm 10 kho và 30 mặt hàng, tạo thành 300 cặp ra quyết định. Mỗi tập huấn luyện dài 365 ngày. Thời gian giao hàng ngẫu nhiên từ một đến ba ngày.
-    \item Trong mô hình chính, các kho hoạt động song song và độc lập về nguồn cung. Ràng buộc giữa các mặt hàng đến từ sức chứa kho dùng chung. Nguồn cung chung giữa các kho chỉ được xét khi đánh giá độ bền của mô hình đã huấn luyện.
-    \item Dữ liệu là bộ M5, gồm doanh số theo ngày, giá bán và lịch có ngày lễ, ngày trợ cấp thực phẩm SNAP.
+    \item Hệ thống gồm 10 kho và 30 mặt hàng, tạo thành 300 cặp ra quyết định, với thời gian giao hàng ngẫu nhiên từ một đến ba ngày.
+    \item Các kho hoạt động song song và độc lập về nguồn cung, còn ràng buộc giữa các mặt hàng đến từ sức chứa kho dùng chung. Nguồn cung chung giữa các kho chỉ được xét khi đánh giá độ bền.
+    \item Dữ liệu chính là bộ M5, gồm doanh số theo ngày, giá bán và lịch có ngày lễ, ngày trợ cấp thực phẩm SNAP. Bộ dữ liệu Favorita của một chuỗi siêu thị ở Ecuador được dùng để kiểm tra lại kết luận với cùng môi trường, siêu tham số và giao thức đánh giá.
     \item Đầu ra của mô hình là yêu cầu đặt hàng lại, gồm số lượng và thời điểm đặt cho từng cặp kho--mặt hàng.
-    \item Phương pháp đối chứng gồm EOQ, $(s, S)$, Newsvendor, phiên bản $(s, S)$ biết sức chứa và phiên bản Newsvendor dùng dự báo nhu cầu. Tham số của mọi chính sách được chọn trên miền xác thực.
-    \item Chỉ số đánh giá gồm tổng chi phí vận hành, tỷ lệ đáp ứng nhu cầu và cơ cấu chi phí. Chi phí được so sánh cả ở cùng một mức phục vụ.
+    \item Phương pháp đối chứng gồm EOQ, $(s, S)$, Newsvendor, $(s, S)$ biết sức chứa và Newsvendor dùng dự báo, với tham số chọn trên miền xác thực. Chỉ số đánh giá gồm tổng chi phí vận hành, tỷ lệ đáp ứng nhu cầu và cơ cấu chi phí.
 \end{itemize}
 
 \subsection{Giới hạn phạm vi}
@@ -117,45 +87,53 @@ Phạm vi dữ liệu và thực nghiệm của đề tài như sau:
 
 Các nội dung sau nằm ngoài phạm vi đề tài:
 \begin{itemize}
-    \item Tồn kho đa cấp với quan hệ cung ứng giữa các kho.
-    \item Điều chuyển hàng giữa các kho và tối ưu tuyến vận chuyển.
-    \item Nghiên cứu mô hình dự báo học sâu. Dự báo nhu cầu trong đề tài là một mô hình LightGBM, dùng làm đầu vào cho chính sách đối chứng và cho biến thể kết hợp dự báo.
-    \item Huấn luyện lại mô hình dưới nguồn cung chung hoặc sức chứa khác. Các điều kiện này chỉ được đánh giá trên mô hình đã huấn luyện.
-    \item Truyền thông trực tiếp giữa các tác tử.
-    \item Triển khai thời gian thực và tích hợp với hệ thống quản trị doanh nghiệp.
-    \item Các bước sau phiếu đề nghị đặt hàng, gồm hỏi báo giá, chọn nhà cung cấp và gửi đơn. Bộ dữ liệu M5 không có thông tin nhà cung cấp.
+    \item Tồn kho đa cấp, điều chuyển hàng giữa các kho và tối ưu tuyến vận chuyển.
+    \item Nghiên cứu mô hình dự báo học sâu. Dự báo nhu cầu trong đề tài là một mô hình LightGBM dùng làm đầu vào.
+    \item Huấn luyện lại mô hình dưới nguồn cung chung hoặc sức chứa khác.
+    % CAP NHAT SAU T3: bo "hoac suc chua khac" khi da co ket qua huan luyen lai o suc chua 4 va 8 ngay.
+    \item Truyền thông trực tiếp giữa các tác tử, không gian hành động liên tục, mạng lưới lớn hơn 300 cặp, khảo sát mức chia sẻ tham số và độ nhạy siêu tham số.
+    \item Hiệu chỉnh nhu cầu bị cắt do hết hàng, vì cả M5 và Favorita đều ghi doanh số, không ghi nhu cầu thật.
+    \item Triển khai thời gian thực, tích hợp với hệ thống quản trị doanh nghiệp và các bước sau phiếu đề nghị đặt hàng như hỏi báo giá, chọn nhà cung cấp.
 \end{itemize}
 
 \section{Phương pháp nghiên cứu}
 \label{sec:phuongphap}
 
-Đề tài được thực hiện theo bốn bước:
+Đề tài được thực hiện theo năm bước:
 \begin{itemize}
-    \item Nghiên cứu tài liệu về lý thuyết tồn kho ngẫu nhiên, học tăng cường và học tăng cường đa tác tử, sau đó mô hình hóa bài toán thành quá trình quyết định Markov phi tập trung có quan sát bộ phận.
-    \item Xây dựng môi trường mô phỏng từ dữ liệu M5, thiết kế quan sát, hành động và phần thưởng cho tác tử.
+    \item Nghiên cứu tài liệu về lý thuyết tồn kho ngẫu nhiên và học tăng cường đa tác tử, rồi mô hình hóa bài toán thành quá trình quyết định Markov phi tập trung có quan sát bộ phận.
+    \item Xây dựng môi trường mô phỏng từ dữ liệu M5, thiết kế quan sát, hành động và phần thưởng.
     \item Huấn luyện PS-IPPO với nhiều hạt giống và tinh chỉnh các chính sách đối chứng trên cùng miền xác thực, theo cùng tiêu chí chọn.
-    \item Đánh giá trên miền kiểm thử, cả khi mỗi phương pháp dùng cấu hình tốt nhất của mình lẫn khi các phương pháp có cùng mức phục vụ, kèm kiểm định thống kê theo cặp cho từng hạt giống.
+    \item Đánh giá trên miền kiểm thử, cả so trực tiếp lẫn so ở cùng mức phục vụ, kèm kiểm định thống kê theo cặp.
+    \item Lặp lại huấn luyện và đánh giá trên bộ dữ liệu Favorita.
 \end{itemize}
+
+\section{Điểm mới và đóng góp của đề tài}
+\label{sec:diemMoi}
+
+So với các công trình học tăng cường cho tồn kho đã có, đề tài có năm điểm mới:
+\begin{itemize}
+    \item Đưa sức chứa dùng chung của từng kho vào bài toán 300 cặp kho--mặt hàng và giải bằng một mạng chính sách dùng chung. Mạng này điều khiển được các cặp có nhu cầu chênh nhau hơn ba bậc độ lớn và cả mặt hàng chưa gặp khi huấn luyện.
+    \item Thiết kế phần thưởng riêng cho từng cặp, chuẩn hóa theo quy mô chi phí của cặp. Bỏ thiết kế này làm chi phí tăng hơn gấp ba.
+    \item So sánh ở cùng mức phục vụ với các chính sách đối chứng có thông tin tương đương. Khi phải phục vụ ngang PS-IPPO, các chính sách cổ điển đắt hơn từ 7,3\% đến 16,3\% ở cả ba hạt giống.
+    \item Cho thấy lợi thế của PS-IPPO tăng khi hệ thống bị xáo trộn hoặc bị ràng buộc, như khi nhu cầu tăng đột biến hoặc khi các kho dùng chung một nguồn cung chặt.
+    \item Kết hợp học tăng cường với dự báo nhu cầu bằng cách để tác tử chọn hệ số an toàn trên nền dự báo, đạt chi phí của chính sách dự báo rồi tối ưu đã tinh chỉnh.
+\end{itemize}
+% CAP NHAT SAU T1/T3 (31/12): neu IPPO ket hop du bao re hon Newsvendor du bao biet suc chua o >= 2/3 hat giong khi kho chat, them ket qua do vao y thu tu va y thu nam.
 
 \section{Ý nghĩa khoa học và thực tiễn của đề tài}
 \label{sec:ynghia}
 
-\subsection{Ý nghĩa khoa học}
-\label{subsec:ynghia_khoahoc}
+Về khoa học, đề tài cho thấy học tăng cường đa tác tử với chia sẻ tham số áp dụng được cho mạng lưới hàng trăm cặp kho--mặt hàng có ràng buộc sức chứa, trên dữ liệu bán lẻ thực tế. Cách so sánh ở cùng mức phục vụ với chính sách đối chứng có thông tin tương đương giúp tránh kết luận sai khi các phương pháp hoạt động ở những mức phục vụ khác nhau. Cách so sánh này dùng lại được cho các nghiên cứu tồn kho khác.
 
-Đề tài mô hình hóa bài toán tồn kho nhiều kho, nhiều mặt hàng có sức chứa dùng chung thành một hệ đa tác tử hợp tác với 300 tác tử. Ảnh hưởng của phần thưởng cục bộ và phép chuẩn hóa phần thưởng theo cặp được đánh giá riêng bằng thí nghiệm loại trừ. Các phương pháp được so sánh ở cùng mức phục vụ với chính sách đối chứng có thông tin tương đương, nhờ đó tránh kết luận sai khi các phương pháp hoạt động ở những mức phục vụ khác nhau. Đề tài cũng cho thấy học tăng cường kết hợp được với một mô hình dự báo nhu cầu có sẵn mà không phải thay đổi môi trường hay thuật toán.
-
-\subsection{Ý nghĩa thực tiễn}
-\label{subsec:ynghia_thucte}
-
-Đề tài cung cấp bằng chứng định lượng về việc thay chính sách đặt hàng có tham số cố định bằng chính sách học từ dữ liệu bán lẻ thực tế. Phân tích theo giai đoạn nhu cầu cho biết khi nào chính sách cổ điển vẫn đủ tốt và khi nào chính sách học được có lợi hơn. Ứng dụng mô phỏng giúp người quản lý xem trước tác động của chính sách và các phiếu đề nghị đặt hàng trước khi áp dụng.
+Về thực tiễn, đề tài cung cấp bằng chứng định lượng về việc thay chính sách đặt hàng có tham số cố định bằng chính sách học từ dữ liệu. Phân tích theo giai đoạn nhu cầu cho biết khi nào chính sách cổ điển vẫn đủ tốt và khi nào chính sách học được có lợi hơn. Ứng dụng mô phỏng giúp người quản lý xem trước tác động của chính sách trước khi áp dụng.
 
 \section{Bố cục của khóa luận}
 \label{sec:bocuc}
 
 Khóa luận gồm năm chương:
 \begin{itemize}
-    \item Chương~\ref{chap:tongquan} giới thiệu bối cảnh, mục tiêu, câu hỏi nghiên cứu, phạm vi, phương pháp và ý nghĩa của đề tài.
+    \item Chương~\ref{chap:tongquan} giới thiệu bối cảnh, mục tiêu, câu hỏi nghiên cứu, phạm vi, phương pháp, điểm mới và ý nghĩa của đề tài.
     \item Chương~\ref{chap:chapter2} trình bày lý thuyết kiểm soát tồn kho ngẫu nhiên, dự báo rồi tối ưu, nền tảng học tăng cường, học tăng cường đa tác tử và các công trình liên quan.
     \item Chương~\ref{chap:chapter3} mô tả cách mô hình hóa bài toán, thiết kế quan sát, hành động, phần thưởng, kiến trúc mạng, các biến thể mở rộng và ứng dụng mô phỏng.
     \item Chương~\ref{chap:chapter4} báo cáo cấu hình thực nghiệm, phương pháp đối chứng, giao thức đánh giá và kết quả.

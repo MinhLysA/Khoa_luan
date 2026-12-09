@@ -117,21 +117,27 @@ class SsPolicy(BasePolicy):
         return env_state["qty_to_action"](self._order_qty(env_state))
 
 
+def cat_theo_suc_chua(q: np.ndarray, env_state: Dict[str, Any], kappa: float) -> np.ndarray:
+    """Co ty le phan don cua moi kho khi tong don vuot phan con trong
+    kappa * suc_chua - (ton kho + hang dang ve) cua kho do."""
+    shape = (env_state["n_warehouses"], env_state["n_skus"])
+    q = q.reshape(shape)
+    vi_the = env_state["inventory"] + env_state["pipeline_orders"].sum(axis=0)
+    room = kappa * env_state["suc_chua_kho"] - vi_the.reshape(shape).sum(axis=1)
+    he_so = np.clip(room / np.maximum(q.sum(axis=1), 1e-9), 0.0, 1.0)
+    return (q * he_so[:, None]).reshape(-1)
+
+
 class CapacityAwareSs(SsPolicy):
-    """(s,S) biet suc chua: phan don cua moi kho bi co ty le khi tong don
-    vuot phan con trong kappa * suc_chua - (ton kho + hang dang ve) cua kho do."""
+    """(s,S) biet suc chua: cat don theo cho trong cua kho (cat_theo_suc_chua)."""
 
     def __init__(self, n_pairs: int, kappa: float = 1.0, **kwargs):
         super().__init__(n_pairs, **kwargs)
         self.kappa = kappa
 
     def get_action(self, env_state: Dict[str, Any]) -> np.ndarray:
-        shape = (env_state["n_warehouses"], env_state["n_skus"])
-        q = self._order_qty(env_state).reshape(shape)
-        vi_the = env_state["inventory"] + env_state["pipeline_orders"].sum(axis=0)
-        room = self.kappa * env_state["suc_chua_kho"] - vi_the.reshape(shape).sum(axis=1)
-        he_so = np.clip(room / np.maximum(q.sum(axis=1), 1e-9), 0.0, 1.0)
-        return env_state["qty_to_action"]((q * he_so[:, None]).reshape(-1))
+        return env_state["qty_to_action"](
+            cat_theo_suc_chua(self._order_qty(env_state), env_state, self.kappa))
 
 
 class NewsvendorPolicy(BasePolicy):
@@ -190,13 +196,30 @@ class ForecastNewsvendor(BasePolicy):
         self.so_ngay = int(round(lead_time)) + 1
         self.z = stats.norm.ppf(np.clip(cr_override, 0.01, 0.999))
 
-    def get_action(self, env_state: Dict[str, Any]) -> np.ndarray:
+    def _order_qty(self, env_state: Dict[str, Any]) -> np.ndarray:
         t = min(env_state["day"], len(self.forecast) - 1)
         f, n = self.forecast[t], self.so_ngay
         mu = f[:, :min(n, 3)].sum(axis=1) + max(n - 3, 0) * f[:, 2]
         S = mu + self.z * self.sigma[t] * np.sqrt(n)
         inv_pos = env_state["inventory"] + env_state["pipeline_orders"].sum(axis=0)
-        return env_state["qty_to_action"](np.maximum(0.0, S - inv_pos))
+        return np.maximum(0.0, S - inv_pos)
+
+    def get_action(self, env_state: Dict[str, Any]) -> np.ndarray:
+        return env_state["qty_to_action"](self._order_qty(env_state))
+
+
+class CapacityAwareForecastNewsvendor(ForecastNewsvendor):
+    """Du bao roi toi uu co biet suc chua: lenh dat cua Newsvendor du bao bi cat theo
+    cho trong cua kho nhu (s,S) biet suc chua. Doi chung cung loai thong tin voi
+    IPPO ket hop du bao khi kho chat (du bao + trang thai kho)."""
+
+    def __init__(self, n_pairs: int, kappa: float = 1.0, **kwargs):
+        super().__init__(n_pairs, **kwargs)
+        self.kappa = kappa
+
+    def get_action(self, env_state: Dict[str, Any]) -> np.ndarray:
+        return env_state["qty_to_action"](
+            cat_theo_suc_chua(self._order_qty(env_state), env_state, self.kappa))
 
 
 # --------------------------------------------------------------------------- #
@@ -266,4 +289,20 @@ POLICY_REGISTRY = {
     "Newsvendor": NewsvendorPolicy,
     "(s,S) biết sức chứa": CapacityAwareSs,
     "Newsvendor dự báo": ForecastNewsvendor,
+    "Newsvendor dự báo biết sức chứa": CapacityAwareForecastNewsvendor,
 }
+NV_DB_K = "Newsvendor dự báo biết sức chứa"
+
+
+def doc_tham_so(results_dir) -> Dict[str, Dict[str, Any]]:
+    """Tham so baseline da tinh chinh: baseline_params.json, cong them
+    baseline_params_bo_sung.json (baseline them o dot cai tien, tinh chinh rieng
+    de khong phai tinh chinh lai va danh gia lai moi thu da co)."""
+    import json
+    from pathlib import Path
+    out = {}
+    for ten in ("baseline_params.json", "baseline_params_bo_sung.json"):
+        p = Path(results_dir) / ten
+        if p.exists():
+            out.update(json.loads(p.read_text(encoding="utf-8")))
+    return out

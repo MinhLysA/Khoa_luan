@@ -119,12 +119,14 @@ def main():
     ap.add_argument("--threshold", type=float, default=None,
                     help="Nguong fill rate de kiem tra don cuc (mac dinh env.muc_dv)")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--iso_tag", default="main_s42",
+                    help="Baseline cung muc phuc vu lay tu same_service_<iso_tag>.json")
     a = ap.parse_args()
 
     cfg = load_config(a.config)
     data = load_data(cfg)
     env = make_env(cfg, data)
-    pols = make_policies(cfg, env, a.checkpoint)
+    pols = make_policies(cfg, env, a.checkpoint, iso_tag=a.iso_tag)
     seeds = [cfg["eval"].get("seed", 1000) + i for i in range(a.episodes)]
     suffix = f"_{a.tag}" if a.tag else ""
     thr = a.threshold or env.muc_dv
