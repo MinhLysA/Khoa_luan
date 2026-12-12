@@ -1,0 +1,1132 @@
+KẾT QUẢ THỰC NGHIỆM - PS-IPPO quản lý tồn kho đa kho (cập nhật 2026-12-12 05:46)
+Số liệu đọc tự động từ results/ (không gõ tay). Chi phí: đơn vị mô phỏng, TB các lần đánh giá trên miền test.
+Δ% = (IPPO − baseline) / baseline: âm = IPPO rẻ hơn.   * = kiểm định theo cặp có ý nghĩa (p < 0,05).
+Fill = tỷ lệ nhu cầu được đáp ứng; mục tiêu nghiệp vụ ≥ 85%. Tên đầy đủ: mục 0.
+
+====================================================================================================
+0. BẢNG TRA TÊN
+====================================================================================================
+  a) Lần chạy (tag dùng trong tên file checkpoint và kết quả):
+    main_s42                      Mô hình chính PS-IPPO: quan sát 44 chiều, 10.000 tập, không dùng dự báo, seed 42
+    main_s1                       Mô hình chính PS-IPPO: quan sát 44 chiều, 10.000 tập, không dùng dự báo, seed 1
+    main_s2                       Mô hình chính PS-IPPO: quan sát 44 chiều, 10.000 tập, không dùng dự báo, seed 2
+    forecast_safety_s42           PS-IPPO + dự báo (Câu 4): chọn hệ số an toàn trên nền dự báo LightGBM, 10.000 tập, seed 42
+    forecast_safety_s1            PS-IPPO + dự báo (Câu 4): chọn hệ số an toàn trên nền dự báo LightGBM, 10.000 tập, seed 1
+    forecast_safety_s2            PS-IPPO + dự báo (Câu 4): chọn hệ số an toàn trên nền dự báo LightGBM, 10.000 tập, seed 2
+    abl_ref                       Mốc ablation: cấu hình chính, 1.000 tập
+    abl_ref_s1                    Mốc ablation: cấu hình chính, 1.000 tập, seed 1
+    abl_ref_s2                    Mốc ablation: cấu hình chính, 1.000 tập, seed 2
+    abl_global                    Câu 3: phần thưởng toàn mạng lưới thay cho phần thưởng riêng từng cặp
+    abl_global_s1                 Câu 3: phần thưởng toàn mạng lưới thay cho phần thưởng riêng từng cặp, seed 1
+    abl_global_s2                 Câu 3: phần thưởng toàn mạng lưới thay cho phần thưởng riêng từng cặp, seed 2
+    abl_q3                        Câu 3: tắt chuẩn hóa phần thưởng theo cặp
+    abl_q3_s1                     Câu 3: tắt chuẩn hóa phần thưởng theo cặp, seed 1
+    abl_q3_s2                     Câu 3: tắt chuẩn hóa phần thưởng theo cặp, seed 2
+    abl_critic_wh                 Critic nhận ngữ cảnh cả kho (30 SKU)
+    abl_critic_wh_s1              Critic nhận ngữ cảnh cả kho (30 SKU), seed 1
+    abl_critic_wh_s2              Critic nhận ngữ cảnh cả kho (30 SKU), seed 2
+    abl_event                     Thêm đặc trưng sự kiện sắp tới
+    abl_lagrange                  Ràng buộc mức phục vụ theo từng cặp bằng nhân tử Lagrange (PID)
+    abl_lagrange_s1               Ràng buộc mức phục vụ theo từng cặp bằng nhân tử Lagrange (PID), seed 1
+    abl_lagrange_s2               Ràng buộc mức phục vụ theo từng cặp bằng nhân tử Lagrange (PID), seed 2
+    abl_nocal                     Bỏ đặc trưng lịch
+    abl_nowh                      Bỏ tín hiệu cấp kho (mức đầy kho, tỷ trọng của cặp trong kho)
+    abl_nowh_s1                   Bỏ tín hiệu cấp kho (mức đầy kho, tỷ trọng của cặp trong kho), seed 1
+    abl_nowh_s2                   Bỏ tín hiệu cấp kho (mức đầy kho, tỷ trọng của cặp trong kho), seed 2
+    abl_reward_cu                 Phạt mức phục vụ kiểu cũ (tỷ lệ theo cầu trung bình)
+    abl_trunk                     Actor và Critic dùng chung thân mạng, tắt chuẩn hóa giá trị
+    abl_warm                      Khởi tạo lịch sử cầu bằng dữ liệu thật
+    holdout                       Câu 2: huấn luyện trên 24 SKU, giữ lại 6 SKU làm mặt hàng chưa gặp, 1.000 tập
+    holdout_seen_main             Câu 2: mô hình chính (đã thấy 6 SKU) trên cùng 60 cặp
+    holdout_seen_ref              Câu 2: abl_ref (đã thấy 6 SKU khi huấn luyện) trên cùng 60 cặp
+    holdout_unseen                Câu 2: mô hình holdout trên 6 SKU chưa gặp × 10 kho
+    penalty05_trial               Chạy thử hệ số phạt mức phục vụ φ = 0,5 (1.000 tập)
+    penalty100_trial              Chạy thử hệ số phạt mức phục vụ φ = 10,0 (1.000 tập)
+    penalty10_trial               Chạy thử hệ số phạt mức phục vụ φ = 1,0 (1.000 tập)
+    penalty20_trial               Chạy thử hệ số phạt mức phục vụ φ = 2,0 (1.000 tập)
+    penalty60_trial               Chạy thử hệ số phạt mức phục vụ φ = 6,0 (1.000 tập)
+    zeroshot_shared_supply_mild   Câu 5: mô hình chính, nguồn cung chung vừa (3 × cầu TB), không huấn luyện lại
+    zeroshot_shared_supply_tight  Câu 5: mô hình chính, nguồn cung chung chặt (2 × cầu TB), không huấn luyện lại
+    fav_fs_s42                    Favorita, PS-IPPO + dự báo, 2.000 tập, seed 42
+    fav_fs_s1                     Favorita, PS-IPPO + dự báo, 2.000 tập, seed 1
+    fav_fs_s2                     Favorita, PS-IPPO + dự báo, 2.000 tập, seed 2
+    fav_s42                       Bộ dữ liệu đối chứng Favorita (Ecuador): cùng môi trường và siêu tham số, 5.000 tập, seed 42
+    fav_s1                        Bộ dữ liệu đối chứng Favorita (Ecuador): cùng môi trường và siêu tham số, 5.000 tập, seed 1
+    fav_s2                        Bộ dữ liệu đối chứng Favorita (Ecuador): cùng môi trường và siêu tham số, 5.000 tập, seed 2
+    cap4_fs_s42                   Sức chứa kho 4 ngày cầu, PS-IPPO + dự báo, 2.000 tập, seed 42
+    cap4_fs_s1                    Sức chứa kho 4 ngày cầu, PS-IPPO + dự báo, 2.000 tập, seed 1
+    cap4_fs_s2                    Sức chứa kho 4 ngày cầu, PS-IPPO + dự báo, 2.000 tập, seed 2
+    cap4_s42                      Sức chứa kho 4 ngày cầu, huấn luyện lại 5.000 tập, seed 42
+    cap4_s1                       Sức chứa kho 4 ngày cầu, huấn luyện lại 5.000 tập, seed 1
+    cap4_s2                       Sức chứa kho 4 ngày cầu, huấn luyện lại 5.000 tập, seed 2
+    cap8_fs_s42                   Sức chứa kho 8 ngày cầu, PS-IPPO + dự báo, 2.000 tập, seed 42
+    cap8_fs_s1                    Sức chứa kho 8 ngày cầu, PS-IPPO + dự báo, 2.000 tập, seed 1
+    cap8_fs_s2                    Sức chứa kho 8 ngày cầu, PS-IPPO + dự báo, 2.000 tập, seed 2
+    cap8_s42                      Sức chứa kho 8 ngày cầu, huấn luyện lại 5.000 tập, seed 42
+    cap8_s1                       Sức chứa kho 8 ngày cầu, huấn luyện lại 5.000 tập, seed 1
+    cap8_s2                       Sức chứa kho 8 ngày cầu, huấn luyện lại 5.000 tập, seed 2
+    pen05_3k                      Đường biên IPPO: φ = 0,5 (3.000 tập)
+    pen100_3k                     Đường biên IPPO: φ = 10 (3.000 tập)
+    pen10_3k                      Đường biên IPPO: φ = 1 (3.000 tập)
+    pen20_3k                      Đường biên IPPO: φ = 2 (3.000 tập)
+    pen60_3k                      Đường biên IPPO: φ = 6 (3.000 tập)
+    _thu_fav                      _thu_fav
+
+  b) Chính sách (tên tắt trong các bảng):
+    IPPO                          PS-IPPO: một mạng Actor–Critic dùng chung cho 300 tác tử (cặp kho–SKU)
+    IPPO+DB                       PS-IPPO + dự báo (Câu 4)
+    EOQ                           Lượng đặt hàng kinh tế (Economic Order Quantity)
+    (s,S)                         Điểm đặt lại s, đặt lên mức tối đa S
+    Newsvendor (NV)               Người bán báo: mức đặt theo tỷ lệ tới hạn
+    … theo nhóm (-N)              Cùng chính sách, tham số riêng cho 4 nhóm quy mô cầu (đối chứng mạnh hơn)
+    (s,S) biết sức chứa (-K)      (s,S) cắt lượng đặt theo chỗ trống còn lại của kho
+    Newsvendor dự báo (NV-DB)     Dự báo rồi tối ưu: Newsvendor dùng dự báo LightGBM 1–3 ngày
+    NV dự báo biết sức chứa (NV-DB-K)NV-DB cắt lượng đặt theo chỗ trống còn lại của kho (đối chứng mạnh nhất)
+    … (cùng mức PV) (=PV)         Chỉnh tham số để đạt cùng mức phục vụ (fill) với IPPO rồi so chi phí
+
+====================================================================================================
+1. CÂU HỎI 1 - MÔ HÌNH CHÍNH (không dự báo) SO VỚI CHÍNH SÁCH ĐỐI CHỨNG
+====================================================================================================
+  300 cặp kho–SKU, 30 lần đánh giá/chính sách (cùng hạt giống cho mọi chính sách).
+
+  Chính sách                      Tổng CP    Lưu kho  Thiếu hàng  Đặt hàng  Tràn kho   Fill
+  IPPO seed 42                  2,052,496  1,400,201     434,376   176,714    41,206  90.6%
+  IPPO seed 1                   2,071,045  1,436,578     404,573   177,295    52,598  91.3%
+  IPPO seed 2                   2,042,786  1,393,238     423,776   180,413    45,359  90.9%
+  (s,S)                         2,091,665  1,233,832     639,569   151,834    66,430  86.2%
+  (s,S) biết sức chứa           2,039,654  1,190,212     669,939   174,869     4,633  85.6%
+  (s,S) theo nhóm               2,048,883  1,171,638     655,293   176,198    45,754  85.9%
+  EOQ                           2,500,198  1,601,700     485,725   121,240   291,533  89.5%
+  EOQ theo nhóm                 2,074,745  1,243,129     657,556   133,283    40,777  85.8%
+  Newsvendor                    2,062,190  1,197,437     586,138   244,125    34,491  87.4%
+  Newsvendor dự báo             1,892,876    939,306     675,275   273,793     4,502  85.5%
+  Newsvendor dự báo biết sức chứa  1,896,771    928,760     690,990   276,708       314  85.1%
+  Newsvendor theo nhóm          2,021,883  1,100,492     664,349   241,562    15,480  85.7%
+  → IPPO trung bình 3 seed: 2,055,442 ± 14,358 (SD giữa seed), fill 90.9%
+
+  Δ% IPPO so với            seed 42   seed 1   seed 2      TB   Kết luận
+  (s,S)                       -1.9*    -1.0*    -2.3*    -1.7   IPPO rẻ hơn (3/3 seed)
+  (s,S) theo nhóm             +0.2     +1.1*    -0.3*    +0.3   IPPO không nhất quán (rẻ hơn 1, đắt hơn 1 seed)
+  EOQ                        -17.9*   -17.2*   -18.3*   -17.8   IPPO rẻ hơn (3/3 seed)
+  EOQ theo nhóm               -1.1*    -0.2     -1.5*    -0.9   IPPO rẻ hơn 2/3 seed, còn lại không khác biệt
+  Newsvendor                  -0.5*    +0.4*    -0.9*    -0.3   IPPO không nhất quán (rẻ hơn 2, đắt hơn 1 seed)
+  Newsvendor theo nhóm        +1.5*    +2.4*    +1.0*    +1.7   IPPO đắt hơn (3/3 seed)
+  (s,S) biết sức chứa         +0.6*    +1.5*    +0.2     +0.8   IPPO đắt hơn 2/3 seed, còn lại không khác biệt
+  Newsvendor dự báo           +8.4*    +9.4*    +7.9*    +8.6   IPPO đắt hơn (3/3 seed)
+  Newsvendor dự báo biết sức chứa    +8.2*    +9.2*    +7.7*    +8.4   IPPO đắt hơn (3/3 seed)
+  Chính sách dưới fill 85%: không có
+  Lưu ý: Newsvendor dự báo dùng dự báo LightGBM mà mô hình chính không nhận (khác loại thông tin); so sánh cùng loại thông tin ở Câu 4.
+
+  Cùng mức phục vụ (lưới mịn, dải ±0,2 điểm %, tham số chọn trên val) - Δ% chi phí IPPO, âm = IPPO rẻ hơn:
+    Seed        Fill       EOQ     (s,S)   (s,S)-K     EOQ-N   (s,S)-N        NV     NV-DB      NV-N   NV-DB-K
+    42         90.6%    -22.3     -13.3~     -8.6~     -9.8      -7.3~     -8.0~     +4.3~     -8.2~     +4.9~
+    1          91.3%        —     -12.6~     -9.3~    -16.3     -10.5     -10.3      +3.8~    -10.8      +4.7~
+    2          90.9%    -29.2     -13.7~    -10.6~    -11.6      -8.6      -9.5      +3.3~     -9.6~     +4.0~
+    ~ = fill test lệch quá 0,2 điểm nên chi phí được nội suy trên đường biên; — = baseline không đạt mức fill này.
+
+====================================================================================================
+2. CÂU HỎI 2 - QUY MÔ CẦU KHÁC NHAU VÀ MẶT HÀNG CHƯA GẶP
+====================================================================================================
+  a) Fill theo quy mô cầu của cặp (cầu TB/ngày), mô hình main_s42:
+    Nhóm                    cặp     IPPO    (s,S)
+    Rất thấp (<0,5)         105    74.2%    84.3%
+    Thấp (0,5-2)            126    83.2%    87.0%
+    Trung bình (2-10)        54    89.5%    85.7%
+    Cao (>=10)               15    95.8%    86.4%
+    [!] IPPO dưới fill 85% ở nhóm: Rất thấp (<0,5), Thấp (0,5-2)
+
+  b) Mặt hàng chưa gặp: 60 cặp = 6 SKU không có lúc huấn luyện holdout × 10 kho.
+     holdout: train 24 SKU, 1.000 tập | abl_ref: 30 SKU, 1.000 tập | main_s42: 30 SKU, 10.000 tập
+
+  Chính sách                      Tổng CP    Lưu kho  Thiếu hàng  Đặt hàng  Tràn kho   Fill
+  IPPO chưa gặp (holdout)         293,002    162,018      67,310    34,256    29,419  86.3%
+  IPPO đã gặp (abl_ref)           312,159    171,235      61,119    34,955    44,850  87.5%
+  IPPO đã gặp (main_s42)          292,774    163,748      64,794    34,615    29,617  86.8%
+  (s,S)                           312,480    155,199      83,995    29,386    43,900  82.9%
+  (s,S) biết sức chứa             276,740    148,691      84,581    35,940     7,529  82.7%
+  (s,S) theo nhóm                 298,280    146,999      85,991    32,752    32,538  82.4%
+  EOQ                             409,075    181,656      82,492    24,855   120,072  83.2%
+  EOQ theo nhóm                   289,557    143,796      96,447    25,048    24,266  80.3%
+  Newsvendor                      289,155    133,448      92,126    45,622    17,958  81.2%
+  Newsvendor theo nhóm            283,494    123,299     101,230    44,638    14,327  79.3%
+
+  Δ% so với baseline              (s,S)  (s,S)-N      EOQ    EOQ-N       NV     NV-N  (s,S)-K    NV-DB  NV-DB-K
+  IPPO chưa gặp (holdout)         -6.2*    -1.8*   -28.4*    +1.2*    +1.3*    +3.4*    +5.9*        —        —
+  IPPO đã gặp (abl_ref)           -0.1     +4.7*   -23.7*    +7.8*    +8.0*   +10.1*   +12.8*        —        —
+  IPPO đã gặp (main_s42)          -6.3*    -1.8*   -28.4*    +1.1*    +1.3*    +3.3*    +5.8*        —        —
+  Chưa gặp so với đã gặp cùng 1.000 tập (abl_ref): -6.1% (p = 2.1e-21)
+  Chưa gặp so với đã gặp 10.000 tập (main_s42): +0.1% (p = 6.7e-01)
+  [!] 7 baseline dưới fill 85% trên tập này → so chi phí KHÔNG cùng mức phục vụ.
+
+====================================================================================================
+3. CÂU HỎI 3 - THIẾT KẾ PHẦN THƯỞNG (1.000 tập × 3 seed, so với abl_ref cùng seed)
+====================================================================================================
+  Lần chạy     seed      Tổng CP   Fill   Δ abl_ref         p   Fill val ≥ 85%
+  abl_ref        42    2,183,787  91.4%           —         —   từ ep 75
+  abl_ref         1    2,149,861  91.2%           —         —   từ ep 50
+  abl_ref         2    2,179,541  91.4%           —         —   từ ep 50
+
+  abl_global     42    7,711,359  86.0%     +253.1*   1.5e-64   từ ep 225
+  abl_global      1   11,819,736  81.3%     +449.8*   1.9e-71   [!] chưa đạt → mô hình dự phòng, chỉ dùng định tính
+  abl_global      2   14,293,080  81.2%     +555.8*   2.9e-71   [!] chưa đạt → mô hình dự phòng, chỉ dùng định tính
+  → abl_global: TB +419.6% so với abl_ref; abl_ref rẻ hơn có ý nghĩa ở 3/3 seed
+
+  abl_q3         42    8,972,578  86.8%     +310.9*   1.0e-71   từ ep 100
+  abl_q3          1    5,716,403  87.7%     +165.9*   1.5e-62   từ ep 50
+  abl_q3          2    5,798,585  87.6%     +166.0*   9.4e-65   từ ep 50
+  → abl_q3: TB +214.3% so với abl_ref; abl_ref rẻ hơn có ý nghĩa ở 3/3 seed
+
+  Dao động chi phí giữa 3 seed của abl_ref: 1.6% (dùng làm ngưỡng đọc ablation ở mục 6)
+
+====================================================================================================
+4. CÂU HỎI 4 - PS-IPPO KẾT HỢP DỰ BÁO (hệ số an toàn trên nền dự báo, 3 seed)
+====================================================================================================
+  300 cặp kho–SKU, 30 lần đánh giá/chính sách (cùng hạt giống cho mọi chính sách).
+
+  Chính sách                      Tổng CP    Lưu kho  Thiếu hàng  Đặt hàng  Tràn kho   Fill
+  IPPO+DB seed 42               1,900,096  1,020,507     599,119   269,659    10,811  87.1%
+  IPPO+DB seed 1                1,899,916  1,035,445     588,759   264,836    10,877  87.3%
+  IPPO+DB seed 2                1,892,538    944,903     670,918   271,954     4,765  85.6%
+  (s,S)                         2,091,665  1,233,832     639,569   151,834    66,430  86.2%
+  (s,S) biết sức chứa           2,039,654  1,190,212     669,939   174,869     4,633  85.6%
+  (s,S) theo nhóm               2,048,883  1,171,638     655,293   176,198    45,754  85.9%
+  EOQ                           2,500,198  1,601,700     485,725   121,240   291,533  89.5%
+  EOQ theo nhóm                 2,074,745  1,243,129     657,556   133,283    40,777  85.8%
+  Newsvendor                    2,062,190  1,197,437     586,138   244,125    34,491  87.4%
+  Newsvendor dự báo             1,892,876    939,306     675,275   273,793     4,502  85.5%
+  Newsvendor dự báo biết sức chứa  1,896,771    928,760     690,990   276,708       314  85.1%
+  Newsvendor theo nhóm          2,021,883  1,100,492     664,349   241,562    15,480  85.7%
+  → IPPO+DB trung bình 3 seed: 1,897,517 ± 4,312 (SD giữa seed), fill 86.7%
+
+  Δ% IPPO+DB so với         seed 42   seed 1   seed 2      TB   Kết luận
+  (s,S)                       -9.2*    -9.2*    -9.5*    -9.3   IPPO+DB rẻ hơn (3/3 seed)
+  (s,S) theo nhóm             -7.3*    -7.3*    -7.6*    -7.4   IPPO+DB rẻ hơn (3/3 seed)
+  EOQ                        -24.0*   -24.0*   -24.3*   -24.1   IPPO+DB rẻ hơn (3/3 seed)
+  EOQ theo nhóm               -8.4*    -8.4*    -8.8*    -8.5   IPPO+DB rẻ hơn (3/3 seed)
+  Newsvendor                  -7.9*    -7.9*    -8.2*    -8.0   IPPO+DB rẻ hơn (3/3 seed)
+  Newsvendor theo nhóm        -6.0*    -6.0*    -6.4*    -6.2   IPPO+DB rẻ hơn (3/3 seed)
+  (s,S) biết sức chứa         -6.8*    -6.9*    -7.2*    -7.0   IPPO+DB rẻ hơn (3/3 seed)
+  Newsvendor dự báo           +0.4*    +0.4*    -0.0*    +0.2   IPPO+DB không nhất quán (rẻ hơn 1, đắt hơn 2 seed)
+  Newsvendor dự báo biết sức chứa    +0.2*    +0.2*    -0.2*    +0.0   IPPO+DB không nhất quán (rẻ hơn 1, đắt hơn 2 seed)
+  Chính sách dưới fill 85%: không có
+
+  Cùng mức phục vụ (lưới mịn, dải ±0,2 điểm %, tham số chọn trên val) - Δ% chi phí IPPO+DB, âm = IPPO+DB rẻ hơn:
+    Seed        Fill       EOQ     (s,S)   (s,S)-K     EOQ-N   (s,S)-N        NV     NV-DB      NV-N   NV-DB-K
+    42         87.1%    -17.6~     -9.8~     -8.9~     -6.5~     -7.5~     -7.6~     +0.3~     -7.6~     +0.1 
+    1          87.3%    -17.8~    -10.2~     -9.3      -6.5~     -7.9~     -7.8~     +0.2~     -7.8~     +0.2~
+    2          85.6%    -16.7~     -9.2~     -8.5~     -6.0~     -6.4~     -6.9~     -0.2      -7.4~     -0.4 
+    ~ = fill test lệch quá 0,2 điểm nên chi phí được nội suy trên đường biên; — = baseline không đạt mức fill này.
+
+  Mô hình được chọn (chi phí val thấp nhất trong các lần fill val ≥ 85%): seed 1: tập 25, seed 2: tập 25, seed 42: tập 50.
+  Huấn luyện tiếp làm fill tăng và chi phí tăng (đánh đổi chi phí - fill, mục 6d). Cố định hệ số an toàn thì chính sách trùng Newsvendor dự báo: phần RL đóng góp là chọn hệ số theo trạng thái.
+
+  Mốc biết trước nhu cầu (thay dự báo bằng nhu cầu thật, L = 3): chi phí 1,358,863, fill 93.6% - cho biết thông tin tương lai đáng giá bao nhiêu.
+
+  Độ chính xác dự báo LightGBM trên test, RMSSE (càng nhỏ càng tốt; trong ngoặc: dự báo ngây thơ theo mùa), tham số {'objective': 'tweedie', 'num_leaves': 31}:
+    Rất thấp (<0,5)       1.085 (1.488)
+    Thấp (0,5-2)          0.796 (1.090)
+    Trung bình (2-10)     0.689 (0.927)
+    Cao (>=10)            0.613 (0.828)
+    Toàn bộ               0.869 (1.187)
+
+====================================================================================================
+5. CÂU HỎI 5 - ĐỔI ĐIỀU KIỆN VẬN HÀNH, KHÔNG HUẤN LUYỆN LẠI (zero-shot)
+====================================================================================================
+  a) Đổi sức chứa, lead time, mức cầu - mô hình chính không huấn luyện lại, 10 lần đánh giá/kịch bản, Δ% IPPO:
+    Kịch bản                  IPPO CP   Fill    (s,S)  (s,S)-N      EOQ    EOQ-N       NV     NV-N  (s,S)-K    NV-DB  NV-DB-K
+    Gốc                     2,051,839  90.7%    -1.9*    +0.2    -18.0*    -1.1*    -0.5*    +1.5*    +0.7*    +8.6*    +8.4*
+    Sức chứa 4 ngày         2,191,998  89.0%    -3.0*    +0.7*   -23.1*    +0.5*    +1.0*    +4.7*    +4.3*   +13.7*   +13.4*
+    Sức chứa 6 ngày         2,032,325  91.1%    -0.3     +1.1*   -14.3*    -0.9*    -0.3*    +1.1*    +0.4     +7.8*    +7.8*
+    Lead time luôn 3 ngày   2,156,456  88.1%    -3.1~    -2.0~   -20.4~   -10.5~    -0.0~    +0.3~    -3.4~    +2.5~    +2.1~
+    Lead time 2–3 ngày      2,100,304  89.3%    -2.4*    -1.0*   -17.5*    -4.2*    -0.1     +0.9*    -1.6*    +6.3*    +5.7*
+    Nhu cầu +20%            2,351,070  87.8%    -7.7*    -5.4*   -21.4*    -5.7*    -5.6*    -3.1*    -3.4*    +3.6*    +3.0*
+    Nhu cầu −20%            1,826,196  93.3%    +7.0*    +8.5*   -12.7*    +4.2*    +6.8*    +8.7*    +7.7*   +15.4*   +15.4*
+    ~ = kịch bản tất định (các lần đánh giá giống hệt nhau) → không kiểm định được, chỉ đọc mức chênh.
+
+  b) Nguồn cung chung giữa các kho (tổng lượng giao mỗi ngày bị giới hạn) - mô hình chính không huấn luyện lại, Δ% IPPO:
+    Kịch bản                  IPPO CP   Fill    (s,S)  (s,S)-N      EOQ    EOQ-N       NV     NV-N  (s,S)-K    NV-DB  NV-DB-K
+    fs_shared_supply_mild_s1  1,968,795  85.4%   -11.4*    -7.4*   -20.4*    -7.1*    -7.3*    -7.3*    -8.1*    -0.3*    -0.3*
+    fs_shared_supply_mild_s2  1,962,038  83.7%   -11.7*    -7.8*   -20.7*    -7.5*    -7.6*    -7.6*    -8.4*    -0.7*    -0.7*
+    fs_shared_supply_mild_s42  1,972,940  85.1%   -11.2*    -7.2*   -20.3*    -6.9*    -7.1*    -7.1*    -7.9*    -0.1*    -0.1*
+    shared_supply_mild      2,095,947  89.5%    -5.7*    -1.5*   -15.3*    -1.1*    -1.3*    -1.3*    -2.2*    +6.1*    +6.1*
+    shared_supply_mild_s1   2,118,233  90.0%    -4.7*    -0.4*   -14.4*    -0.1     -0.2     -0.2     -1.1*    +7.2*    +7.2*
+    shared_supply_mild_s2   2,091,165  89.5%    -5.9*    -1.7*   -15.5*    -1.4*    -1.5*    -1.5*    -2.4*    +5.9*    +5.8*
+    fs_shared_supply_tight_s1  2,055,157  83.4%   -13.4*    -8.2*   -26.7*   -12.5*   -10.4*   -10.4*   -10.7*    -2.2*    -1.8*
+    fs_shared_supply_tight_s2  2,051,024  81.7%   -13.6*    -8.3*   -26.9*   -12.7*   -10.6*   -10.6*   -10.9*    -2.4*    -2.0*
+    fs_shared_supply_tight_s42  2,060,419  83.0%   -13.2*    -7.9*   -26.5*   -12.3*   -10.2*   -10.2*   -10.4*    -1.9*    -1.6*
+    shared_supply_tight     2,175,217  87.7%    -8.3*    -2.8*   -22.4*    -7.4*    -5.2*    -5.2*    -5.5*    +3.5*    +3.9*
+    shared_supply_tight_s1  2,198,318  88.1%    -7.3*    -1.8*   -21.6*    -6.4*    -4.2*    -4.2*    -4.5*    +4.6*    +5.0*
+    shared_supply_tight_s2  2,170,142  87.6%    -8.5*    -3.0*   -22.6*    -7.6*    -5.4*    -5.4*    -5.7*    +3.3*    +3.7*
+
+  Hệ số roi da (phương sai lượng đặt / phương sai nhu cầu toàn mạng, > 1 = khuếch đại dao động):
+    fs_shared_supply_mild_s1(s,S) 0.93  (s,S)-K 0.87  (s,S)-N 0.94  EOQ 0.82  EOQ-N 0.73  IPPO 1.01  NV 0.97  NV-DB 0.94  NV-DB-K 0.88  NV-N 0.97
+    fs_shared_supply_mild_s2(s,S) 0.93  (s,S)-K 0.87  (s,S)-N 0.94  EOQ 0.82  EOQ-N 0.73  IPPO 0.93  NV 0.97  NV-DB 0.94  NV-DB-K 0.88  NV-N 0.97
+    fs_shared_supply_mild_s42(s,S) 0.93  (s,S)-K 0.87  (s,S)-N 0.94  EOQ 0.82  EOQ-N 0.73  IPPO 1.02  NV 0.97  NV-DB 0.94  NV-DB-K 0.88  NV-N 0.97
+    shared_supply_mild    (s,S) 0.93  (s,S)-K 0.87  (s,S)-N 0.94  EOQ 0.82  EOQ-N 0.73  IPPO 1.09  NV 0.97  NV-DB 0.94  NV-DB-K 0.88  NV-N 0.97
+    shared_supply_mild_s1 (s,S) 0.93  (s,S)-K 0.87  (s,S)-N 0.94  EOQ 0.82  EOQ-N 0.73  IPPO 0.98  NV 0.97  NV-DB 0.94  NV-DB-K 0.88  NV-N 0.97
+    shared_supply_mild_s2 (s,S) 0.93  (s,S)-K 0.87  (s,S)-N 0.94  EOQ 0.82  EOQ-N 0.73  IPPO 0.97  NV 0.97  NV-DB 0.94  NV-DB-K 0.88  NV-N 0.97
+    fs_shared_supply_tight_s1(s,S) 1.09  (s,S)-K 0.94  (s,S)-N 1.11  EOQ 0.69  EOQ-N 0.71  IPPO 1.02  NV 1.07  NV-DB 1.23  NV-DB-K 0.96  NV-N 1.07
+    fs_shared_supply_tight_s2(s,S) 1.09  (s,S)-K 0.94  (s,S)-N 1.11  EOQ 0.69  EOQ-N 0.71  IPPO 0.93  NV 1.07  NV-DB 1.23  NV-DB-K 0.96  NV-N 1.07
+    fs_shared_supply_tight_s42(s,S) 1.09  (s,S)-K 0.94  (s,S)-N 1.11  EOQ 0.69  EOQ-N 0.71  IPPO 1.02  NV 1.07  NV-DB 1.23  NV-DB-K 0.96  NV-N 1.07
+    shared_supply_tight   (s,S) 1.09  (s,S)-K 0.94  (s,S)-N 1.11  EOQ 0.69  EOQ-N 0.71  IPPO 1.09  NV 1.07  NV-DB 1.23  NV-DB-K 0.96  NV-N 1.07
+    shared_supply_tight_s1(s,S) 1.09  (s,S)-K 0.94  (s,S)-N 1.11  EOQ 0.69  EOQ-N 0.71  IPPO 0.98  NV 1.07  NV-DB 1.23  NV-DB-K 0.96  NV-N 1.07
+    shared_supply_tight_s2(s,S) 1.09  (s,S)-K 0.94  (s,S)-N 1.11  EOQ 0.69  EOQ-N 0.71  IPPO 0.99  NV 1.07  NV-DB 1.23  NV-DB-K 0.96  NV-N 1.07
+
+====================================================================================================
+6. PHÂN TÍCH BỔ SUNG CỦA MÔ HÌNH CHÍNH
+====================================================================================================
+  a) Theo giai đoạn nhu cầu (main_s42) - Δ% chi phí IPPO (* = CI 95% bootstrap khối 7 ngày không chứa 0):
+    Giai đoạn            ngày      EOQ    (s,S)       NV  (s,S)-K    NV-DB  NV-DB-K    EOQ-N  (s,S)-N     NV-N   EOQ=PV (s,S)=PV(s,S)-K=PV EOQ-N=PV(s,S)-N=PV    NV=PV NV-DB=PV  NV-N=PVNV-DB-K=PV
+    Ổn định               164   -19.2*    -0.6     -0.1     +2.7*   +10.1*    +9.8*    -0.4     +1.8*    +2.4*   -24.1*   -14.6*    -9.7*   -11.3*    -9.7*    -9.8*    +4.8*    -8.5*    +5.1*
+    Trung bình            163   -19.2*    -3.3*    -1.5     -0.8     +8.7*    +8.3*    -2.2*    -1.2     +0.3    -23.3*   -14.4*    -9.9*   -10.5*    -9.5*    -9.5*    +4.2*    -8.6*    +4.6*
+    Biến động             164   -15.6*    -1.7     +0.1     +0.2     +6.9*    +6.9*    -0.6     +0.1     +1.8    -19.7*   -10.9*    -7.1*    -7.9*    -5.6*    -5.8*    +4.3*    -4.5*    +4.7*
+    Ngày có sự kiện        43   -18.4*    -7.5*    -4.3     -6.1     +3.6     +3.3     -4.4     -6.2     -3.4    -21.6*   -14.7*   -10.0*   -10.2*    -8.0*    -9.0*    +1.4     -7.6*    +1.7 
+    Ngày SNAP             240   -16.5*    -1.2     -0.1     +1.4     +8.9*    +8.5*    -0.1     +0.8     +1.5    -20.9*   -12.7*    -7.8*    -8.6*    -7.7*    -7.8*    +5.4*    -6.3*    +5.9*
+    Cuối tuần             141   -17.0*    -8.6*    -3.2     -7.8*    +1.4     +0.8     -3.6*    -7.2*    -2.6    -20.0*   -12.6*    -8.0*    -7.7*    -5.0*    -5.8*    +2.5     -4.8*    +3.3*
+    Mùa lễ (T11-T12)       61    -9.2*    +8.2     +7.4    +12.2    +22.7*   +23.1*    +7.0*   +10.8    +10.2*   -15.0*    -8.9*    -3.7*    -2.8     -5.1*    -4.7*   +13.2*    +0.5    +13.3*
+    Ngày thường           164   -19.8*    +0.5     +0.4     +3.7*   +11.3*   +11.4*    -0.7     +2.9     +3.4*   -24.5*   -14.2*   -10.3*   -11.4*    -9.8*    -9.6*    +4.5*    -8.7*    +4.6*
+
+  b) Sốc cầu 28 ngày từ ngày 1650 - fill trước / trong / sau sốc, CP/ngày trong sốc:
+    Cầu ×1.5:                   trước  trong    sau   CP/ngày
+      IPPO                      91.6%  83.5%  93.3%     5,451
+      EOQ                       90.7%  79.0%  91.4%     7,738
+      (s,S)                     88.6%  81.2%  89.6%     6,552
+      Newsvendor                90.2%  83.7%  91.5%     6,278
+      (s,S) biết sức chứa       87.8%  77.1%  88.7%     6,375
+      Newsvendor dự báo         86.6%  76.7%  89.7%     5,945
+      Newsvendor dự báo biết sức chứa  86.5%  75.3%  88.9%     6,102
+      EOQ theo nhóm             87.5%  77.2%  88.8%     6,488
+      (s,S) theo nhóm           88.4%  81.2%  89.4%     6,354
+      Newsvendor theo nhóm      88.6%  82.9%  90.4%     6,024
+      EOQ (cùng mức PV)         91.8%  78.8%  91.8%     8,001
+      (s,S) (cùng mức PV)       92.1%  83.2%  91.5%     7,723
+      (s,S) biết sức chứa (cùng mức PV)  92.3%  78.8%  91.7%     6,523
+      EOQ theo nhóm (cùng mức PV)  92.3%  80.2%  92.8%     6,931
+      (s,S) theo nhóm (cùng mức PV)  93.4%  85.8%  93.2%     7,043
+      Newsvendor (cùng mức PV)  93.3%  85.6%  93.2%     7,095
+      Newsvendor dự báo (cùng mức PV)  91.9%  82.3%  93.8%     5,739
+      Newsvendor theo nhóm (cùng mức PV)  93.0%  86.2%  93.2%     6,945
+      Newsvendor dự báo biết sức chứa (cùng mức PV)  92.1%  82.1%  93.9%     5,678
+    Cầu ×0.5:                   trước  trong    sau   CP/ngày
+      IPPO                      91.6%  97.8%  90.8%     3,354
+      EOQ                       90.7%  94.3%  86.5%     3,650
+      (s,S)                     88.6%  91.7%  82.9%     2,680
+      Newsvendor                90.2%  92.0%  83.4%     2,579
+      (s,S) biết sức chứa       87.8%  91.8%  82.4%     2,624
+      Newsvendor dự báo         86.6%  96.4%  81.5%     2,515
+      Newsvendor dự báo biết sức chứa  86.5%  96.4%  81.4%     2,514
+      EOQ theo nhóm             87.5%  90.3%  82.0%     2,871
+      (s,S) theo nhóm           88.4%  91.2%  82.4%     2,600
+      Newsvendor theo nhóm      88.6%  90.6%  81.8%     2,434
+      EOQ (cùng mức PV)         91.8%  90.3%  87.4%     4,043
+      (s,S) (cùng mức PV)       92.1%  95.2%  87.1%     3,044
+      (s,S) biết sức chứa (cùng mức PV)  92.3%  97.3%  88.5%     3,157
+      EOQ theo nhóm (cùng mức PV)  92.3%  89.7%  86.7%     3,481
+      (s,S) theo nhóm (cùng mức PV)  93.4%  95.6%  87.9%     2,869
+      Newsvendor (cùng mức PV)  93.3%  94.9%  87.2%     2,858
+      Newsvendor dự báo (cùng mức PV)  91.9%  98.3%  86.4%     3,005
+      Newsvendor theo nhóm (cùng mức PV)  93.0%  94.9%  86.8%     2,811
+      Newsvendor dự báo biết sức chứa (cùng mức PV)  92.1%  98.4%  86.7%     3,034
+    Cầu ×2.0:                   trước  trong    sau   CP/ngày
+      IPPO                      91.6%  75.9%  93.7%     8,090
+      EOQ                       90.7%  69.6%  90.6%    11,817
+      (s,S)                     88.6%  73.9%  89.4%    10,382
+      Newsvendor                90.2%  76.6%  91.4%    10,193
+      (s,S) biết sức chứa       87.8%  65.9%  88.9%     9,848
+      Newsvendor dự báo         86.6%  69.5%  91.2%     8,848
+      Newsvendor dự báo biết sức chứa  86.5%  65.9%  90.2%     9,388
+      EOQ theo nhóm             87.5%  70.0%  89.3%     9,802
+      (s,S) theo nhóm           88.4%  74.2%  89.4%    10,059
+      Newsvendor theo nhóm      88.6%  76.7%  90.6%     9,611
+      EOQ (cùng mức PV)         91.8%  67.2%  89.9%    12,425
+      (s,S) (cùng mức PV)       92.1%  73.9%  89.6%    12,699
+      (s,S) biết sức chứa (cùng mức PV)  92.3%  66.4%  91.4%     9,997
+      EOQ theo nhóm (cùng mức PV)  92.3%  69.1%  91.7%    10,873
+      (s,S) theo nhóm (cùng mức PV)  93.4%  77.3%  92.3%    11,661
+      Newsvendor (cùng mức PV)  93.3%  77.0%  92.2%    11,821
+      Newsvendor dự báo (cùng mức PV)  91.9%  74.9%  94.0%     8,635
+      Newsvendor theo nhóm (cùng mức PV)  93.0%  77.8%  92.7%    11,571
+      Newsvendor dự báo biết sức chứa (cùng mức PV)  92.1%  73.7%  94.6%     8,489
+    Cầu ×3.0:                   trước  trong    sau   CP/ngày
+      IPPO                      91.6%  63.0%  93.9%    15,316
+      EOQ                       90.7%  55.0%  89.0%    21,489
+      (s,S)                     88.6%  59.7%  87.4%    21,314
+      Newsvendor                90.2%  62.4%  90.1%    21,311
+      (s,S) biết sức chứa       87.8%  48.8%  88.3%    18,724
+      Newsvendor dự báo         86.6%  57.3%  91.8%    16,551
+      Newsvendor dự báo biết sức chứa  86.5%  49.7%  90.7%    18,034
+      EOQ theo nhóm             87.5%  57.1%  89.4%    17,994
+      (s,S) theo nhóm           88.4%  60.1%  87.7%    20,900
+      Newsvendor theo nhóm      88.6%  63.2%  89.8%    20,301
+      EOQ (cùng mức PV)         91.8%  54.0%  88.0%    22,085
+      (s,S) (cùng mức PV)       92.1%  57.9%  85.2%    25,293
+      (s,S) biết sức chứa (cùng mức PV)  92.3%  49.1%  90.7%    18,770
+      EOQ theo nhóm (cùng mức PV)  92.3%  55.7%  90.3%    20,051
+      (s,S) theo nhóm (cùng mức PV)  93.4%  61.7%  89.6%    23,893
+      Newsvendor (cùng mức PV)  93.3%  61.3%  89.1%    24,182
+      Newsvendor dự báo (cùng mức PV)  91.9%  61.0%  91.9%    17,132
+      Newsvendor theo nhóm (cùng mức PV)  93.0%  62.2%  90.1%    23,716
+      Newsvendor dự báo biết sức chứa (cùng mức PV)  92.1%  57.7%  94.0%    16,236
+    Cầu ×4.0:                   trước  trong    sau   CP/ngày
+      IPPO                      91.6%  53.5%  93.7%    24,020
+      EOQ                       90.7%  45.5%  86.7%    31,642
+      (s,S)                     88.6%  50.1%  84.8%    33,157
+      Newsvendor                90.2%  52.6%  88.2%    33,400
+      (s,S) biết sức chứa       87.8%  38.4%  87.9%    28,483
+      Newsvendor dự báo         86.6%  48.2%  90.7%    25,864
+      Newsvendor dự báo biết sức chứa  86.5%  39.2%  90.2%    27,764
+      EOQ theo nhóm             87.5%  47.5%  88.1%    27,534
+      (s,S) theo nhóm           88.4%  50.3%  85.0%    32,833
+      Newsvendor theo nhóm      88.6%  53.5%  88.3%    32,170
+      EOQ (cùng mức PV)         91.8%  44.7%  85.8%    32,473
+      (s,S) (cùng mức PV)       92.1%  49.6%  83.2%    37,150
+      (s,S) biết sức chứa (cùng mức PV)  92.3%  38.7%  90.2%    28,486
+      EOQ theo nhóm (cùng mức PV)  92.3%  46.0%  88.4%    30,219
+      (s,S) theo nhóm (cùng mức PV)  93.4%  52.6%  87.9%    35,967
+      Newsvendor (cùng mức PV)  93.3%  51.9%  87.3%    36,460
+      Newsvendor dự báo (cùng mức PV)  91.9%  50.3%  87.4%    27,701
+      Newsvendor theo nhóm (cùng mức PV)  93.0%  52.7%  88.3%    35,986
+      Newsvendor dự báo biết sức chứa (cùng mức PV)  92.1%  46.1%  92.7%    25,502
+
+  c) Độ nhạy đơn giá (36 bộ đơn giá lưu kho / thiếu hàng / đặt hàng):
+    vs EOQ                       IPPO rẻ hơn ở 36/36 bộ  (Δ từ -25.7% đến -13.2%)
+    vs (s,S)                     IPPO rẻ hơn ở 26/36 bộ  (Δ từ -22.8% đến +8.1%)
+    vs Newsvendor                IPPO rẻ hơn ở 24/36 bộ  (Δ từ -18.3% đến +10.8%)
+    vs (s,S) biết sức chứa       IPPO rẻ hơn ở 21/36 bộ  (Δ từ -23.8% đến +12.2%)
+    vs Newsvendor dự báo         IPPO rẻ hơn ở 19/36 bộ  (Δ từ -23.7% đến +34.4%)
+    vs Newsvendor dự báo biết sức chứaIPPO rẻ hơn ở 19/36 bộ  (Δ từ -24.9% đến +35.4%)
+    vs EOQ theo nhóm             IPPO rẻ hơn ở 24/36 bộ  (Δ từ -23.9% đến +9.2%)
+    vs (s,S) theo nhóm           IPPO rẻ hơn ở 18/36 bộ  (Δ từ -23.2% đến +12.3%)
+    vs Newsvendor theo nhóm      IPPO rẻ hơn ở 21/36 bộ  (Δ từ -23.5% đến +18.1%)
+    vs EOQ (cùng mức PV)         IPPO rẻ hơn ở 36/36 bộ  (Δ từ -31.4% đến -12.8%)
+    vs (s,S) (cùng mức PV)       IPPO rẻ hơn ở 36/36 bộ  (Δ từ -19.4% đến -9.4%)
+    vs (s,S) biết sức chứa (cùng mức PV)IPPO rẻ hơn ở 36/36 bộ  (Δ từ -13.7% đến -2.9%)
+    vs EOQ theo nhóm (cùng mức PV)IPPO rẻ hơn ở 36/36 bộ  (Δ từ -14.6% đến -5.5%)
+    vs (s,S) theo nhóm (cùng mức PV)IPPO rẻ hơn ở 36/36 bộ  (Δ từ -12.4% đến -3.8%)
+    vs Newsvendor (cùng mức PV)  IPPO rẻ hơn ở 36/36 bộ  (Δ từ -16.0% đến -3.1%)
+    vs Newsvendor dự báo (cùng mức PV)IPPO rẻ hơn ở 12/36 bộ  (Δ từ -8.4% đến +12.6%)
+    vs Newsvendor theo nhóm (cùng mức PV)IPPO rẻ hơn ở 36/36 bộ  (Δ từ -14.3% đến -3.4%)
+    vs Newsvendor dự báo biết sức chứa (cùng mức PV)IPPO rẻ hơn ở  9/36 bộ  (Δ từ -8.0% đến +12.4%)
+
+  d) Đường đánh đổi chi phí - mức phục vụ: Δ% của từng điểm IPPO so với đường biên baseline tại cùng fill (— = ngoài đường biên):
+    main_s42             fill 90.6%  EOQ -24.4  (s,S) -13.3  (s,S)-K -8.6  EOQ-N -9.4  (s,S)-N -7.3  NV -8.0  NV-DB +4.3  NV-N -8.2  NV-DB-K +4.9
+    main_s1              fill 91.3%  EOQ —  (s,S) -12.6  (s,S)-K -9.3  EOQ-N -15.3  (s,S)-N -9.6  NV -10.0  NV-DB +3.8  NV-N -10.0  NV-DB-K +4.7
+    main_s2              fill 90.9%  EOQ —  (s,S) -13.7  (s,S)-K -10.6  EOQ-N -11.0  (s,S)-N -8.4  NV -9.3  NV-DB +3.3  NV-N -9.6  NV-DB-K +4.0
+    forecast_safety_s42  fill 87.1%  EOQ -17.6  (s,S) -9.8  (s,S)-K -8.9  EOQ-N -6.5  (s,S)-N -7.5  NV -7.6  NV-DB +0.3  NV-N -7.6  NV-DB-K +0.2
+    forecast_safety_s1   fill 87.3%  EOQ -17.8  (s,S) -10.2  (s,S)-K -9.2  EOQ-N -6.5  (s,S)-N -7.9  NV -7.8  NV-DB +0.2  NV-N -7.8  NV-DB-K +0.2
+    forecast_safety_s2   fill 85.6%  EOQ -16.7  (s,S) -9.2  (s,S)-K -8.5  EOQ-N -6.0  (s,S)-N -6.4  NV -6.9  NV-DB -0.0  NV-N -7.4  NV-DB-K -0.1
+    abl_ref              fill 91.4%  EOQ —  (s,S) -7.8  (s,S)-K -4.4  EOQ-N -12.0  (s,S)-N -5.4  NV -5.3  NV-DB +9.2  NV-N -5.6  NV-DB-K +10.1
+    penalty05_trial      fill 87.8%  EOQ -14.8  (s,S) -5.6  (s,S)-K -4.2  EOQ-N -0.4  (s,S)-N -2.6  NV -2.3  NV-DB +6.6  NV-N -2.4  NV-DB-K +6.6
+    penalty10_trial      fill 89.7%  EOQ -14.6  (s,S) -9.2  (s,S)-K -4.1  EOQ-N -3.1  (s,S)-N -2.1  NV -2.1  NV-DB +8.9  NV-N -2.8  NV-DB-K +9.2
+    penalty20_trial      fill 90.6%  EOQ -20.4  (s,S) -11.4  (s,S)-K -6.1  EOQ-N -7.2  (s,S)-N -5.1  NV -5.8  NV-DB +6.6  NV-N -5.9  NV-DB-K +7.2
+    penalty60_trial      fill 89.5%  EOQ +68.4  (s,S) +79.2  (s,S)-K +87.5  EOQ-N +91.4  (s,S)-N +92.3  NV +92.5  NV-DB +113.5  NV-N +90.7  NV-DB-K +114.1
+    penalty100_trial     fill 89.0%  EOQ +332.9  (s,S) +370.8  (s,S)-K +379.0  EOQ-N +402.7  (s,S)-N +397.4  NV +398.2  NV-DB +448.9  NV-N +393.7  NV-DB-K +450.0
+    pen05_3k             fill 89.1%  EOQ -16.3  (s,S) -9.1  (s,S)-K -7.2  EOQ-N -3.1  (s,S)-N -3.9  NV -3.8  NV-DB +6.1  NV-N -4.8  NV-DB-K +6.0
+    pen10_3k             fill 89.4%  EOQ -16.8  (s,S) -10.9  (s,S)-K -7.4  EOQ-N -4.9  (s,S)-N -4.8  NV -4.8  NV-DB +5.5  NV-N -5.6  NV-DB-K +5.8
+    pen20_3k             fill 90.7%  EOQ -26.2  (s,S) -13.7  (s,S)-K -9.3  EOQ-N -10.0  (s,S)-N -7.9  NV -8.6  NV-DB +3.6  NV-N -8.9  NV-DB-K +4.3
+    pen60_3k             fill 92.4%  EOQ —  (s,S) -3.4  (s,S)-K +2.3  EOQ-N —  (s,S)-N -9.3  NV -0.4  NV-DB +18.5  NV-N -9.2  NV-DB-K +18.1
+    pen100_3k            fill 88.7%  EOQ +327.1  (s,S) +367.8  (s,S)-K +376.1  EOQ-N +398.4  (s,S)-N +391.2  NV +392.7  NV-DB +441.2  NV-N +388.6  NV-DB-K +441.9
+
+  e) Ablation khác (1.000 tập, seed 42, so với abl_ref):
+  Lần chạy       Thay đổi so với abl_ref                           Tổng CP   Fill  Δ abl_ref   Δ (s,S)  Hội tụ
+  abl_ref        Mốc ablation: cấu hình chính, 1.000 tập         2,183,787  91.4%          —     +4.4*  còn giảm (-3.4%)
+  abl_reward_cu  Phạt mức phục vụ kiểu cũ (tỷ lệ theo cầu trun   2,129,529  90.8%      -2.5*     +1.8*  đi ngang (-0.4%)
+  abl_trunk      Actor và Critic dùng chung thân mạng, tắt chu   2,471,782  85.7%     +13.2*    +18.2*  [!] 20% cuối không đạt 85%
+  abl_nocal      Bỏ đặc trưng lịch                               2,149,459  91.1%      -1.6*     +2.8*  đi ngang (+0.5%)
+  abl_nowh       Bỏ tín hiệu cấp kho (mức đầy kho, tỷ trọng củ   5,273,773  91.2%    +141.5*   +152.1*  [!] 20% cuối không đạt 85%
+  abl_event      Thêm đặc trưng sự kiện sắp tới                  2,166,864  90.9%      -0.8*     +3.6*  còn giảm (-7.4%)
+  abl_warm       Khởi tạo lịch sử cầu bằng dữ liệu thật          2,064,993  90.8%      -5.4*     -1.1*  đi ngang (-0.9%) †
+  Chỉ 1 seed: chênh lệch nhỏ hơn mức dao động giữa seed của abl_ref (Câu 3) chưa đủ để kết luận.
+  † Môi trường đánh giá khác abl_ref (baseline cũng đổi) → đọc thêm cột Δ (s,S) cùng môi trường.
+
+====================================================================================================
+7. HUẤN LUYỆN - MỌI LẦN CHẠY
+====================================================================================================
+  Lần chạy               Tập  Phút Chọn tập     CP val Fill val Đạt 85%  Hội tụ                      Entropy    EV
+  main_s42             10000   280     3775  1,576,207    90.2%      75  đi ngang (+1.6%)              0.128  0.84
+  main_s1              10000   243     4950  1,595,003    90.8%      50  đi ngang (+0.2%)              0.127  0.83
+  main_s2              10000   219     5250  1,570,263    90.4%      50  đi ngang (+1.3%)              0.126  0.84
+  forecast_safety_s42  10000   477       50  1,460,705    87.3%      25  đi ngang (+2.5%)              0.580  0.90
+  forecast_safety_s1   10000   473       25  1,470,802    87.1%      25  đi ngang (+2.0%)              0.543  0.90
+  forecast_safety_s2   10000   486       25  1,456,437    85.6%      25  đi ngang (+2.7%)              0.586  0.90
+  abl_ref               1000    22     1000  1,698,112    90.7%      75  còn giảm (-3.4%)              0.193  0.72
+  abl_ref_s1            1000    22     1000  1,675,227    90.5%      50  còn giảm (-4.2%)              0.193  0.73
+  abl_ref_s2            1000    22     1000  1,698,317    90.9%      50  còn giảm (-5.2%)              0.207  0.72
+  abl_global            1000    22      225  5,701,769    85.7%     225  [!] 20% cuối không đạt 85%    0.739  0.96
+  abl_global_s1         1000    22        —          —        —    chưa  [!] val chưa đạt 85%          0.706  0.93
+  abl_global_s2         1000    22        —          —        —    chưa  [!] val chưa đạt 85%          0.596  0.87
+  abl_q3                1000    22      125  6,279,436    87.5%     100  [!] 20% cuối không đạt 85%    0.475  1.00
+  abl_q3_s1             1000    22      975  4,145,524    88.5%      50  còn giảm (-10.1%)             0.372  1.00
+  abl_q3_s2             1000    22     1000  4,140,459    88.7%      50  còn giảm (-9.5%)              0.413  1.00
+  abl_critic_wh         1000    24      725  1,624,789    90.4%      75  đi ngang (+0.3%)              0.168  0.84
+  abl_critic_wh_s1      1000    25     1000  1,616,948    89.8%      50  đi ngang (-0.5%)              0.159  0.84
+  abl_critic_wh_s2      1000    24     1000  1,631,424    90.2%      50  đi ngang (-0.8%)              0.175  0.84
+  abl_event             1000    22      975  1,690,153    90.2%      75  còn giảm (-7.4%)              0.198  0.70
+  abl_lagrange          1000    21       50  7,727,657    86.4%      50  [!] 20% cuối không đạt 85%    0.407  0.99
+  abl_lagrange_s1       1000    21       50  6,347,575    85.2%      50  [!] 20% cuối không đạt 85%    0.364  0.98
+  abl_lagrange_s2       1000    21       50  6,335,692    87.5%      50  [!] 20% cuối không đạt 85%    0.414  0.98
+  abl_nocal             1000    33      725  1,716,818    90.6%      75  đi ngang (+0.5%)              0.173  0.71
+  abl_nowh              1000    24       75  3,917,999    90.1%      75  [!] 20% cuối không đạt 85%    0.396  0.91
+  abl_nowh_s1           1000    21       50  2,806,862    86.7%      50  [!] 20% cuối không đạt 85%    0.396  0.90
+  abl_nowh_s2           1000    21       75  4,399,882    89.9%      75  [!] 20% cuối không đạt 85%    0.386  0.91
+  abl_reward_cu         1000    22      975  1,638,807    90.2%      75  đi ngang (-0.4%)              0.164  0.78
+  abl_trunk             1000    34      275  1,880,187    85.2%     275  [!] 20% cuối không đạt 85%    0.309  0.77
+  abl_warm              1000    22      950  1,617,700    89.9%      75  đi ngang (-0.9%)              0.174  0.77
+  holdout               1000    30      675  1,417,869    90.0%      75  đi ngang (+1.5%)              0.170  0.76
+  penalty05_trial       1000    46      525  1,569,535    86.9%     100  đi ngang (+2.5%)              0.148  0.78
+  penalty100_trial      1000    44       50  7,661,152    89.0%      50  [!] 20% cuối không đạt 85%    0.558  0.94
+  penalty10_trial       1000    48      900  1,606,055    89.0%      75  đi ngang (-1.4%)              0.154  0.78
+  penalty20_trial       1000    46      800  1,623,937    89.8%      75  đi ngang (+0.0%)              0.159  0.77
+  penalty60_trial       1000    44       50  3,178,982    88.4%      50  [!] 20% cuối không đạt 85%    0.506  0.93
+  fav_fs_s42            2000    44      150  5,321,513    89.9%      25  đi ngang (+0.5%)              0.863  0.95
+  fav_fs_s1             2000    45      675  5,327,727    90.4%      25  đi ngang (+0.5%)              0.900  0.96
+  fav_fs_s2             2000    47      725  5,346,452    90.9%      25  đi ngang (+0.1%)              0.813  0.95
+  fav_s42               5000   111     2675  5,559,293    88.7%      50  đi ngang (+0.2%)              0.317  0.90
+  fav_s1                5000   109     2275  5,509,133    87.9%      50  đi ngang (+1.2%)              0.308  0.89
+  fav_s2                5000   173     2200  5,474,525    87.9%      50  đi ngang (+1.0%)              0.299  0.90
+  cap4_fs_s42           2000    33       50  1,518,119    86.1%      25  đi ngang (+6.7%)              0.715  0.87
+  cap4_fs_s1            2000    33       75  1,535,953    86.5%      25  đi ngang (+5.8%)              0.651  0.87
+  cap4_fs_s2            2000    33       75  1,537,732    85.5%      50  đi ngang (+7.2%)              0.724  0.87
+  cap4_s42              5000    79     4975  2,230,411    89.0%     100  còn giảm (-11.8%)             0.241  0.84
+  cap4_s1               5000    79     4900  2,707,189    88.4%      75  còn giảm (-11.6%)             0.290  0.86
+  cap4_s2               5000    79     4000  2,213,174    88.8%      75  đi ngang (+0.0%)              0.226  0.83
+  cap8_fs_s42           2000    33       25  1,457,867    87.8%      25  đi ngang (+1.5%)              0.669  0.88
+  cap8_fs_s1            2000    33       75  1,461,700    87.7%      25  đi ngang (+1.0%)              0.688  0.88
+  cap8_fs_s2            2000    32       75  1,458,948    87.6%      25  đi ngang (+1.2%)              0.696  0.87
+  cap8_s42              5000    79     4125  1,536,761    91.0%      75  đi ngang (-0.3%)              0.137  0.82
+  cap8_s1               5000    96     1600  1,535,119    89.7%      50  đi ngang (+1.6%)              0.129  0.80
+  cap8_s2               5000   105     2550  1,531,139    89.9%      50  đi ngang (+0.3%)              0.126  0.81
+  pen05_3k              3000    63     1875  1,560,169    88.5%     100  đi ngang (+0.4%)              0.127  0.84
+  pen100_3k             3000    47       50  7,456,489    88.9%      50  [!] 20% cuối không đạt 85%    0.414  0.93
+  pen10_3k              3000    92     1250  1,545,054    88.9%      75  đi ngang (+2.0%)              0.135  0.83
+  pen20_3k              3000    54     1650  1,578,315    90.1%      75  đi ngang (+1.1%)              0.141  0.80
+  pen60_3k              3000    48     2950  1,882,633    91.6%      50  còn giảm (-24.2%)             0.264  0.75
+  _thu_fav                20     0        —          —        —    chưa  [!] val chưa đạt 85%          1.612  0.06
+  Chọn tập = mô hình được giữ lại (CP val thấp nhất trong các lần đánh giá val đạt fill ≥ 85%).
+  Hội tụ = CP val tốt nhất ở 20% số tập cuối so với trước đó (giảm > 2% = còn giảm).
+  Phút = phiên train cuối; Entropy, EV (explained variance) = TB 100 tập cuối.
+  abl_event: 46 chiều quan sát, 300 cặp (mô hình chính: 44 chiều, 300 cặp)
+  abl_lagrange: 45 chiều quan sát, 300 cặp (mô hình chính: 44 chiều, 300 cặp)
+  abl_lagrange_s1: 45 chiều quan sát, 300 cặp (mô hình chính: 44 chiều, 300 cặp)
+  abl_lagrange_s2: 45 chiều quan sát, 300 cặp (mô hình chính: 44 chiều, 300 cặp)
+  forecast_safety_s1: 46 chiều quan sát, 300 cặp (mô hình chính: 44 chiều, 300 cặp)
+  forecast_safety_s2: 46 chiều quan sát, 300 cặp (mô hình chính: 44 chiều, 300 cặp)
+  forecast_safety_s42: 46 chiều quan sát, 300 cặp (mô hình chính: 44 chiều, 300 cặp)
+  holdout: 44 chiều quan sát, 240 cặp (mô hình chính: 44 chiều, 300 cặp)
+  cap4_fs_s1: 46 chiều quan sát, 300 cặp (mô hình chính: 44 chiều, 300 cặp)
+  cap4_fs_s2: 46 chiều quan sát, 300 cặp (mô hình chính: 44 chiều, 300 cặp)
+  cap4_fs_s42: 46 chiều quan sát, 300 cặp (mô hình chính: 44 chiều, 300 cặp)
+  cap8_fs_s1: 46 chiều quan sát, 300 cặp (mô hình chính: 44 chiều, 300 cặp)
+  cap8_fs_s2: 46 chiều quan sát, 300 cặp (mô hình chính: 44 chiều, 300 cặp)
+  cap8_fs_s42: 46 chiều quan sát, 300 cặp (mô hình chính: 44 chiều, 300 cặp)
+  fav_fs_s1: 46 chiều quan sát, 300 cặp (mô hình chính: 44 chiều, 300 cặp)
+  fav_fs_s2: 46 chiều quan sát, 300 cặp (mô hình chính: 44 chiều, 300 cặp)
+  fav_fs_s42: 46 chiều quan sát, 300 cặp (mô hình chính: 44 chiều, 300 cặp)
+
+====================================================================================================
+8. ĐỢT CẢI TIẾN 12/2026 - ĐIỂM MẠNH KHI HỆ THỐNG BỊ XÁO TRỘN HOẶC RÀNG BUỘC
+====================================================================================================
+
+  a) Sốc cầu và đứt gãy chuỗi cung ứng (T1, T4)
+
+  PS-IPPO (3 seed: 42, 1, 2) - trong sự cố: fill, Δ% chi phí/ngày so với đối chứng (TB các seed; ngoặc = số seed IPPO rẻ hơn); sau sự cố: fill 28 ngày:
+    Sự cố                        Fill  NV-DB        NV-DB-K          NV-DB        (s,S)-K       NV-DB=PV     NV-DB-K=PV  Fill sau
+    Cầu ×1,5                    84.3%  76.7%    -10.9 (3/3)     -8.6 (3/3)    -14.7 (3/3)     -5.3 (3/3)     -4.1 (3/3)     93.3%
+    Cầu ×0,5                    98.1%  96.4%    +41.6 (0/3)    +41.6 (0/3)    +35.7 (0/3)    +16.4 (0/3)    +15.8 (0/3)     90.8%
+    Cầu ×2,0                    76.4%  69.5%    -13.6 (3/3)     -8.3 (3/3)    -17.7 (3/3)     -6.4 (3/3)     -4.4 (3/3)     93.8%
+    Cầu ×3,0                    63.1%  57.3%    -14.2 (3/3)     -6.5 (3/3)    -17.3 (3/3)    -10.3 (3/3)     -4.6 (3/3)     94.1%
+    Cầu ×4,0                    53.4%  48.2%    -11.9 (3/3)     -5.4 (3/3)    -14.1 (3/3)    -12.3 (3/3)     -4.1 (3/3)     93.9%
+    Giao thiếu 50% (28 ngày)    84.2%  76.9%    -10.4 (3/3)     -9.9 (3/3)    -10.3 (3/3)     -4.2 (3/3)     -4.4 (3/3)     92.5%
+    Ngừng giao 7 ngày           28.3%  18.0%     -8.4 (3/3)     -8.4 (3/3)     -4.5 (3/3)     -4.2 (3/3)     -4.1 (3/3)     94.1%
+    Ngừng giao 14 ngày          15.1%   9.4%     -3.6 (3/3)     -3.7 (3/3)     -1.8 (3/3)     -1.8 (3/3)     -1.7 (3/3)     94.6%
+
+  PS-IPPO + dự báo (3 seed: 42, 1, 2) - trong sự cố: fill, Δ% chi phí/ngày so với đối chứng (TB các seed; ngoặc = số seed IPPO rẻ hơn); sau sự cố: fill 28 ngày:
+    Sự cố                        Fill  NV-DB        NV-DB-K          NV-DB        (s,S)-K       NV-DB=PV     NV-DB-K=PV  Fill sau
+    Cầu ×1,5                    77.9%  76.7%     -4.0 (3/3)     -1.5 (3/3)     -8.1 (3/3)     -0.2 (1/3)     -2.8 (3/3)     90.8%
+    Cầu ×0,5                    96.8%  96.4%     +2.7 (0/3)     +2.7 (0/3)     -1.6 (2/3)     -0.7 (2/3)     -2.0 (3/3)     82.6%
+    Cầu ×2,0                    70.9%  69.5%     -7.2 (3/3)     -1.6 (3/3)    -11.6 (3/3)     -0.2 (2/3)     -6.4 (3/3)     92.2%
+    Cầu ×3,0                    58.6%  57.3%     -8.4 (3/3)     -0.2 (2/3)    -11.8 (3/3)     +0.1 (1/3)     -8.4 (3/3)     92.5%
+    Cầu ×4,0                    49.1%  48.2%     -5.9 (3/3)     +1.0 (0/3)     -8.3 (3/3)     +0.6 (1/3)     -6.1 (3/3)     91.4%
+    Giao thiếu 50% (28 ngày)    78.2%  76.9%     -2.4 (3/3)     -1.9 (3/3)     -2.3 (3/3)     -0.4 (2/3)     -0.7 (3/3)     87.1%
+    Ngừng giao 7 ngày           18.7%  18.0%     -0.5 (3/3)     -0.5 (3/3)     +3.7 (0/3)     +0.4 (1/3)     +0.6 (0/3)     87.4%
+    Ngừng giao 14 ngày           9.7%   9.4%     -0.1 (1/3)     -0.2 (2/3)     +1.8 (0/3)     +0.2 (1/3)     +0.4 (0/3)     88.8%
+
+  Cùng mức PV (=PV) lấy theo đúng seed của mô hình (same_service_<tag>.json).
+
+  b) Nguồn cung chung, 3 seed, không huấn luyện lại (T1)
+
+  tight PS-IPPO           3 seed, CP 2,181,226, fill 87.8%
+      NV-DB-K +4.2% (đắt hơn (3/3 seed))
+      NV-DB +3.8% (đắt hơn (3/3 seed))
+      (s,S)-K -5.2% (rẻ hơn (3/3 seed))
+  tight PS-IPPO + dự báo  3 seed, CP 2,055,533, fill 82.7%
+      NV-DB-K -1.8% (rẻ hơn (3/3 seed))
+      NV-DB -2.1% (rẻ hơn (3/3 seed))
+      (s,S)-K -10.7% (rẻ hơn (3/3 seed))
+  mild  PS-IPPO           3 seed, CP 2,101,782, fill 89.7%
+      NV-DB-K +6.4% (đắt hơn (3/3 seed))
+      NV-DB +6.4% (đắt hơn (3/3 seed))
+      (s,S)-K -1.9% (rẻ hơn (3/3 seed))
+  mild  PS-IPPO + dự báo  3 seed, CP 1,967,924, fill 84.7%
+      NV-DB-K -0.4% (rẻ hơn (3/3 seed))
+      NV-DB -0.4% (rẻ hơn (3/3 seed))
+      (s,S)-K -8.1% (rẻ hơn (3/3 seed))
+
+  b2) Sức chứa, thời gian giao hàng, mức nhu cầu - bản kết hợp dự báo (T1)
+
+  PS-IPPO + dự báo (seed 42), 10 lần đánh giá/kịch bản, Δ% so với đối chứng:
+    Kịch bản                  IPPO CP   Fill    (s,S)  (s,S)-N      EOQ    EOQ-N       NV     NV-N  (s,S)-K    NV-DB  NV-DB-K
+    Gốc                     1,898,340  87.1%    -9.2*    -7.3*   -24.1*    -8.5*    -8.0*    -6.1*    -6.8*    +0.5*    +0.3 
+    Sức chứa 4 ngày         1,953,297  86.4%   -13.5*   -10.3*   -31.5*   -10.5*   -10.0*    -6.7*    -7.0*    +1.4*    +1.1*
+    Sức chứa 6 ngày         1,889,278  87.2%    -7.3*    -6.0*   -20.3*    -7.8*    -7.3*    -6.0*    -6.6*    +0.2     +0.2 
+    Lead time luôn 3 ngày   2,057,645  77.9%    -7.6~    -6.5~   -24.1~   -14.6~    -4.6~    -4.3~    -7.8~    -2.2~    -2.6~
+    Lead time 2–3 ngày      1,962,288  82.5%    -8.8*    -7.5*   -23.0*   -10.5*    -6.7*    -5.7*    -8.1*    -0.7*    -1.2*
+    Nhu cầu +20%            2,270,004  84.3%   -10.9*    -8.7*   -24.2*    -8.9*    -8.9*    -6.5*    -6.7*    +0.1     -0.6*
+    Nhu cầu −20%            1,600,866  89.6%    -6.2*    -4.9*   -23.5*    -8.6*    -6.3*    -4.7*    -5.5*    +1.2*    +1.1*
+    ~ = kịch bản tất định (các lần đánh giá giống hệt nhau) → không kiểm định được, chỉ đọc mức chênh.
+
+  c) Huấn luyện lại ở sức chứa 4 / 8 ngày cầu (T3), so với NV-DB-K (T2)
+
+  --- Sức chứa 4 ngày cầu, PS-IPPO (cap4) ---
+  300 cặp kho–SKU, 30 lần đánh giá/chính sách (cùng hạt giống cho mọi chính sách).
+
+  Chính sách                      Tổng CP    Lưu kho  Thiếu hàng  Đặt hàng  Tràn kho   Fill
+  PS-IPPO seed 42               2,948,461  1,488,750     472,208   206,622   780,880  89.8%
+  PS-IPPO seed 1                3,497,136  1,525,029     487,308   215,296 1,269,502  89.5%
+  PS-IPPO seed 2                2,915,319  1,482,672     482,182   211,281   739,183  89.6%
+  (s,S)                         2,425,547  1,236,965     639,819   220,060   328,703  86.2%
+  (s,S) biết sức chứa           2,201,698  1,208,999     657,989   196,484   138,226  85.8%
+  (s,S) theo nhóm               2,174,565  1,137,175     656,023   206,686   174,681  85.9%
+  EOQ                           2,851,946  1,403,054     703,446   134,751   610,696  84.9%
+  EOQ theo nhóm                 2,168,387  1,171,552     637,176   191,381   168,278  86.3%
+  Newsvendor                    2,170,891  1,122,361     650,916   251,923   145,690  86.0%
+  Newsvendor dự báo             1,928,726    920,571     697,188   275,934    35,033  85.0%
+  Newsvendor dự báo biết sức chứa  1,948,768    956,730     686,798   298,352     6,888  85.2%
+  Newsvendor theo nhóm          2,170,891  1,122,361     650,916   251,923   145,690  86.0%
+  → PS-IPPO trung bình 3 seed: 3,120,305 ± 326,765 (SD giữa seed), fill 89.7%
+
+  Δ% PS-IPPO so với         seed 42   seed 1   seed 2      TB   Kết luận
+  (s,S)                      +21.6*   +44.2*   +20.2*   +28.6   PS-IPPO đắt hơn (3/3 seed)
+  (s,S) theo nhóm            +35.6*   +60.8*   +34.1*   +43.5   PS-IPPO đắt hơn (3/3 seed)
+  EOQ                         +3.4*   +22.6*    +2.2*    +9.4   PS-IPPO đắt hơn (3/3 seed)
+  EOQ theo nhóm              +36.0*   +61.3*   +34.4*   +43.9   PS-IPPO đắt hơn (3/3 seed)
+  Newsvendor                 +35.8*   +61.1*   +34.3*   +43.7   PS-IPPO đắt hơn (3/3 seed)
+  Newsvendor theo nhóm       +35.8*   +61.1*   +34.3*   +43.7   PS-IPPO đắt hơn (3/3 seed)
+  (s,S) biết sức chứa        +33.9*   +58.8*   +32.4*   +41.7   PS-IPPO đắt hơn (3/3 seed)
+  Newsvendor dự báo          +52.9*   +81.3*   +51.2*   +61.8   PS-IPPO đắt hơn (3/3 seed)
+  Newsvendor dự báo biết sức chứa   +51.3*   +79.5*   +49.6*   +60.1   PS-IPPO đắt hơn (3/3 seed)
+  Chính sách dưới fill 85%: EOQ, Newsvendor dự báo
+
+  Cùng mức phục vụ (lưới mịn, dải ±0,2 điểm %, tham số chọn trên val) - Δ% chi phí PS-IPPO, âm = PS-IPPO rẻ hơn:
+    Seed        Fill       EOQ     (s,S)        NV   (s,S)-K     NV-DB   NV-DB-K     EOQ-N   (s,S)-N      NV-N
+    42         89.8%        —         —         —         —     +43.2~    +44.0~        —         —         — 
+    1          89.5%        —         —         —         —     +70.2~    +71.9~        —         —         — 
+    2          89.6%        —         —         —         —     +41.9~    +42.6~        —         —         — 
+    ~ = fill test lệch quá 0,2 điểm nên chi phí được nội suy trên đường biên; — = baseline không đạt mức fill này.
+
+  --- Sức chứa 4 ngày cầu, PS-IPPO + dự báo (cap4_fs) ---
+  300 cặp kho–SKU, 30 lần đánh giá/chính sách (cùng hạt giống cho mọi chính sách).
+
+  Chính sách                      Tổng CP    Lưu kho  Thiếu hàng  Đặt hàng  Tràn kho   Fill
+  PS-IPPO + dự báo seed 42      1,948,492    977,446     640,538   271,195    59,313  86.2%
+  PS-IPPO + dự báo seed 1       1,982,088  1,031,639     615,207   252,967    82,275  86.8%
+  PS-IPPO + dự báo seed 2       1,972,705  1,003,240     655,655   242,070    71,740  85.9%
+  (s,S)                         2,425,547  1,236,965     639,819   220,060   328,703  86.2%
+  (s,S) biết sức chứa           2,201,698  1,208,999     657,989   196,484   138,226  85.8%
+  (s,S) theo nhóm               2,174,565  1,137,175     656,023   206,686   174,681  85.9%
+  EOQ                           2,851,946  1,403,054     703,446   134,751   610,696  84.9%
+  EOQ theo nhóm                 2,168,387  1,171,552     637,176   191,381   168,278  86.3%
+  Newsvendor                    2,170,891  1,122,361     650,916   251,923   145,690  86.0%
+  Newsvendor dự báo             1,928,726    920,571     697,188   275,934    35,033  85.0%
+  Newsvendor dự báo biết sức chứa  1,948,768    956,730     686,798   298,352     6,888  85.2%
+  Newsvendor theo nhóm          2,170,891  1,122,361     650,916   251,923   145,690  86.0%
+  → PS-IPPO + dự báo trung bình 3 seed: 1,967,762 ± 17,335 (SD giữa seed), fill 86.3%
+
+  Δ% PS-IPPO + dự báo so với  seed 42   seed 1   seed 2      TB   Kết luận
+  (s,S)                      -19.7*   -18.3*   -18.7*   -18.9   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  (s,S) theo nhóm            -10.4*    -8.9*    -9.3*    -9.5   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  EOQ                        -31.7*   -30.5*   -30.8*   -31.0   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  EOQ theo nhóm              -10.1*    -8.6*    -9.0*    -9.3   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  Newsvendor                 -10.2*    -8.7*    -9.1*    -9.4   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  Newsvendor theo nhóm       -10.2*    -8.7*    -9.1*    -9.4   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  (s,S) biết sức chứa        -11.5*   -10.0*   -10.4*   -10.6   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  Newsvendor dự báo           +1.0*    +2.8*    +2.3*    +2.0   PS-IPPO + dự báo đắt hơn (3/3 seed)
+  Newsvendor dự báo biết sức chứa    -0.0     +1.7*    +1.2*    +1.0   PS-IPPO + dự báo đắt hơn 2/3 seed, còn lại không khác biệt
+  Chính sách dưới fill 85%: EOQ, Newsvendor dự báo
+
+  Cùng mức phục vụ (lưới mịn, dải ±0,2 điểm %, tham số chọn trên val) - Δ% chi phí PS-IPPO + dự báo, âm = PS-IPPO + dự báo rẻ hơn:
+    Seed        Fill       EOQ     (s,S)        NV   (s,S)-K     NV-DB   NV-DB-K     EOQ-N   (s,S)-N      NV-N
+    42         86.2%        —     -18.4~    -10.7~    -12.9~     +0.3      +0.9~        —     -13.6~    -12.5~
+    1          86.8%        —     -21.3     -10.5~    -16.6      +1.5~     +2.7~        —     -13.1~    -13.3~
+    2          85.9%        —     -15.8~     -9.0~    -10.1~     +1.9      +2.2~    -17.4     -12.0~    -10.0~
+    ~ = fill test lệch quá 0,2 điểm nên chi phí được nội suy trên đường biên; — = baseline không đạt mức fill này.
+
+  QUY TẮC QUYẾT ĐỊNH (T3): PS-IPPO + dự báo rẻ hơn NV-DB-K có ý nghĩa ở 0/3 seed → không đạt: viết “dự báo vẫn đủ khi kho chật”
+
+  --- Sức chứa 8 ngày cầu, PS-IPPO (cap8) ---
+  300 cặp kho–SKU, 30 lần đánh giá/chính sách (cùng hạt giống cho mọi chính sách).
+
+  Chính sách                      Tổng CP    Lưu kho  Thiếu hàng  Đặt hàng  Tràn kho   Fill
+  PS-IPPO seed 42               2,025,898  1,457,636     399,598   168,652        13  91.4%
+  PS-IPPO seed 1                2,030,560  1,392,283     463,789   174,483         5  90.0%
+  PS-IPPO seed 2                2,024,762  1,393,398     453,484   177,879         0  90.2%
+  (s,S)                         2,024,539  1,271,741     604,337   148,005       456  87.0%
+  (s,S) biết sức chứa           2,022,724  1,258,342     612,252   152,130         0  86.8%
+  (s,S) theo nhóm               1,983,586  1,166,576     623,215   193,770        25  86.6%
+  EOQ                           2,283,011  1,791,723     357,549   108,513    25,226  92.3%
+  EOQ theo nhóm                 1,999,166  1,231,162     622,550   145,330       123  86.6%
+  Newsvendor                    2,031,375  1,221,224     568,777   241,286        88  87.8%
+  Newsvendor dự báo             1,888,293    942,530     672,388   273,376         0  85.5%
+  Newsvendor dự báo biết sức chứa  1,888,292    942,529     672,388   273,376         0  85.5%
+  Newsvendor theo nhóm          2,023,703  1,116,307     667,407   239,989         0  85.6%
+  → PS-IPPO trung bình 3 seed: 2,027,073 ± 3,072 (SD giữa seed), fill 90.5%
+
+  Δ% PS-IPPO so với         seed 42   seed 1   seed 2      TB   Kết luận
+  (s,S)                       +0.1     +0.3*    +0.0     +0.1   PS-IPPO đắt hơn 1/3 seed, còn lại không khác biệt
+  (s,S) theo nhóm             +2.1*    +2.4*    +2.1*    +2.2   PS-IPPO đắt hơn (3/3 seed)
+  EOQ                        -11.3*   -11.1*   -11.3*   -11.2   PS-IPPO rẻ hơn (3/3 seed)
+  EOQ theo nhóm               +1.3*    +1.6*    +1.3*    +1.4   PS-IPPO đắt hơn (3/3 seed)
+  Newsvendor                  -0.3*    -0.0     -0.3*    -0.2   PS-IPPO rẻ hơn 2/3 seed, còn lại không khác biệt
+  Newsvendor theo nhóm        +0.1     +0.3*    +0.1     +0.2   PS-IPPO đắt hơn 1/3 seed, còn lại không khác biệt
+  (s,S) biết sức chứa         +0.2     +0.4*    +0.1     +0.2   PS-IPPO đắt hơn 1/3 seed, còn lại không khác biệt
+  Newsvendor dự báo           +7.3*    +7.5*    +7.2*    +7.3   PS-IPPO đắt hơn (3/3 seed)
+  Newsvendor dự báo biết sức chứa    +7.3*    +7.5*    +7.2*    +7.3   PS-IPPO đắt hơn (3/3 seed)
+  Chính sách dưới fill 85%: không có
+
+  Cùng mức phục vụ (lưới mịn, dải ±0,2 điểm %, tham số chọn trên val) - Δ% chi phí PS-IPPO, âm = PS-IPPO rẻ hơn:
+    Seed        Fill       EOQ     (s,S)        NV   (s,S)-K     NV-DB   NV-DB-K     EOQ-N   (s,S)-N      NV-N
+    42         91.4%     -9.8~     -5.7      -4.4      -5.4      +4.4~     +4.4~     -3.1      -2.5~     -4.2~
+    1          90.0%     -8.0      -2.9      -1.9~     -2.7      +6.3~     +6.3~     -0.1      -0.6~     -2.0~
+    2          90.2%     -8.9~     -3.7      -2.8      -3.7      +5.7~     +5.7~     -0.4      -1.1~     -2.6~
+    ~ = fill test lệch quá 0,2 điểm nên chi phí được nội suy trên đường biên; — = baseline không đạt mức fill này.
+
+  --- Sức chứa 8 ngày cầu, PS-IPPO + dự báo (cap8_fs) ---
+  300 cặp kho–SKU, 30 lần đánh giá/chính sách (cùng hạt giống cho mọi chính sách).
+
+  Chính sách                      Tổng CP    Lưu kho  Thiếu hàng  Đặt hàng  Tràn kho   Fill
+  PS-IPPO + dự báo seed 42      1,887,363  1,041,367     568,058   277,938         0  87.8%
+  PS-IPPO + dự báo seed 1       1,896,989  1,069,994     573,517   253,478         0  87.6%
+  PS-IPPO + dự báo seed 2       1,909,953  1,104,786     569,824   235,344         0  87.7%
+  (s,S)                         2,024,539  1,271,741     604,337   148,005       456  87.0%
+  (s,S) biết sức chứa           2,022,724  1,258,342     612,252   152,130         0  86.8%
+  (s,S) theo nhóm               1,983,586  1,166,576     623,215   193,770        25  86.6%
+  EOQ                           2,283,011  1,791,723     357,549   108,513    25,226  92.3%
+  EOQ theo nhóm                 1,999,166  1,231,162     622,550   145,330       123  86.6%
+  Newsvendor                    2,031,375  1,221,224     568,777   241,286        88  87.8%
+  Newsvendor dự báo             1,888,293    942,530     672,388   273,376         0  85.5%
+  Newsvendor dự báo biết sức chứa  1,888,292    942,529     672,388   273,376         0  85.5%
+  Newsvendor theo nhóm          2,023,703  1,116,307     667,407   239,989         0  85.6%
+  → PS-IPPO + dự báo trung bình 3 seed: 1,898,102 ± 11,336 (SD giữa seed), fill 87.7%
+
+  Δ% PS-IPPO + dự báo so với  seed 42   seed 1   seed 2      TB   Kết luận
+  (s,S)                       -6.8*    -6.3*    -5.7*    -6.2   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  (s,S) theo nhóm             -4.9*    -4.4*    -3.7*    -4.3   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  EOQ                        -17.3*   -16.9*   -16.3*   -16.9   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  EOQ theo nhóm               -5.6*    -5.1*    -4.5*    -5.1   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  Newsvendor                  -7.1*    -6.6*    -6.0*    -6.6   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  Newsvendor theo nhóm        -6.7*    -6.3*    -5.6*    -6.2   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  (s,S) biết sức chứa         -6.7*    -6.2*    -5.6*    -6.2   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  Newsvendor dự báo           -0.0     +0.5*    +1.1*    +0.5   PS-IPPO + dự báo đắt hơn 2/3 seed, còn lại không khác biệt
+  Newsvendor dự báo biết sức chứa    -0.0     +0.5*    +1.1*    +0.5   PS-IPPO + dự báo đắt hơn 2/3 seed, còn lại không khác biệt
+  Chính sách dưới fill 85%: không có
+
+  Cùng mức phục vụ (lưới mịn, dải ±0,2 điểm %, tham số chọn trên val) - Δ% chi phí PS-IPPO + dự báo, âm = PS-IPPO + dự báo rẻ hơn:
+    Seed        Fill       EOQ     (s,S)        NV   (s,S)-K     NV-DB   NV-DB-K     EOQ-N   (s,S)-N      NV-N
+    42         87.8%    -13.2~     -7.7~     -7.1~     -7.7~     +0.0      +0.0      -4.9~     -5.6      -7.1~
+    1          87.6%    -12.7~     -7.2~     -6.6~     -7.2~     +0.6      +0.6      -4.3~     -5.1      -6.5~
+    2          87.7%    -12.1~     -6.6~     -6.0~     -6.6~     +1.2~     +1.2~     -3.7~     -4.4      -6.0 
+    ~ = fill test lệch quá 0,2 điểm nên chi phí được nội suy trên đường biên; — = baseline không đạt mức fill này.
+
+
+  d) Hệ số an toàn đã học (T6)
+
+  cap4_fs_s1: z TB 0.07; phương sai z giữa các cặp 10%; 20% ngày z lệch z TB của cặp > 0,1
+    z theo mức đầy kho     < 50% 0.07  50–70% 0.07  70–85% 0.07  ≥ 85% 0.06
+    z theo bất định dự báo Q1 (thấp) 0.12  Q2 0.06  Q3 0.05  Q4 (cao) 0.04
+    z theo nhóm cầu        Rất thấp (<0,5) 0.04  Thấp (0,5-2) 0.05  Trung bình (2-10) 0.09  Cao (>=10) 0.28
+    z theo sự kiện 7 ngày tới  Có sự kiện 0.07  Không 0.07
+    PS-IPPO kết hợp dự báo    CP   1,982,088  fill 86.8%  cặp đạt 85% 22%
+    z cố định theo cặp        CP   1,939,632  fill 86.6%  cặp đạt 85% 21%
+    Newsvendor dự báo         CP   1,928,726  fill 85.0%  cặp đạt 85% 17%
+    theo_trang_thai_vs_co_dinh_theo_cap     +2.19%* (p = 2.1e-23)
+    co_dinh_theo_cap_vs_nv_du_bao           +0.57%* (p = 1.3e-08)
+    theo_trang_thai_vs_nv_du_bao            +2.77%* (p = 1.4e-24)
+
+  cap4_fs_s2: z TB 0.08; phương sai z giữa các cặp 2%; 40% ngày z lệch z TB của cặp > 0,1
+    z theo mức đầy kho     < 50% 0.07  50–70% 0.08  70–85% 0.11  ≥ 85% 0.11
+    z theo bất định dự báo Q1 (thấp) 0.09  Q2 0.10  Q3 0.09  Q4 (cao) 0.06
+    z theo nhóm cầu        Rất thấp (<0,5) 0.07  Thấp (0,5-2) 0.09  Trung bình (2-10) 0.09  Cao (>=10) 0.10
+    z theo sự kiện 7 ngày tới  Có sự kiện 0.09  Không 0.08
+    PS-IPPO kết hợp dự báo    CP   1,972,705  fill 85.9%  cặp đạt 85% 28%
+    z cố định theo cặp        CP   1,936,122  fill 85.9%  cặp đạt 85% 23%
+    Newsvendor dự báo         CP   1,928,726  fill 85.0%  cặp đạt 85% 17%
+    theo_trang_thai_vs_co_dinh_theo_cap     +1.89%* (p = 9.8e-21)
+    co_dinh_theo_cap_vs_nv_du_bao           +0.38%* (p = 3.6e-09)
+    theo_trang_thai_vs_nv_du_bao            +2.28%* (p = 4.9e-24)
+
+  cap4_fs_s42: z TB 0.08; phương sai z giữa các cặp 8%; 31% ngày z lệch z TB của cặp > 0,1
+    z theo mức đầy kho     < 50% 0.07  50–70% 0.08  70–85% 0.09  ≥ 85% 0.09
+    z theo bất định dự báo Q1 (thấp) 0.11  Q2 0.09  Q3 0.06  Q4 (cao) 0.04
+    z theo nhóm cầu        Rất thấp (<0,5) 0.05  Thấp (0,5-2) 0.07  Trung bình (2-10) 0.10  Cao (>=10) 0.15
+    z theo sự kiện 7 ngày tới  Có sự kiện 0.08  Không 0.08
+    PS-IPPO kết hợp dự báo    CP   1,948,492  fill 86.2%  cặp đạt 85% 24%
+    z cố định theo cặp        CP   1,938,080  fill 86.1%  cặp đạt 85% 23%
+    Newsvendor dự báo         CP   1,928,726  fill 85.0%  cặp đạt 85% 17%
+    theo_trang_thai_vs_co_dinh_theo_cap     +0.54%* (p = 8.8e-13)
+    co_dinh_theo_cap_vs_nv_du_bao           +0.49%* (p = 2.9e-09)
+    theo_trang_thai_vs_nv_du_bao            +1.02%* (p = 1.2e-16)
+
+  cap8_fs_s1: z TB 0.05; phương sai z giữa các cặp 14%; 12% ngày z lệch z TB của cặp > 0,1
+    z theo mức đầy kho     < 50% 0.05  50–70% 0.04  70–85% 0.03
+    z theo bất định dự báo Q1 (thấp) 0.09  Q2 0.04  Q3 0.03  Q4 (cao) 0.02
+    z theo nhóm cầu        Rất thấp (<0,5) 0.03  Thấp (0,5-2) 0.03  Trung bình (2-10) 0.06  Cao (>=10) 0.26
+    z theo sự kiện 7 ngày tới  Có sự kiện 0.05  Không 0.05
+    PS-IPPO kết hợp dự báo    CP   1,896,989  fill 87.6%  cặp đạt 85% 26%
+    z cố định theo cặp        CP   1,885,316  fill 87.1%  cặp đạt 85% 24%
+    Newsvendor dự báo         CP   1,888,293  fill 85.5%  cặp đạt 85% 20%
+    theo_trang_thai_vs_co_dinh_theo_cap     +0.62%* (p = 1.2e-14)
+    co_dinh_theo_cap_vs_nv_du_bao           -0.16%* (p = 2.1e-02)
+    theo_trang_thai_vs_nv_du_bao            +0.46%* (p = 6.9e-07)
+
+  cap8_fs_s2: z TB 0.10; phương sai z giữa các cặp 3%; 51% ngày z lệch z TB của cặp > 0,1
+    z theo mức đầy kho     < 50% 0.10  50–70% 0.11  70–85% 0.09  ≥ 85% 0.04
+    z theo bất định dự báo Q1 (thấp) 0.12  Q2 0.11  Q3 0.10  Q4 (cao) 0.06
+    z theo nhóm cầu        Rất thấp (<0,5) 0.07  Thấp (0,5-2) 0.10  Trung bình (2-10) 0.12  Cao (>=10) 0.20
+    z theo sự kiện 7 ngày tới  Có sự kiện 0.10  Không 0.10
+    PS-IPPO kết hợp dự báo    CP   1,909,953  fill 87.7%  cặp đạt 85% 38%
+    z cố định theo cặp        CP   1,884,361  fill 87.2%  cặp đạt 85% 29%
+    Newsvendor dự báo         CP   1,888,293  fill 85.5%  cặp đạt 85% 20%
+    theo_trang_thai_vs_co_dinh_theo_cap     +1.36%* (p = 3.3e-19)
+    co_dinh_theo_cap_vs_nv_du_bao           -0.21%* (p = 8.2e-04)
+    theo_trang_thai_vs_nv_du_bao            +1.15%* (p = 1.8e-16)
+
+  cap8_fs_s42: z TB 0.20; phương sai z giữa các cặp 1%; 0% ngày z lệch z TB của cặp > 0,1
+    z theo mức đầy kho     < 50% 0.20  50–70% 0.20  70–85% 0.20
+    z theo bất định dự báo Q1 (thấp) 0.20  Q2 0.20  Q3 0.20  Q4 (cao) 0.20
+    z theo nhóm cầu        Rất thấp (<0,5) 0.20  Thấp (0,5-2) 0.20  Trung bình (2-10) 0.20  Cao (>=10) 0.20
+    z theo sự kiện 7 ngày tới  Có sự kiện 0.20  Không 0.20
+    PS-IPPO kết hợp dự báo    CP   1,887,363  fill 87.8%  cặp đạt 85% 41%
+    z cố định theo cặp        CP   1,886,422  fill 87.8%  cặp đạt 85% 41%
+    Newsvendor dự báo         CP   1,888,293  fill 85.5%  cặp đạt 85% 20%
+    theo_trang_thai_vs_co_dinh_theo_cap     +0.05%* (p = 3.7e-03)
+    co_dinh_theo_cap_vs_nv_du_bao           -0.10%  (p = 6.4e-02)
+    theo_trang_thai_vs_nv_du_bao            -0.05%  (p = 3.1e-01)
+
+  fav_fs_s1: z TB 0.16; phương sai z giữa các cặp 31%; 46% ngày z lệch z TB của cặp > 0,1
+    z theo mức đầy kho     < 50% 0.14  50–70% 0.18  70–85% 0.21  ≥ 85% 0.19
+    z theo bất định dự báo Q1 (thấp) 0.19  Q2 0.16  Q3 0.15  Q4 (cao) 0.13
+    z theo nhóm cầu        Rất thấp (<0,5) 0.01  Thấp (0,5-2) 0.05  Trung bình (2-10) 0.19  Cao (>=10) 0.23
+    z theo sự kiện 7 ngày tới  Có sự kiện 0.17  Không 0.16
+    z quanh sốc thật           Trước sự cố 0.12  Trong sự cố 0.16  Sau sự cố 0.15
+    PS-IPPO kết hợp dự báo    CP   7,617,229  fill 90.1%  cặp đạt 85% 79%
+    z cố định theo cặp        CP   7,707,407  fill 90.1%  cặp đạt 85% 80%
+    Newsvendor dự báo         CP   7,568,323  fill 89.2%  cặp đạt 85% 73%
+    theo_trang_thai_vs_co_dinh_theo_cap     -1.17%* (p = 1.2e-13)
+    co_dinh_theo_cap_vs_nv_du_bao           +1.84%* (p = 4.7e-17)
+    theo_trang_thai_vs_nv_du_bao            +0.65%* (p = 1.4e-10)
+
+  fav_fs_s2: z TB 0.19; phương sai z giữa các cặp 29%; 45% ngày z lệch z TB của cặp > 0,1
+    z theo mức đầy kho     < 50% 0.19  50–70% 0.18  70–85% 0.20  ≥ 85% 0.18
+    z theo bất định dự báo Q1 (thấp) 0.23  Q2 0.20  Q3 0.18  Q4 (cao) 0.14
+    z theo nhóm cầu        Rất thấp (<0,5) 0.01  Thấp (0,5-2) 0.06  Trung bình (2-10) 0.23  Cao (>=10) 0.27
+    z theo sự kiện 7 ngày tới  Có sự kiện 0.19  Không 0.19
+    z quanh sốc thật           Trước sự cố 0.08  Trong sự cố 0.13  Sau sự cố 0.18
+    PS-IPPO kết hợp dự báo    CP   7,644,029  fill 90.3%  cặp đạt 85% 80%
+    z cố định theo cặp        CP   7,721,636  fill 90.3%  cặp đạt 85% 80%
+    Newsvendor dự báo         CP   7,568,323  fill 89.2%  cặp đạt 85% 73%
+    theo_trang_thai_vs_co_dinh_theo_cap     -1.01%* (p = 2.9e-10)
+    co_dinh_theo_cap_vs_nv_du_bao           +2.03%* (p = 1.1e-17)
+    theo_trang_thai_vs_nv_du_bao            +1.00%* (p = 5.5e-13)
+
+  fav_fs_s42: z TB 0.07; phương sai z giữa các cặp 14%; 34% ngày z lệch z TB của cặp > 0,1
+    z theo mức đầy kho     < 50% 0.08  50–70% 0.06  70–85% 0.08  ≥ 85% 0.09
+    z theo bất định dự báo Q1 (thấp) 0.10  Q2 0.06  Q3 0.06  Q4 (cao) 0.07
+    z theo nhóm cầu        Rất thấp (<0,5) 0.00  Thấp (0,5-2) 0.02  Trung bình (2-10) 0.09  Cao (>=10) 0.11
+    z theo sự kiện 7 ngày tới  Có sự kiện 0.11  Không 0.06
+    z quanh sốc thật           Trước sự cố 0.03  Trong sự cố 0.08  Sau sự cố 0.10
+    PS-IPPO kết hợp dự báo    CP   7,579,657  fill 89.6%  cặp đạt 85% 76%
+    z cố định theo cặp        CP   7,746,794  fill 89.5%  cặp đạt 85% 76%
+    Newsvendor dự báo         CP   7,568,323  fill 89.2%  cặp đạt 85% 73%
+    theo_trang_thai_vs_co_dinh_theo_cap     -2.16%* (p = 3.7e-15)
+    co_dinh_theo_cap_vs_nv_du_bao           +2.36%* (p = 4.0e-15)
+    theo_trang_thai_vs_nv_du_bao            +0.15%* (p = 2.5e-03)
+
+  forecast_safety_s1: z TB 0.04; phương sai z giữa các cặp 15%; 12% ngày z lệch z TB của cặp > 0,1
+    z theo mức đầy kho     < 50% 0.04  50–70% 0.04  70–85% 0.03  ≥ 85% 0.02
+    z theo bất định dự báo Q1 (thấp) 0.09  Q2 0.03  Q3 0.02  Q4 (cao) 0.01
+    z theo nhóm cầu        Rất thấp (<0,5) 0.01  Thấp (0,5-2) 0.02  Trung bình (2-10) 0.07  Cao (>=10) 0.23
+    z theo sự kiện 7 ngày tới  Có sự kiện 0.04  Không 0.04
+    PS-IPPO kết hợp dự báo    CP   1,899,916  fill 87.3%  cặp đạt 85% 25%
+    z cố định theo cặp        CP   1,890,826  fill 86.9%  cặp đạt 85% 24%
+    Newsvendor dự báo         CP   1,892,876  fill 85.5%  cặp đạt 85% 20%
+    theo_trang_thai_vs_co_dinh_theo_cap     +0.48%* (p = 7.3e-11)
+    co_dinh_theo_cap_vs_nv_du_bao           -0.11%  (p = 7.8e-02)
+    theo_trang_thai_vs_nv_du_bao            +0.37%* (p = 9.1e-07)
+
+  forecast_safety_s2: z TB 0.01; phương sai z giữa các cặp 0%; 2% ngày z lệch z TB của cặp > 0,1
+    z theo mức đầy kho     < 50% 0.01  50–70% 0.01  70–85% 0.01  ≥ 85% 0.01
+    z theo bất định dự báo Q1 (thấp) 0.01  Q2 0.01  Q3 0.01  Q4 (cao) 0.01
+    z theo nhóm cầu        Rất thấp (<0,5) 0.01  Thấp (0,5-2) 0.01  Trung bình (2-10) 0.01  Cao (>=10) 0.00
+    z theo sự kiện 7 ngày tới  Có sự kiện 0.01  Không 0.01
+    PS-IPPO kết hợp dự báo    CP   1,892,538  fill 85.6%  cặp đạt 85% 21%
+    z cố định theo cặp        CP   1,892,713  fill 85.5%  cặp đạt 85% 20%
+    Newsvendor dự báo         CP   1,892,876  fill 85.5%  cặp đạt 85% 20%
+    theo_trang_thai_vs_co_dinh_theo_cap     -0.01%  (p = 3.6e-01)
+    co_dinh_theo_cap_vs_nv_du_bao           -0.01%  (p = 2.5e-01)
+    theo_trang_thai_vs_nv_du_bao            -0.02%* (p = 1.6e-02)
+
+  forecast_safety_s42: z TB 0.10; phương sai z giữa các cặp 5%; 41% ngày z lệch z TB của cặp > 0,1
+    z theo mức đầy kho     < 50% 0.10  50–70% 0.11  70–85% 0.12  ≥ 85% 0.12
+    z theo bất định dự báo Q1 (thấp) 0.13  Q2 0.12  Q3 0.10  Q4 (cao) 0.08
+    z theo nhóm cầu        Rất thấp (<0,5) 0.09  Thấp (0,5-2) 0.10  Trung bình (2-10) 0.12  Cao (>=10) 0.16
+    z theo sự kiện 7 ngày tới  Có sự kiện 0.10  Không 0.11
+    PS-IPPO kết hợp dự báo    CP   1,900,096  fill 87.1%  cặp đạt 85% 31%
+    z cố định theo cặp        CP   1,891,987  fill 87.0%  cặp đạt 85% 30%
+    Newsvendor dự báo         CP   1,892,876  fill 85.5%  cặp đạt 85% 20%
+    theo_trang_thai_vs_co_dinh_theo_cap     +0.43%* (p = 2.0e-12)
+    co_dinh_theo_cap_vs_nv_du_bao           -0.05%  (p = 3.1e-01)
+    theo_trang_thai_vs_nv_du_bao            +0.38%* (p = 4.3e-07)
+
+
+  e) Ablation 3 seed: bỏ tín hiệu kho, Lagrange theo cặp, Critic theo kho (H4, H1, H3)
+
+  Lần chạy       seed     Tổng CP   Fill  Cặp ≥85%  Fill P10  Δ abl_ref
+  abl_ref          42   2,183,787  91.4%       72%     72.0%          —
+  abl_ref           1   2,149,861  91.2%       71%     72.0%          —
+  abl_ref           2   2,179,541  91.4%       73%     72.6%          —
+
+  abl_nowh         42   5,273,773  91.2%       68%     62.1%    +141.5*
+  abl_nowh          1   3,857,628  88.0%       34%     50.6%     +79.4*
+  abl_nowh          2   5,901,437  90.8%       67%     62.8%    +170.8*
+  → Bỏ tín hiệu cấp kho (mức đầy kho, tỷ trọng của cặp trong kho): TB +130.6% so với abl_ref; abl_ref rẻ hơn có ý nghĩa ở 3/3 seed
+
+  abl_lagrange     42  10,567,734  87.4%       53%     40.0%    +383.9*
+  abl_lagrange      1   8,647,468  86.5%       50%     39.3%    +302.2*
+  abl_lagrange      2   8,709,341  88.4%       58%     47.5%    +299.6*
+  → Ràng buộc mức phục vụ theo từng cặp bằng nhân tử Lagrange (PID): TB +328.6% so với abl_ref; abl_ref rẻ hơn có ý nghĩa ở 3/3 seed
+
+  abl_critic_wh    42   2,083,281  91.1%       74%     72.2%      -4.6*
+  abl_critic_wh     1   2,090,786  90.5%       72%     71.4%      -2.7*
+  abl_critic_wh     2   2,118,473  91.0%       73%     71.5%      -2.8*
+  → Critic nhận ngữ cảnh cả kho (30 SKU): TB -3.4% so với abl_ref; abl_ref rẻ hơn có ý nghĩa ở 0/3 seed
+
+  Cặp ≥85% = tỷ lệ cặp kho–SKU có fill ≥ 85%; Fill P10 = fill của cặp ở phân vị 10 (cặp kém nhất).
+
+  f) Đường biên chi phí - mức phục vụ của IPPO (T5, pen*_3k): xem mục 6d.
+
+====================================================================================================
+9. BỘ DỮ LIỆU ĐỐI CHỨNG FAVORITA (ECUADOR) - CÙNG MÔI TRƯỜNG, SIÊU THAM SỐ VÀ GIAO THỨC
+====================================================================================================
+  10 cửa hàng × 30 SKU, 1688 ngày từ 2013-01-01; train [0, 820), val [820, 1186), test [1186, 1688) có động đất 16/04/2016.
+
+  Dự báo LightGBM trên test (RMSSE dự báo / seasonal naive):  Rất thấp (<0,5) 2.817/3.549  Thấp (0,5-2) 1.219/1.565  Trung bình (2-10) 0.982/1.303  Cao (>=10) 0.824/1.077  Toàn bộ 1.174/1.525
+
+  --- PS-IPPO (fav) ---
+  300 cặp kho–SKU, 30 lần đánh giá/chính sách (cùng hạt giống cho mọi chính sách).
+
+  Chính sách                      Tổng CP    Lưu kho  Thiếu hàng  Đặt hàng  Tràn kho   Fill
+  PS-IPPO seed 42               7,705,554  4,659,364   2,591,498   343,894   110,798  88.9%
+  PS-IPPO seed 1                7,580,683  4,488,867   2,671,478   364,014    56,324  88.6%
+  PS-IPPO seed 2                7,539,554  4,414,164   2,711,950   366,331    47,109  88.4%
+  (s,S)                         9,991,227  4,971,203   3,904,551   363,948   751,525  83.3%
+  (s,S) biết sức chứa           9,697,065  5,734,219   3,515,180   394,277    53,390  85.0%
+  (s,S) theo nhóm               9,739,851  4,934,202   3,811,922   331,572   662,154  83.7%
+  EOQ                          14,708,166  6,181,867   7,195,255   242,728 1,088,316  69.2%
+  EOQ theo nhóm                14,289,006  5,925,969   7,170,769   290,341   901,927  69.3%
+  Newsvendor                    9,237,385  4,684,651   3,763,011   377,019   412,704  83.9%
+  Newsvendor dự báo             7,568,323  4,476,337   2,529,526   372,130   190,330  89.2%
+  Newsvendor dự báo biết sức chứa  7,567,090  4,491,308   2,575,805   375,420   124,557  89.0%
+  Newsvendor theo nhóm          9,259,883  4,722,349   3,729,307   378,645   429,582  84.1%
+  → PS-IPPO trung bình 3 seed: 7,608,597 ± 86,449 (SD giữa seed), fill 88.6%
+
+  Δ% PS-IPPO so với         seed 42   seed 1   seed 2      TB   Kết luận
+  (s,S)                      -22.9*   -24.1*   -24.5*   -23.8   PS-IPPO rẻ hơn (3/3 seed)
+  (s,S) theo nhóm            -20.9*   -22.2*   -22.6*   -21.9   PS-IPPO rẻ hơn (3/3 seed)
+  EOQ                        -47.6*   -48.5*   -48.7*   -48.3   PS-IPPO rẻ hơn (3/3 seed)
+  EOQ theo nhóm              -46.1*   -46.9*   -47.2*   -46.8   PS-IPPO rẻ hơn (3/3 seed)
+  Newsvendor                 -16.6*   -17.9*   -18.4*   -17.6   PS-IPPO rẻ hơn (3/3 seed)
+  Newsvendor theo nhóm       -16.8*   -18.1*   -18.6*   -17.8   PS-IPPO rẻ hơn (3/3 seed)
+  (s,S) biết sức chứa        -20.5*   -21.8*   -22.2*   -21.5   PS-IPPO rẻ hơn (3/3 seed)
+  Newsvendor dự báo           +1.8*    +0.2     -0.4     +0.5   PS-IPPO đắt hơn 1/3 seed, còn lại không khác biệt
+  Newsvendor dự báo biết sức chứa    +1.8*    +0.2     -0.4*    +0.5   PS-IPPO không nhất quán (rẻ hơn 1, đắt hơn 1 seed)
+  Chính sách dưới fill 85%: (s,S), (s,S) biết sức chứa, (s,S) theo nhóm, EOQ, EOQ theo nhóm, Newsvendor, Newsvendor theo nhóm
+
+  Cùng mức phục vụ (lưới mịn, dải ±0,2 điểm %, tham số chọn trên val) - Δ% chi phí PS-IPPO, âm = PS-IPPO rẻ hơn:
+    Seed        Fill       EOQ     (s,S)        NV   (s,S)-K     NV-DB   NV-DB-K     EOQ-N   (s,S)-N      NV-N
+    42         88.9%        —     -29.4~    -18.7~        —      +1.8~        —         —     -29.7~    -21.1~
+    1          88.6%        —     -30.6~    -20.0~    -36.4~     +0.7~        —         —     -29.7~    -22.1~
+    2          88.4%        —     -31.0~    -20.4~    -34.9~     +0.3~        —         —     -29.9~    -22.4~
+    ~ = fill test lệch quá 0,2 điểm nên chi phí được nội suy trên đường biên; — = baseline không đạt mức fill này.
+
+  --- PS-IPPO + dự báo (fav_fs) ---
+  300 cặp kho–SKU, 30 lần đánh giá/chính sách (cùng hạt giống cho mọi chính sách).
+
+  Chính sách                      Tổng CP    Lưu kho  Thiếu hàng  Đặt hàng  Tràn kho   Fill
+  PS-IPPO + dự báo seed 42      7,579,657  4,564,580   2,431,835   373,406   209,835  89.6%
+  PS-IPPO + dự báo seed 1       7,617,229  4,679,270   2,316,650   371,677   249,632  90.1%
+  PS-IPPO + dự báo seed 2       7,644,029  4,759,861   2,256,681   372,178   255,308  90.3%
+  (s,S)                         9,991,227  4,971,203   3,904,551   363,948   751,525  83.3%
+  (s,S) biết sức chứa           9,697,065  5,734,219   3,515,180   394,277    53,390  85.0%
+  (s,S) theo nhóm               9,739,851  4,934,202   3,811,922   331,572   662,154  83.7%
+  EOQ                          14,708,166  6,181,867   7,195,255   242,728 1,088,316  69.2%
+  EOQ theo nhóm                14,289,006  5,925,969   7,170,769   290,341   901,927  69.3%
+  Newsvendor                    9,237,385  4,684,651   3,763,011   377,019   412,704  83.9%
+  Newsvendor dự báo             7,568,323  4,476,337   2,529,526   372,130   190,330  89.2%
+  Newsvendor dự báo biết sức chứa  7,567,090  4,491,308   2,575,805   375,420   124,557  89.0%
+  Newsvendor theo nhóm          9,259,883  4,722,349   3,729,307   378,645   429,582  84.1%
+  → PS-IPPO + dự báo trung bình 3 seed: 7,613,638 ± 32,335 (SD giữa seed), fill 90.0%
+
+  Δ% PS-IPPO + dự báo so với  seed 42   seed 1   seed 2      TB   Kết luận
+  (s,S)                      -24.1*   -23.8*   -23.5*   -23.8   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  (s,S) theo nhóm            -22.2*   -21.8*   -21.5*   -21.8   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  EOQ                        -48.5*   -48.2*   -48.0*   -48.2   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  EOQ theo nhóm              -47.0*   -46.7*   -46.5*   -46.7   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  Newsvendor                 -17.9*   -17.5*   -17.2*   -17.6   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  Newsvendor theo nhóm       -18.1*   -17.7*   -17.5*   -17.8   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  (s,S) biết sức chứa        -21.8*   -21.4*   -21.2*   -21.5   PS-IPPO + dự báo rẻ hơn (3/3 seed)
+  Newsvendor dự báo           +0.1*    +0.6*    +1.0*    +0.6   PS-IPPO + dự báo đắt hơn (3/3 seed)
+  Newsvendor dự báo biết sức chứa    +0.2     +0.7*    +1.0*    +0.6   PS-IPPO + dự báo đắt hơn 2/3 seed, còn lại không khác biệt
+  Chính sách dưới fill 85%: (s,S), (s,S) biết sức chứa, (s,S) theo nhóm, EOQ, EOQ theo nhóm, Newsvendor, Newsvendor theo nhóm
+
+  Cùng mức phục vụ (lưới mịn, dải ±0,2 điểm %, tham số chọn trên val) - Δ% chi phí PS-IPPO + dự báo, âm = PS-IPPO + dự báo rẻ hơn:
+    Seed        Fill       EOQ     (s,S)        NV   (s,S)-K     NV-DB   NV-DB-K     EOQ-N   (s,S)-N      NV-N
+    42         89.6%        —     -33.8~    -23.0~        —      -0.9~        —         —     -36.4~    -25.7~
+    1          90.1%        —     -37.3~    -25.9~        —      -1.0      -0.8~        —     -38.8~    -26.7~
+    2          90.3%        —     -40.3~    -27.7~        —      -1.5~     -0.7         —     -39.8~    -28.8~
+    ~ = fill test lệch quá 0,2 điểm nên chi phí được nội suy trên đường biên; — = baseline không đạt mức fill này.
+
+  Sự cố trên Favorita (sốc thật = động đất Manabi, cầu không bị sửa; sốc nhân tạo / đứt gãy từ ngày val_day + 200):
+
+  PS-IPPO (3 seed: 42, 1, 2) - trong sự cố: fill, Δ% chi phí/ngày so với đối chứng (TB các seed; ngoặc = số seed IPPO rẻ hơn); sau sự cố: fill 28 ngày:
+    Sự cố                        Fill  NV-DB        NV-DB-K          NV-DB        (s,S)-K       NV-DB=PV  Fill sau
+    Sốc thật (28 ngày)          86.4%  87.1%     +6.5 (0/3)     +6.5 (0/3)     -4.6 (3/3)     +5.2 (0/3)     90.6%
+    Cầu ×1,5                    83.6%  84.0%     +2.1 (0/3)     +0.8 (1/3)     -1.5 (2/3)     -0.4 (2/3)     89.1%
+    Cầu ×0,5                    96.8%  93.9%    +13.9 (0/3)    +13.9 (0/3)     +6.0 (0/3)    +15.2 (0/3)     85.8%
+    Cầu ×2,0                    77.0%  77.2%     -0.5 (2/3)     -1.4 (2/3)     -8.6 (3/3)     -2.7 (3/3)     89.9%
+    Cầu ×3,0                    65.8%  65.2%     -4.9 (3/3)     -3.3 (3/3)    -14.0 (3/3)     -3.4 (3/3)     90.3%
+    Cầu ×4,0                    57.2%  55.8%     -6.5 (3/3)     -4.2 (3/3)    -14.0 (3/3)     -4.4 (3/3)     89.9%
+    Giao thiếu 50% (28 ngày)    78.6%  81.5%     +7.5 (0/3)     +7.5 (0/3)    +11.1 (0/3)     +5.8 (0/3)     89.0%
+    Ngừng giao 7 ngày           19.0%  18.4%     -0.1 (1/3)     -0.1 (1/3)     -2.0 (3/3)     -0.9 (2/3)     95.2%
+    Ngừng giao 14 ngày          10.1%   9.7%     +0.1 (1/3)     +0.1 (1/3)     -1.0 (3/3)     -0.3 (1/3)     95.6%
+
+  PS-IPPO + dự báo (3 seed: 42, 1, 2) - trong sự cố: fill, Δ% chi phí/ngày so với đối chứng (TB các seed; ngoặc = số seed IPPO rẻ hơn); sau sự cố: fill 28 ngày:
+    Sự cố                        Fill  NV-DB        NV-DB-K          NV-DB        (s,S)-K       NV-DB=PV     NV-DB-K=PV  Fill sau
+    Sốc thật (28 ngày)          87.8%  87.1%     +0.5 (0/3)     +0.5 (0/3)     -9.9 (3/3)     +0.7 (0/3)     +0.6 (0/2)     92.1%
+    Cầu ×1,5                    85.0%  84.0%     +0.3 (0/3)     -0.9 (3/3)     -3.1 (3/3)     +0.9 (0/3)     +3.0 (0/2)     90.7%
+    Cầu ×0,5                    95.4%  93.9%     +2.5 (0/3)     +2.5 (0/3)     -4.6 (3/3)     +0.0 (1/3)     -0.5 (1/2)     85.1%
+    Cầu ×2,0                    78.1%  77.2%     +0.1 (1/3)     -0.8 (3/3)     -8.0 (3/3)     +0.2 (1/3)     +2.5 (0/2)     91.3%
+    Cầu ×3,0                    66.1%  65.2%     -1.6 (3/3)     -0.0 (2/3)    -11.0 (3/3)     -0.2 (2/3)     -0.5 (2/2)     91.0%
+    Cầu ×4,0                    56.7%  55.8%     -2.0 (3/3)     +0.4 (0/3)     -9.9 (3/3)     -0.2 (2/3)     -1.1 (2/2)     90.1%
+    Giao thiếu 50% (28 ngày)    83.0%  81.5%     -2.5 (3/3)     -2.5 (3/3)     +0.8 (0/3)     -0.1 (1/3)     +0.5 (0/2)     88.9%
+    Ngừng giao 7 ngày           20.1%  18.4%     -1.6 (3/3)     -1.6 (3/3)     -3.4 (3/3)     -0.1 (2/3)     -0.1 (1/2)     91.7%
+    Ngừng giao 14 ngày          10.6%   9.7%     -0.7 (3/3)     -0.7 (3/3)     -1.8 (3/3)     -0.0 (2/3)     -0.0 (1/2)     92.9%
+
+  Cùng mức PV (=PV) lấy theo đúng seed của mô hình (same_service_<tag>.json).
+
+  Giải thích hành vi quanh động đất (chính sách phản ứng bằng tồn kho / lượng đặt thế nào):
+
+  PS-IPPO (3 seed), 28 ngày sau sự cố; trước sự cố = 15 ngày cuối trước đó trong miền test:
+    Chính sách                 Fill trước  trong    sau  Δ tồn kho trong  Δ đặt trong  Δ tồn kho sau
+    IPPO                            83.0%  86.4%  90.6%            -5.2%        -6.1%         -13.5%
+    NV-DB-K                         89.1%  87.1%  91.0%            +3.3%        -9.1%          -4.1%
+    NV-DB                           89.1%  87.1%  91.0%            +3.3%        -9.1%          -4.1%
+    (s,S)-K                         83.0%  89.1%  93.7%           +21.0%        +0.6%         +13.1%
+    NV-DB=PV                        88.6%  86.1%  90.2%            +1.0%        -9.5%          -6.0%
+    (s,S)                           77.6%  85.0%  86.9%           +23.1%        +7.7%          +4.3%
+    NV                              76.7%  83.5%  87.4%           +30.2%        +8.4%         +18.8%
+
+  PS-IPPO + dự báo (3 seed), 28 ngày sau sự cố; trước sự cố = 15 ngày cuối trước đó trong miền test:
+    Chính sách                 Fill trước  trong    sau  Δ tồn kho trong  Δ đặt trong  Δ tồn kho sau
+    IPPO                            89.2%  87.8%  92.1%            +8.1%        -9.3%          +0.1%
+    NV-DB-K                         89.1%  87.1%  91.0%            +3.3%        -9.1%          -4.1%
+    NV-DB                           89.1%  87.1%  91.0%            +3.3%        -9.1%          -4.1%
+    (s,S)-K                         83.0%  89.1%  93.7%           +21.0%        +0.6%         +13.1%
+    NV-DB=PV                        90.1%  88.4%  92.4%            +6.3%        -9.4%          -1.5%
+    NV-DB-K=PV                      90.5%  88.7%  92.7%            +6.8%        -9.8%          -0.8%
+    (s,S)                           77.6%  85.0%  86.9%           +23.1%        +7.7%          +4.3%
+    NV                              76.7%  83.5%  87.4%           +30.2%        +8.4%         +18.8%
+
+  Δ = thay đổi so với trước sự cố (tồn kho cuối ngày, lượng đặt mỗi ngày). Hình: soc_that_<tag>.png.
+
+  Hành vi đặt hàng và mức dùng trạng thái, PS-IPPO seed 42 (policy_behavior_fav.json):
+
+  Chính sách                 ρ(tồn, đặt)  Mức đặt max  Tràn kho  Cặp sát 85%
+  IPPO                             -0.13         2.0%      1.4%         9.3%
+  (s,S)=PV                         +0.01         5.3%     15.1%        14.3%
+  ρ < 0: càng nhiều ngày tồn kho càng đặt ít. Cặp sát 85% = cặp có fill trong [85%, 88%) (dấu hiệu lách phạt).
+  Xáo trộn từng nhóm trạng thái của IPPO (nhóm làm chi phí tăng nhiều = được dùng nhiều):
+    Đặc trưng quy mô                    chi phí +163.9%   fill  -0.4 điểm
+    Tồn kho & vị thế tồn kho            chi phí  +92.3%   fill -15.3 điểm
+    Lịch sử nhu cầu 7 ngày              chi phí  +68.5%   fill -14.6 điểm
+    Tỷ lệ đáp ứng 30 ngày               chi phí  +15.1%   fill  -1.4 điểm
+    Lịch (thứ, SNAP, sự kiện, tháng)    chi phí  +10.1%   fill  -1.2 điểm
+    Hàng đang về                        chi phí   +6.6%   fill  -0.9 điểm
+    Tín hiệu giá                        chi phí   -0.2%   fill  -0.1 điểm
+    Tín hiệu cấp kho                    chi phí   -0.5%   fill  -0.3 điểm
+
+  Hệ số an toàn đã học trên Favorita (z theo trạng thái, quanh động đất): mục 8d, dòng fav_fs_s*.
+
+====================================================================================================
+PHỤ LỤC - CHI TIẾT KIỂM ĐỊNH THEO CẶP (30 lần đánh giá)
+====================================================================================================
+  mô hình chính:
+  Seed  So với                      Δ%                Δ tuyệt đối [CI 95%]     p (t)     p (W)     d_z   rẻ hơn
+  42    (s,S)                    -1.87          -39,169 [-43,933; -34,404]   1.7e-16   1.9e-09   -3.07    30/30
+  42    (s,S) theo nhóm          +0.18               +3,614 [-576; +7,803]   8.8e-02   1.3e-01   +0.32    13/30
+  42    EOQ                     -17.91       -447,701 [-453,346; -442,057]   1.9e-44   1.9e-09  -29.62    30/30
+  42    EOQ theo nhóm            -1.07          -22,249 [-25,936; -18,561]   4.6e-13   3.7e-09   -2.25    29/30
+  42    Newsvendor               -0.47            -9,694 [-13,232; -6,157]   4.7e-06   9.2e-06   -1.02    25/30
+  42    Newsvendor theo nhóm     +1.51          +30,614 [+27,191; +34,036]   1.8e-17   1.9e-09   +3.34     0/30
+  42    (s,S) biết sức chứa      +0.63           +12,843 [+8,176; +17,509]   4.4e-06   4.4e-06   +1.03     6/30
+  42    Newsvendor dự báo        +8.43       +159,620 [+155,559; +163,681]   1.2e-35   1.9e-09  +14.68     0/30
+  42    Newsvendor dự báo biết sức chứa   +8.21       +155,725 [+151,563; +159,887]   5.2e-35   1.9e-09  +13.97     0/30
+  1     (s,S)                    -0.99          -20,620 [-26,238; -15,002]   2.8e-08   1.3e-07   -1.37    27/30
+  1     (s,S) theo nhóm          +1.08          +22,162 [+16,989; +27,335]   1.2e-09   2.6e-08   +1.60     2/30
+  1     EOQ                     -17.16       -429,153 [-435,304; -423,002]   7.7e-43   1.9e-09  -26.05    30/30
+  1     EOQ theo nhóm            -0.18             -3,700 [-8,477; +1,076]   1.2e-01   1.2e-01   -0.29    16/30
+  1     Newsvendor               +0.43            +8,854 [+3,764; +13,944]   1.3e-03   2.2e-03   +0.65     8/30
+  1     Newsvendor theo nhóm     +2.43          +49,162 [+43,957; +54,367]   4.2e-18   1.9e-09   +3.53     0/30
+  1     (s,S) biết sức chứa      +1.54          +31,391 [+25,514; +37,268]   8.6e-12   9.3e-09   +1.99     2/30
+  1     Newsvendor dự báo        +9.41       +178,169 [+173,040; +183,297]   4.4e-34   1.9e-09  +12.97     0/30
+  1     Newsvendor dự báo biết sức chứa   +9.19       +174,274 [+169,013; +179,534]   1.7e-33   1.9e-09  +12.37     0/30
+  2     (s,S)                    -2.34          -48,879 [-53,608; -44,151]   3.6e-19   1.9e-09   -3.86    30/30
+  2     (s,S) theo nhóm          -0.30            -6,097 [-10,161; -2,033]   4.6e-03   4.0e-03   -0.56    23/30
+  2     EOQ                     -18.30       -457,412 [-462,166; -452,657]   7.0e-47   1.9e-09  -35.92    30/30
+  2     EOQ theo nhóm            -1.54          -31,959 [-35,659; -28,259]   4.6e-17   1.9e-09   -3.23    30/30
+  2     Newsvendor               -0.94          -19,405 [-23,103; -15,707]   1.3e-11   1.9e-09   -1.96    30/30
+  2     Newsvendor theo nhóm     +1.03          +20,903 [+16,977; +24,829]   9.2e-12   9.3e-09   +1.99     2/30
+  2     (s,S) biết sức chứa      +0.15             +3,132 [-1,228; +7,492]   1.5e-01   1.5e-01   +0.27    12/30
+  2     Newsvendor dự báo        +7.92       +149,910 [+146,083; +153,736]   1.4e-35   1.9e-09  +14.63     0/30
+  2     Newsvendor dự báo biết sức chứa   +7.70       +146,015 [+142,151; +149,878]   3.9e-35   1.9e-09  +14.11     0/30
+
+  PS-IPPO + dự báo:
+  Seed  So với                      Δ%                Δ tuyệt đối [CI 95%]     p (t)     p (W)     d_z   rẻ hơn
+  42    (s,S)                    -9.16       -191,569 [-194,436; -188,703]   2.7e-42   1.9e-09  -24.96    30/30
+  42    (s,S) theo nhóm          -7.26       -148,787 [-151,111; -146,463]   9.3e-42   1.9e-09  -23.90    30/30
+  42    EOQ                     -24.00       -600,102 [-605,159; -595,045]   1.6e-49   1.9e-09  -44.31    30/30
+  42    EOQ theo nhóm            -8.42       -174,649 [-177,733; -171,565]   3.2e-40   1.9e-09  -21.15    30/30
+  42    Newsvendor               -7.86       -162,095 [-165,050; -159,140]   8.1e-40   1.9e-09  -20.48    30/30
+  42    Newsvendor theo nhóm     -6.02       -121,787 [-124,892; -118,682]   1.3e-35   1.9e-09  -14.65    30/30
+  42    (s,S) biết sức chứa      -6.84       -139,558 [-142,022; -137,094]   3.2e-40   1.9e-09  -21.15    30/30
+  42    Newsvendor dự báo        +0.38             +7,220 [+4,941; +9,499]   4.3e-07   4.7e-07   +1.18     2/30
+  42    Newsvendor dự báo biết sức chứa   +0.18               +3,325 [+957; +5,693]   7.6e-03   6.2e-03   +0.52     9/30
+  1     (s,S)                    -9.17       -191,748 [-194,542; -188,955]   1.2e-42   1.9e-09  -25.63    30/30
+  1     (s,S) theo nhóm          -7.27       -148,966 [-151,301; -146,632]   1.0e-41   1.9e-09  -23.83    30/30
+  1     EOQ                     -24.01       -600,281 [-604,956; -595,606]   1.6e-50   1.9e-09  -47.95    30/30
+  1     EOQ theo nhóm            -8.43       -174,829 [-177,849; -171,808]   1.7e-40   1.9e-09  -21.62    30/30
+  1     Newsvendor               -7.87       -162,274 [-165,377; -159,171]   3.2e-39   1.9e-09  -19.53    30/30
+  1     Newsvendor theo nhóm     -6.03       -121,966 [-125,080; -118,852]   1.4e-35   1.9e-09  -14.62    30/30
+  1     (s,S) biết sức chứa      -6.85       -139,737 [-142,312; -137,163]   1.1e-39   1.9e-09  -20.27    30/30
+  1     Newsvendor dự báo        +0.37             +7,041 [+4,719; +9,362]   9.1e-07   3.2e-06   +1.13     5/30
+  1     Newsvendor dự báo biết sức chứa   +0.17               +3,145 [+770; +5,521]   1.1e-02   1.6e-02   +0.49    10/30
+  2     (s,S)                    -9.52       -199,126 [-202,157; -196,096]   4.3e-42   1.9e-09  -24.54    30/30
+  2     (s,S) theo nhóm          -7.63       -156,344 [-158,835; -153,853]   1.6e-41   1.9e-09  -23.44    30/30
+  2     EOQ                     -24.30       -607,659 [-612,422; -602,896]   2.0e-50   1.9e-09  -47.64    30/30
+  2     EOQ theo nhóm            -8.78       -182,206 [-185,564; -178,849]   1.1e-39   1.9e-09  -20.26    30/30
+  2     Newsvendor               -8.23       -169,652 [-173,216; -166,087]   4.9e-38   1.9e-09  -17.77    30/30
+  2     Newsvendor theo nhóm     -6.40       -129,344 [-133,002; -125,686]   2.6e-34   1.9e-09  -13.20    30/30
+  2     (s,S) biết sức chứa      -7.21       -147,115 [-149,735; -144,496]   4.1e-40   1.9e-09  -20.97    30/30
+  2     Newsvendor dự báo        -0.02                    -337 [-607; -68]   1.6e-02   2.8e-02   -0.47    20/30
+  2     Newsvendor dự báo biết sức chứa   -0.22             -4,233 [-4,781; -3,684]   9.0e-16   1.9e-09   -2.88    30/30
+
+  Chi tiết các lần chạy khác: results/summary_<tag>.json (mục stat.per_baseline).
