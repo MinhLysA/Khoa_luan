@@ -56,6 +56,8 @@ ABLATIONS = {
     "abl_nowh":      ("configs/ablation_drop_warehouse.yaml", 42, 1000, "Bo tin hieu cap kho"),
     "abl_event":     ("configs/ablation_event_lookahead.yaml", 42, 1000, "Them dac trung su kien sap toi"),
     "abl_warm":      ("configs/ablation_warm_start.yaml", 42, 1000, "Khoi tao lich su cau bang du lieu that"),
+    "abl_cat":       ("configs/ablation_agent_unit_category.yaml", 42, 1000, "Tac tu = kho x nganh hang (30)"),
+    "abl_dept":      ("configs/ablation_agent_unit_department.yaml", 42, 1000, "Tac tu = kho x phong ban (70)"),
     "holdout":       ("configs/holdout_train.yaml", 42, 1000, "Mat hang chua gap: train 24 SKU"),
 }
 # Cau 3 lap lai tren moi hat giong: moc, phan thuong toan mang luoi, khong chuan hoa

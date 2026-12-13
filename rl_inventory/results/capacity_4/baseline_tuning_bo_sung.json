@@ -1,0 +1,13 @@
+{
+  "tune_mode": "val",
+  "muc_dv": 0.85,
+  "chon": {
+    "Newsvendor dự báo biết sức chứa": {
+      "cost": 1491198.9653359652,
+      "fill": 0.8558887794850726,
+      "feasible": true,
+      "n_feasible": 35,
+      "n_grid": 180
+    }
+  }
+}

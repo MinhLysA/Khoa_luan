@@ -28,6 +28,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from env.inventory_env import MultiWarehouseInventoryEnv
+from env.grouped_env import tao_moi_truong_tac_tu
 from agents.ppo_agent import PPOAgent, pair_groups
 from agents.rollout_buffer import RolloutBuffer
 from build_results import dinh_dang_train, ghi_ket_qua
@@ -108,6 +109,9 @@ def train():
                                           calendar_features=calendar_features,
                                           price_per_pair=price_per_pair,
                                           price_series=price_series, mode="val")
+    # env.agent_unit (mac dinh pair -> giu nguyen moi truong goc): tac tu theo nganh hang / phong ban
+    env = tao_moi_truong_tac_tu(env, env_cfg, ROOT / paths["data_dir"])
+    eval_env = tao_moi_truong_tac_tu(eval_env, env_cfg, ROOT / paths["data_dir"])
     eval_every      = int(ppo_cfg.get("eval_every_episodes", 25))
     eval_n_episodes = int(ppo_cfg.get("eval_n_episodes", 2))
 
@@ -337,6 +341,7 @@ def train():
                     "config": args.config, "seed": seed, "total_episodes": total_episodes,
                     "device": device, "obs_per_pair": int(env.obs_per_pair),
                     "n_pairs": int(env.n_pairs),
+                    "agent_unit": env_cfg.get("agent_unit", "pair"),
                 }), encoding="utf-8")
 
                 if episode_count % 10 == 0:

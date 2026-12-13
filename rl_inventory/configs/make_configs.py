@@ -109,6 +109,12 @@ def favorita(c, ket_hop_du_bao=False):
                     forecast_dir="results/favorita")
 
 
+# Tac tu theo nganh hang (10 kho x 3 nganh = 30 tac tu) / phong ban (10 x 7 = 70), thi nghiem tham do 12/2026
+ABLATIONS["ablation_agent_unit_category"] = ("Tac tu = kho x nganh hang (30 tac tu)",
+                                             lambda c: c["env"].update(agent_unit="category"))
+ABLATIONS["ablation_agent_unit_department"] = ("Tac tu = kho x phong ban (70 tac tu)",
+                                               lambda c: c["env"].update(agent_unit="department"))
+
 ABLATIONS["favorita"] = ("Bo du lieu doi chung Favorita (Ecuador)", favorita)
 ABLATIONS["favorita_fs"] = ("Favorita, PS-IPPO ket hop du bao", lambda c: favorita(c, True))
 

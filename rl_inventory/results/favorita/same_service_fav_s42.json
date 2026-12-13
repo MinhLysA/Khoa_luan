@@ -1,0 +1,156 @@
+{
+  "target_fill": 0.8891769623097976,
+  "fill_val_ippo": 0.8864787004417036,
+  "ket_qua": {
+    "IPPO": {
+      "cost": 7705554.034849346,
+      "fill": 0.8891769623097976,
+      "params": null
+    },
+    "EOQ": {
+      "cost": null,
+      "fill": 0.6923015143893411,
+      "params": {
+        "q_factor": 3.0,
+        "lead_time": 5.0
+      },
+      "noi_suy": false,
+      "khong_dat": true
+    },
+    "(s,S)": {
+      "cost": 10920022.148712246,
+      "fill": 0.8891769623097976,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 0.25,
+        "lead_time": 4.0
+      },
+      "noi_suy": true,
+      "fill_cau_hinh": 0.8897911803330751,
+      "delta_ippo_percent": -29.436461484118592
+    },
+    "Newsvendor": {
+      "cost": 9477027.495699618,
+      "fill": 0.8891769623097976,
+      "params": {
+        "cr_override": 0.3,
+        "lead_time": 5.0
+      },
+      "noi_suy": true,
+      "fill_cau_hinh": 0.8891990501729549,
+      "delta_ippo_percent": -18.69228997862581
+    },
+    "(s,S) biết sức chứa": {
+      "cost": null,
+      "fill": 0.8487348852800437,
+      "params": {
+        "service_level": 0.92,
+        "q_factor": 1.0,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      },
+      "noi_suy": false,
+      "khong_dat": true
+    },
+    "Newsvendor dự báo": {
+      "cost": 7566286.795989256,
+      "fill": 0.8891769623097976,
+      "params": {
+        "cr_override": 0.46,
+        "lead_time": 3.0
+      },
+      "noi_suy": true,
+      "fill_cau_hinh": 0.8854411103551391,
+      "delta_ippo_percent": 1.8406286017853768
+    },
+    "Newsvendor dự báo biết sức chứa": {
+      "cost": null,
+      "fill": 0.8980351442299842,
+      "params": {
+        "cr_override": 0.56,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      },
+      "noi_suy": false,
+      "khong_dat": true
+    },
+    "EOQ theo nhóm": {
+      "cost": null,
+      "fill": 0.6911945951788919,
+      "params": {
+        "0": {
+          "q_factor": 1.0,
+          "lead_time": 6.0
+        },
+        "1": {
+          "q_factor": 1.5,
+          "lead_time": 6.0
+        },
+        "2": {
+          "q_factor": 2.0,
+          "lead_time": 5.5
+        },
+        "3": {
+          "q_factor": 3.0,
+          "lead_time": 4.5
+        }
+      },
+      "noi_suy": false,
+      "khong_dat": true
+    },
+    "(s,S) theo nhóm": {
+      "cost": 10967047.437608685,
+      "fill": 0.8891769623097976,
+      "params": {
+        "0": {
+          "service_level": 0.81,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        },
+        "1": {
+          "service_level": 0.9,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        },
+        "2": {
+          "service_level": 0.8,
+          "q_factor": 0.5,
+          "lead_time": 4.0
+        },
+        "3": {
+          "service_level": 0.81,
+          "q_factor": 0.25,
+          "lead_time": 4.0
+        }
+      },
+      "noi_suy": true,
+      "fill_cau_hinh": 0.8909887786752733,
+      "delta_ippo_percent": -29.739028861814543
+    },
+    "Newsvendor theo nhóm": {
+      "cost": 9771200.657706149,
+      "fill": 0.8891769623097976,
+      "params": {
+        "0": {
+          "cr_override": 0.56,
+          "lead_time": 4.0
+        },
+        "1": {
+          "cr_override": 0.72,
+          "lead_time": 4.0
+        },
+        "2": {
+          "cr_override": 0.72,
+          "lead_time": 4.0
+        },
+        "3": {
+          "cr_override": 0.32,
+          "lead_time": 5.0
+        }
+      },
+      "noi_suy": true,
+      "fill_cau_hinh": 0.8918414194154621,
+      "delta_ippo_percent": -21.140151504592342
+    }
+  }
+}

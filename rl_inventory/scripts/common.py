@@ -17,6 +17,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from env.inventory_env import MultiWarehouseInventoryEnv, load_forecast
+from env.grouped_env import tao_moi_truong_tac_tu
 from agents.ppo_agent import PPOAgent
 from baselines.traditional_policies import (POLICY_REGISTRY, NV_DB_K, build_env_state,
                                             demand_group_index, expand_group_params, doc_tham_so)
@@ -47,6 +48,13 @@ def make_env(cfg, data, mode="test", demand_override=None, forecast=None):
         price_series=data["price_series"], mode=mode, forecast=forecast)
 
 
+def tac_tu_env(cfg, env):
+    """Moi truong theo don vi tac tu (env.agent_unit): pair -> chinh env, nhom -> GroupedAgentEnv."""
+    if cfg.get("env", {}).get("agent_unit", "pair") in ("pair", None):
+        return env
+    return tao_moi_truong_tac_tu(env, cfg["env"], ROOT / cfg["paths"]["data_dir"])
+
+
 def load_agent(cfg, env, checkpoint):
     agent = PPOAgent(env.obs_per_pair, env.n_pairs, env.n_action_levels,
                      config=cfg["ppo"], device="cpu")
@@ -64,6 +72,9 @@ def make_policies(cfg, env, checkpoint, include_iso=True, include_group=True,
     agent = load_agent(cfg, env, checkpoint)
     pols = {"IPPO": lambda obs, e: agent.env_action(
         agent.select_action(obs, deterministic=True)[0], e)}
+    g = tac_tu_env(cfg, env)
+    if g is not env:      # agent_unit nhom: gop quan sat cap -> tac tu, mo rong hanh dong ve tung cap
+        pols["IPPO"] = lambda obs, e: g.mo_rong(agent.select_action(g.gop_quan_sat(obs), deterministic=True)[0])
 
     defaults = {
         "EOQ": dict(ordering_cost=env.cp_dh, holding_cost=env.cp_lk,

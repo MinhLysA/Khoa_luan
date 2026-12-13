@@ -1,0 +1,48 @@
+{
+  "tune_mode": "val",
+  "muc_dv": 0.85,
+  "chon": {
+    "EOQ": {
+      "cost": 1759270.8387610118,
+      "fill": 0.9167188966423908,
+      "feasible": true,
+      "n_feasible": 2,
+      "n_grid": 25
+    },
+    "(s,S)": {
+      "cost": 1575564.1448745728,
+      "fill": 0.865747821863465,
+      "feasible": true,
+      "n_feasible": 33,
+      "n_grid": 60
+    },
+    "Newsvendor": {
+      "cost": 1586822.3789456685,
+      "fill": 0.8728554954353599,
+      "feasible": true,
+      "n_feasible": 9,
+      "n_grid": 36
+    },
+    "(s,S) biết sức chứa": {
+      "cost": 1573280.6666666667,
+      "fill": 0.8646020383034072,
+      "feasible": true,
+      "n_feasible": 162,
+      "n_grid": 300
+    },
+    "Newsvendor dự báo": {
+      "cost": 1448230.3333333333,
+      "fill": 0.8570047023283672,
+      "feasible": true,
+      "n_feasible": 20,
+      "n_grid": 36
+    },
+    "Newsvendor dự báo biết sức chứa": {
+      "cost": 1448230.3333333333,
+      "fill": 0.8570047023283672,
+      "feasible": true,
+      "n_feasible": 100,
+      "n_grid": 180
+    }
+  }
+}

@@ -22,6 +22,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from env.inventory_env import MultiWarehouseInventoryEnv, load_forecast
+from env.grouped_env import tao_moi_truong_tac_tu
 from build_results import dinh_dang_danh_gia, ghi_ket_qua
 from agents.ppo_agent import PPOAgent
 from baselines.traditional_policies import (
@@ -192,13 +193,15 @@ def main():
         print(f"Cua so co dinh: ngay bat dau {start_days[0]}..{start_days[-1]}")
 
     ckpt = ROOT / args.checkpoint
+    # IPPO chay tren moi truong theo don vi tac tu (agent_unit pair: chinh env); baseline van theo cap
+    env_ippo = tao_moi_truong_tac_tu(env, env_cfg, ROOT / paths["data_dir"])
     if ckpt.exists():
-        agent = PPOAgent(obs_per_pair=env.obs_per_pair, n_pairs=env.n_pairs,
-                         n_action_levels=env.n_action_levels, config=cfg.get("ppo", {}))
+        agent = PPOAgent(obs_per_pair=env_ippo.obs_per_pair, n_pairs=env_ippo.n_pairs,
+                         n_action_levels=env_ippo.n_action_levels, config=cfg.get("ppo", {}))
         try:
             agent.load(str(ckpt), env=env)
             agent.network.eval()
-            all_dfs.append(evaluate_policy(env, agent, n_episodes, is_ppo=True,
+            all_dfs.append(evaluate_policy(env_ippo, agent, n_episodes, is_ppo=True,
                                            name="IPPO", base_seed=base_seed,
                                            start_days=start_days))
         except (RuntimeError, KeyError) as e:

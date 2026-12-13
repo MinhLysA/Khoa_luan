@@ -27,9 +27,15 @@ Cac chinh sach: IPPO, 3 baseline tinh chinh truc tiep, va cac baseline da
 chinh o CUNG MUC PHUC VU voi IPPO (tu same_service_main_s42.json) - chi so sanh chi phi
 giua cac chinh sach co fill rate tuong duong moi cong bang.
 
+So ngay hoi phuc (B2, them 12/2026, khong doi ket qua cu): xem so_ngay_hoi_phuc(). --quan_sat_sau N keo
+dai chuoi theo ngay sau soc (mac dinh 28, cua so "Sau soc" van 28 ngay); --den_het: dich chuyen muc cau tu
+--shock_start den het mien test (khong co giai doan sau).
+
 Cach dung:
     python scripts/regime_analysis.py --checkpoint checkpoints/best_model_main_s42.pth
     python scripts/regime_analysis.py --episodes 10 --shock_factors 1.5 0.5
+    python scripts/regime_analysis.py --bo_b1 --khong_gian_doan --shock_len 120 --shock_factors 1.5 0.7 \
+        --quan_sat_sau 56 --tag dich_chuyen_s42
 """
 import argparse
 import copy
@@ -75,28 +81,63 @@ def run_daily(env, action_fn, seeds):
     return acc
 
 
-def theo_cua_so(env, pols, seeds, s0, L):
+def theo_cua_so(env, pols, seeds, s0, L, sau=28, tra_acc=False):
     """Fill / chi phi / ton kho / luong dat moi ngay truoc - trong - sau mot su co [s0, s0 + L), va
-    fill, ton kho, luong dat tung ngay tu 28 ngay truoc (khong som hon dau mien test) toi 28 ngay sau."""
+    fill, ton kho, luong dat, chi phi tung ngay tu 28 ngay truoc (khong som hon dau mien test) toi `sau`
+    ngay sau (cua so "Sau soc" luon 28 ngay; bo neu su co keo den het du lieu). tra_acc: tra them acc."""
     T = env.demand_data.shape[0]
-    pre, post = (max(s0 - 28, env.val_day), s0), (s0 + L, s0 + L + 28)
-    kq, traj, hv = {}, {}, {}
+    pre, post = (max(s0 - 28, env.val_day), s0), (s0 + L, min(s0 + L + 28, T))
+    het = min(s0 + L + sau, T)
+    kq, traj, hv, accs = {}, {}, {}, {}
     for name, fn in pols.items():
-        acc = run_daily(env, fn, seeds)
+        acc = accs[name] = run_daily(env, fn, seeds)
         win = {}
         for lab, (x, y) in [("Trước sốc", pre), ("Trong sốc", (s0, s0 + L)), ("Sau sốc", post)]:
+            if y <= x:
+                continue
             m = np.zeros(T, bool)
             m[x:y] = True
             win[lab] = summarize(acc, m)
         kq[name] = win
         with np.errstate(invalid="ignore", divide="ignore"):
-            daily = 1 - acc["stockout"][pre[0]:post[1]] / acc["demand"][pre[0]:post[1]]
+            daily = 1 - acc["stockout"][pre[0]:het] / acc["demand"][pre[0]:het]
         traj[name] = daily.tolist()
-        n = np.maximum(acc["visits"][pre[0]:post[1]], 1)
-        hv[name] = {"ton_kho": (acc["inventory"][pre[0]:post[1]] / n).tolist(),
-                    "dat_hang": (acc["order"][pre[0]:post[1]] / n).tolist()}
+        n = np.maximum(acc["visits"][pre[0]:het], 1)
+        hv[name] = {"ton_kho": (acc["inventory"][pre[0]:het] / n).tolist(),
+                    "dat_hang": (acc["order"][pre[0]:het] / n).tolist(),
+                    "chi_phi": (acc["cost"][pre[0]:het] / n).tolist()}
         print(f"  {name:<26s}" + "  ".join(f"{k}: {v['fill_rate']:.1%}" for k, v in win.items()))
-    return kq, traj, hv
+    return (kq, traj, hv, accs) if tra_acc else (kq, traj, hv)
+
+
+def so_ngay_hoi_phuc(fill, chi_phi, x0, s0, L, fill_truoc, chi_phi_truoc, nguong_fill=0.01, nguong_cp=0.05, k=7):
+    """Toc do hoi phuc sau mot cu soc [s0, s0 + L) tu chuoi theo ngay bat dau o ngay x0.
+
+    - so_ngay_hoi_phuc_fill: so ngay k >= 0 nho nhat sau khi soc ket thuc sao cho fill rate trung binh
+      truot 7 ngay [s0+L+k, s0+L+k+7) KHONG thap hon muc truoc soc qua 1 diem phan tram (muc truoc soc
+      = fill gop 28 ngay truoc soc). Trung binh chi dung ngay SAU soc (khong lan ngay dang soc).
+    - so_ngay_hoi_phuc_chi_phi: tuong tu, chi phi moi ngay trung binh truot 7 ngay nam trong +-5% muc
+      truoc soc (chi phi trung binh moi ngay 28 ngay truoc soc).
+    Khong dat trong cua so quan sat -> "không hồi phục" (kem so ngay da quan sat)."""
+    fill, chi_phi = np.asarray(fill, float), np.asarray(chi_phi, float)
+    sau = np.arange(s0 + L - x0, len(fill))
+    n = len(sau) - k + 1
+    out = {"dinh_nghia": "k nho nhat sau khi soc ket thuc de trung binh truot 7 ngay sau soc dat: fill >= "
+                         "fill_truoc - 1 diem %; chi phi trong +-5% chi_phi_truoc",
+           "so_ngay_quan_sat_sau_soc": int(len(sau)), "fill_truoc": float(fill_truoc),
+           "chi_phi_truoc": float(chi_phi_truoc)}
+    if n <= 0:
+        out.update(so_ngay_hoi_phuc_fill="không quan sát được", so_ngay_hoi_phuc_chi_phi="không quan sát được")
+        return out
+    ma_f = np.array([np.nanmean(fill[sau[i:i + k]]) for i in range(n)])
+    ma_c = np.array([np.mean(chi_phi[sau[i:i + k]]) for i in range(n)])
+    ok_f = np.flatnonzero(ma_f >= fill_truoc - nguong_fill)
+    ok_c = np.flatnonzero(np.abs(ma_c / chi_phi_truoc - 1) <= nguong_cp)
+    out["so_ngay_hoi_phuc_fill"] = int(ok_f[0]) if len(ok_f) else "không hồi phục"
+    out["so_ngay_hoi_phuc_chi_phi"] = int(ok_c[0]) if len(ok_c) else "không hồi phục"
+    out["fill_ma7_tuan_dau_sau_soc"] = float(ma_f[0])
+    out["chi_phi_ma7_tuan_dau_sau_soc"] = float(ma_c[0])
+    return out
 
 
 def summarize(acc, mask):
@@ -187,6 +228,10 @@ def main():
                     help="B0: cua so cu soc that trong du lieu (khong sua cau)")
     ap.add_argument("--iso_tag", default="main_s42",
                     help="Baseline cung muc phuc vu lay tu same_service_<iso_tag>.json")
+    ap.add_argument("--quan_sat_sau", type=int, default=28,
+                    help="B2: so ngay sau soc ghi chuoi theo ngay va tinh so ngay hoi phuc")
+    ap.add_argument("--den_het", action="store_true",
+                    help="B2: dich chuyen muc cau tu --shock_start den het mien test (bo qua --shock_len)")
     a = ap.parse_args()
 
     cfg = load_config(a.config)
@@ -203,7 +248,9 @@ def main():
     groups, dev, (q1, q2) = label_days(
         env.demand_data, data["calendar_features"], env.val_day, T, meta.get("start_date", "2011-01-29"),
         "Ngày lĩnh lương" if meta.get("mode") == "favorita" else "Ngày SNAP")
-    if not env.val_day + 28 <= a.shock_start <= T - a.shock_len - 28:
+    if a.den_het:
+        a.shock_len = T - a.shock_start
+    if not env.val_day + 28 <= a.shock_start <= T - a.shock_len - (0 if a.den_het else 28):
         raise SystemExit(f"--shock_start {a.shock_start}: cua so soc +-28 ngay phai nam trong "
                          f"mien test [{env.val_day}, {T})")
 
@@ -246,7 +293,7 @@ def main():
     # ------------------------- B2: soc cau nhan tao -------------------------
     s0, L = a.shock_start, a.shock_len
     pre = (s0 - 28, s0)
-    b2, traj = {}, {}
+    b2, traj, hoi_phuc, ci_b2, cp_ngay = {}, {}, {}, {}, {}
     for f in a.shock_factors:
         dem = data["demand_data"].astype(np.float32).copy()
         dem[s0:s0 + L] *= f
@@ -254,7 +301,20 @@ def main():
         env_s = make_env(cfg, data, demand_override=dem, forecast=F)
         pols = make_policies(cfg, env_s, a.checkpoint, du_bao=F or False, iso_tag=a.iso_tag)
         print(f"B2 | soc x{f} tai ngay [{s0}, {s0 + L})")
-        b2[str(f)], traj[str(f)], _ = theo_cua_so(env_s, pols, seeds, s0, L)
+        kq, traj[str(f)], hv, accs = theo_cua_so(env_s, pols, seeds, s0, L, a.quan_sat_sau, tra_acc=True)
+        b2[str(f)] = kq
+        cp_ngay[str(f)] = {n: v["chi_phi"] for n, v in hv.items()}
+        hoi_phuc[str(f)] = {n: so_ngay_hoi_phuc(traj[str(f)][n], cp_ngay[str(f)][n], pre[0], s0, L,
+                                                kq[n]["Trước sốc"]["fill_rate"], kq[n]["Trước sốc"]["cost_per_day"])
+                            for n in pols}
+        cua_so = {"Trong sốc": (s0, s0 + L), "Sau sốc": (s0 + L, min(s0 + L + 28, T))}
+        ci_b2[str(f)] = {}
+        for ref in [p for p in pols if p != "IPPO"]:
+            ci_b2[str(f)][ref] = {}
+            for lab, (x, y) in cua_so.items():
+                m = np.zeros(T, bool)
+                m[x:y] = True
+                ci_b2[str(f)][ref][lab] = block_bootstrap_gap(accs["IPPO"], accs[ref], m, a.n_boot) if y > x else None
 
     # ------------------- B3: dut gay chuoi cung ung -------------------------
     b3, traj3 = {}, {}
@@ -274,7 +334,12 @@ def main():
            "B0_cu_soc_that": b0, "B1_regimes": b1, "B1_cost_gap_IPPO_vs_percent": gaps,
            "B1_cost_gap_ci95_block_bootstrap": ci,
            "B2_shock": {"start": s0, "len": L, "results": b2,
-                        "daily_fill_from_day": pre[0], "daily_fill": traj},
+                        "daily_fill_from_day": pre[0], "daily_fill": traj,
+                        "quan_sat_sau": a.quan_sat_sau, "den_het": bool(a.den_het),
+                        "daily_cost": cp_ngay, "hoi_phuc": hoi_phuc,
+                        "cost_gap_ci95_block_bootstrap": ci_b2,
+                        "ghi_chu_ci": "bootstrap khoi 7 ngay tren cac ngay cua cua so; cua so 28 ngay chi co "
+                                      "4-5 khoi nen khoang tin cay rat tho; khong phan anh bien thien giua seed huan luyen"},
            "B3_gian_doan": {"start": s0, "results": b3, "daily_fill_from_day": pre[0],
                             "daily_fill": traj3}}
     p = out_dir / f"regime_analysis{suffix}.json"

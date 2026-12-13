@@ -1,0 +1,1653 @@
+{
+  "mo_ta": "Do tai nguyen theo so tac tu (Phan 1)",
+  "nguon_du_lieu": "ghep_lap_30_mat_hang",
+  "ghi_chu_du_lieu": "n_skus != 30: cau va gia ghep lap 30 mat hang that bang np.tile theo truc SKU; chi de do tai nguyen, khong dung de noi ve chat luong chinh sach. Muc 30/70 tac tu (agent_unit category/department) dung du lieu that.",
+  "lenh": "python.exe scripts/scalability_benchmark.py",
+  "seed": 0,
+  "commit": "93c1019-dirty",
+  "thoi_diem": "2026-12-12 17:36:21",
+  "may": {
+    "cpu": "AMD Ryzen 7 6800H with Radeon Graphics",
+    "so_luong_cpu": 16,
+    "ram_tong_gb": 15.19,
+    "ram_trong_luc_bat_dau_gb": 4.61,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.2",
+    "numpy": "2.2.6",
+    "torch": "2.6.0+cu124",
+    "cuda": true,
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "vram_tong_gb": 4.0,
+    "vram_trong_gb": 3.23
+  },
+  "cau_hinh_do": {
+    "warmup": 3,
+    "reps": 5,
+    "khoi_buoc": 20,
+    "n_steps": 1024,
+    "ppo_epochs": 4,
+    "mini_batch_size": 16384,
+    "target_kl": "1e9 (ban sao trong bo nho, so lan cap nhat co dinh)",
+    "suy_luan": "Actor tat dinh: chep quan sat (N, 44) sang thiet bi, Actor, argmax, chep ve",
+    "ngan_sach_ram_gb": 4.021759033203125,
+    "ngan_sach_vram_gb": 3.028222656995058,
+    "byte_buffer_ram_moi_buoc_cap": 208,
+    "byte_flat_cache_moi_buoc_cap": 200
+  },
+  "N_max": {
+    "suy_luan": 30490,
+    "huan_luyen_n_steps_1024": 10000,
+    "huan_luyen_n_steps_256": 30490,
+    "huan_luyen_n_steps_128": 30490,
+    "muc_lon_nhat_da_thu": 30490,
+    "ghi_chu": "N_max = muc lon nhat CHAY DUOC trong cac muc da thu; bang muc_lon_nhat_da_thu nghia la gioi han that con cao hon (>=). (iii) _flat_cache o CPU khi agent o GPU can sua RolloutBuffer.get_batches (chuyen tung lo sang thiet bi) - chi de xuat, khong sua.",
+    "uoc_luong_ngoai_suy_tuyen_tinh": {
+      "n_steps_1024": 11408,
+      "n_steps_256": 38189,
+      "n_steps_128": 61879
+    }
+  },
+  "tuyen_tinh": {
+    "env_step_ms": {
+      "a": 0.02373907186639799,
+      "b": 0.00022858491896819236,
+      "r2": 0.9965052681983554,
+      "lech_tuong_doi_max": 0.6518468524821268
+    },
+    "suy_luan_cpu_ms": {
+      "a": 0.13062218035418924,
+      "b": 0.0003826135512017431,
+      "r2": 0.9981162405476826,
+      "lech_tuong_doi_max": 0.22101771913064155
+    },
+    "suy_luan_cuda_ms": {
+      "a": 0.3672222600963206,
+      "b": 3.879301015235887e-05,
+      "r2": 0.9570897609211403,
+      "lech_tuong_doi_max": 0.319990383439574
+    },
+    "rss_dinh_suy_luan_byte": {
+      "a": 796524584.1714884,
+      "b": 17951.439329410805,
+      "r2": 0.9998895130390668,
+      "lech_tuong_doi_max": 0.0034970288473838997
+    },
+    "vong_huan_luyen_s_n_steps_1024": {
+      "a": 1.4834812611496802,
+      "b": 0.002239548994520988,
+      "r2": 0.9979476555057564,
+      "lech_tuong_doi_max": 0.11082526242559143
+    },
+    "vong_huan_luyen_s_n_steps_256": {
+      "a": 0.37046493689377097,
+      "b": 0.0005373404878892035,
+      "r2": 0.9999290756101615,
+      "lech_tuong_doi_max": 0.01867694613818958
+    },
+    "vong_huan_luyen_s_n_steps_128": {
+      "a": 0.26760699272767297,
+      "b": 0.0002663356349299997,
+      "r2": 0.9980207849871786,
+      "lech_tuong_doi_max": 0.0796986575692105
+    },
+    "rss_dinh_huan_luyen_byte_n_steps_1024": {
+      "a": 1544102934.5782945,
+      "b": 243174.79207816205,
+      "r2": 0.9999209149711735,
+      "lech_tuong_doi_max": 0.0066929109673412365
+    },
+    "rss_dinh_huan_luyen_byte_n_steps_256": {
+      "a": 1562065141.496801,
+      "b": 72172.97924537866,
+      "r2": 0.9999585998077564,
+      "lech_tuong_doi_max": 0.002826402006099649
+    },
+    "rss_dinh_huan_luyen_byte_n_steps_128": {
+      "a": 1553839121.3142838,
+      "b": 44675.32909079535,
+      "r2": 0.9994440249247574,
+      "lech_tuong_doi_max": 0.008100874694158867
+    },
+    "vram_dinh_huan_luyen_byte_n_steps_1024": {
+      "a": 46231509.885397434,
+      "b": 251499.07992606284,
+      "r2": 0.9998184635121701,
+      "lech_tuong_doi_max": 0.1378558373028575
+    },
+    "vram_dinh_huan_luyen_byte_n_steps_256": {
+      "a": 34704888.67787006,
+      "b": 63143.06398905895,
+      "r2": 0.9998692161419599,
+      "lech_tuong_doi_max": 0.05229116060093769
+    },
+    "vram_dinh_huan_luyen_byte_n_steps_128": {
+      "a": 55421009.185326695,
+      "b": 30391.421493259822,
+      "r2": 0.9990443595632374,
+      "lech_tuong_doi_max": 0.06837265928324905
+    }
+  },
+  "so_tham_so_moi_muc": [
+    45447
+  ],
+  "chi_tiet": [
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "moi_truong_suy_luan",
+      "n_skus": 30,
+      "unit": "pair",
+      "trang_thai": "ok",
+      "N": 300,
+      "rss_sau_tao_moi_truong": 473083904,
+      "env_step_ms": {
+        "trung_vi": 0.26515499921515584,
+        "q1": 0.2643950007040985,
+        "q3": 0.26667000056477264,
+        "n": 5
+      },
+      "env_step_us_moi_cap": {
+        "trung_vi": 0.8838499973838528,
+        "q1": 0.8813166690136617,
+        "q3": 0.8889000018825753,
+        "n": 5
+      },
+      "suy_luan_cpu_ms": {
+        "trung_vi": 0.20098499953746796,
+        "q1": 0.20005499973194674,
+        "q3": 0.20143500005360693,
+        "n": 5
+      },
+      "tham_so": {
+        "actor": 23046,
+        "critic": 22401,
+        "tong": 45447
+      },
+      "suy_luan_cuda_ms": {
+        "trung_vi": 0.4369400005089119,
+        "q1": 0.43680999951902777,
+        "q3": 0.43960000039078295,
+        "n": 5
+      },
+      "vram_suy_luan_allocated": 10114048,
+      "vram_suy_luan_reserved": 23068672,
+      "rss_dinh": 800993280,
+      "thoi_gian_chay_s": 5.2,
+      "ram_uoc_luong": 1619929536,
+      "vram_uoc_luong": 314572800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 30,
+      "unit": "pair",
+      "n_steps": 1024,
+      "trang_thai": "ok",
+      "N": 300,
+      "rss_sau_tao_buffer": 663613440,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 1.795663400000194,
+            "q1": 1.7931427999865264,
+            "q3": 1.8030212000012398,
+            "n": 5
+          },
+          "rss_sau_pha": 1623019520,
+          "vram_allocated_dinh": 80046080,
+          "vram_reserved_dinh": 178257920
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.016846699989400804,
+            "q1": 0.016623300005448982,
+            "q3": 0.016940200002864003,
+            "n": 5
+          },
+          "rss_sau_pha": 1625505792,
+          "vram_allocated_dinh": 80046080,
+          "vram_reserved_dinh": 178257920
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 0.6118891000223812,
+            "q1": 0.5957456000032835,
+            "q3": 0.6139017000095919,
+            "n": 5
+          },
+          "rss_sau_pha": 1625546752,
+          "vram_allocated_dinh": 141137920,
+          "vram_reserved_dinh": 178257920
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 2.4239846999989823,
+        "q1": 2.4062039999989793,
+        "q3": 2.4384725000418257,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 76,
+      "buffer_ram_ly_thuyet": 63897600,
+      "flat_cache_ly_thuyet": 61440000,
+      "rss_dinh": 1627951104,
+      "vram_allocated_dinh": 141137920,
+      "vram_reserved_dinh": 178257920,
+      "thoi_gian_chay_s": 25.6,
+      "ram_uoc_luong": 1688742336,
+      "vram_uoc_luong": 380928000
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "moi_truong_suy_luan",
+      "n_skus": 100,
+      "unit": "pair",
+      "trang_thai": "ok",
+      "N": 1000,
+      "rss_sau_tao_moi_truong": 485392384,
+      "env_step_ms": {
+        "trung_vi": 0.3603699995437637,
+        "q1": 0.3594249996240251,
+        "q3": 0.37343000003602356,
+        "n": 5
+      },
+      "env_step_us_moi_cap": {
+        "trung_vi": 0.3603699995437637,
+        "q1": 0.3594249996240251,
+        "q3": 0.37343000003602356,
+        "n": 5
+      },
+      "suy_luan_cpu_ms": {
+        "trung_vi": 0.46818999981042,
+        "q1": 0.4660799997509457,
+        "q3": 0.47569000016665086,
+        "n": 5
+      },
+      "tham_so": {
+        "actor": 23046,
+        "critic": 22401,
+        "tong": 45447
+      },
+      "suy_luan_cuda_ms": {
+        "trung_vi": 0.3112300008069724,
+        "q1": 0.3020399992237799,
+        "q3": 0.321954999526497,
+        "n": 5
+      },
+      "vram_suy_luan_allocated": 10959360,
+      "vram_suy_luan_reserved": 25165824,
+      "rss_dinh": 814800896,
+      "thoi_gian_chay_s": 5.4,
+      "ram_uoc_luong": 1641668736,
+      "vram_uoc_luong": 314572800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 100,
+      "unit": "pair",
+      "n_steps": 1024,
+      "trang_thai": "ok",
+      "N": 1000,
+      "rss_sau_tao_buffer": 674287616,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 2.000931699993089,
+            "q1": 1.9525467000203207,
+            "q3": 2.0331920000026003,
+            "n": 5
+          },
+          "rss_sau_pha": 1762033664,
+          "vram_allocated_dinh": 223029248,
+          "vram_reserved_dinh": 320864256
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.03625289999763481,
+            "q1": 0.033794499991927296,
+            "q3": 0.03737809997983277,
+            "n": 5
+          },
+          "rss_sau_pha": 1770233856,
+          "vram_allocated_dinh": 223029248,
+          "vram_reserved_dinh": 320864256
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 1.9438789000269026,
+            "q1": 1.838940099987667,
+            "q3": 2.045019900018815,
+            "n": 5
+          },
+          "rss_sau_pha": 1770225664,
+          "vram_allocated_dinh": 290183168,
+          "vram_reserved_dinh": 320864256
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 3.981063500017626,
+        "q1": 3.8144832999969367,
+        "q3": 4.115590000001248,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 252,
+      "buffer_ram_ly_thuyet": 212992000,
+      "flat_cache_ly_thuyet": 204800000,
+      "rss_dinh": 1778434048,
+      "vram_allocated_dinh": 290183168,
+      "vram_reserved_dinh": 320864256,
+      "thoi_gian_chay_s": 38.4,
+      "ram_uoc_luong": 1871044736,
+      "vram_uoc_luong": 535756800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "moi_truong_suy_luan",
+      "n_skus": 300,
+      "unit": "pair",
+      "trang_thai": "ok",
+      "N": 3000,
+      "rss_sau_tao_moi_truong": 518971392,
+      "env_step_ms": {
+        "trung_vi": 0.6277499996940605,
+        "q1": 0.6192899993038736,
+        "q3": 0.6280300003709272,
+        "n": 5
+      },
+      "env_step_us_moi_cap": {
+        "trung_vi": 0.20924999989802018,
+        "q1": 0.2064299997679579,
+        "q3": 0.20934333345697573,
+        "n": 5
+      },
+      "suy_luan_cpu_ms": {
+        "trung_vi": 1.2644950009416789,
+        "q1": 1.1631150002358481,
+        "q3": 1.3087349987472408,
+        "n": 5
+      },
+      "tham_so": {
+        "actor": 23046,
+        "critic": 22401,
+        "tong": 45447
+      },
+      "suy_luan_cuda_ms": {
+        "trung_vi": 0.6258599998545833,
+        "q1": 0.6178149997140281,
+        "q3": 0.633830000879243,
+        "n": 5
+      },
+      "vram_suy_luan_allocated": 13375488,
+      "vram_suy_luan_reserved": 23068672,
+      "rss_dinh": 848773120,
+      "thoi_gian_chay_s": 5.6,
+      "ram_uoc_luong": 1703780736,
+      "vram_uoc_luong": 314572800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 300,
+      "unit": "pair",
+      "n_steps": 1024,
+      "trang_thai": "ok",
+      "N": 3000,
+      "rss_sau_tao_buffer": 706736128,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 2.365741399989929,
+            "q1": 2.3421945000009146,
+            "q3": 2.3705715000105556,
+            "n": 5
+          },
+          "rss_sau_pha": 2216882176,
+          "vram_allocated_dinh": 634333184,
+          "vram_reserved_dinh": 857735168
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.08190070002456196,
+            "q1": 0.08158120000734925,
+            "q3": 0.08276230000774376,
+            "n": 5
+          },
+          "rss_sau_pha": 2241466368,
+          "vram_allocated_dinh": 634333184,
+          "vram_reserved_dinh": 857735168
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 5.405693399981828,
+            "q1": 5.405654799978947,
+            "q3": 5.422425199998543,
+            "n": 5
+          },
+          "rss_sau_pha": 2241466368,
+          "vram_allocated_dinh": 786800128,
+          "vram_reserved_dinh": 857735168
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 7.868607199983671,
+        "q1": 7.858483400021214,
+        "q3": 7.869747799995821,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 752,
+      "buffer_ram_ly_thuyet": 638976000,
+      "flat_cache_ly_thuyet": 614400000,
+      "rss_dinh": 2266050560,
+      "vram_allocated_dinh": 786800128,
+      "vram_reserved_dinh": 857735168,
+      "thoi_gian_chay_s": 69.6,
+      "ram_uoc_luong": 2391908736,
+      "vram_uoc_luong": 978124800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "moi_truong_suy_luan",
+      "n_skus": 500,
+      "unit": "pair",
+      "trang_thai": "ok",
+      "N": 5000,
+      "rss_sau_tao_moi_truong": 552448000,
+      "env_step_ms": {
+        "trung_vi": 0.8826749995932914,
+        "q1": 0.8745550003368407,
+        "q3": 0.8858100001816638,
+        "n": 5
+      },
+      "env_step_us_moi_cap": {
+        "trung_vi": 0.1765349999186583,
+        "q1": 0.17491100006736815,
+        "q3": 0.17716200003633278,
+        "n": 5
+      },
+      "suy_luan_cpu_ms": {
+        "trung_vi": 1.9101099998806603,
+        "q1": 1.8209899993962608,
+        "q3": 1.986080000642687,
+        "n": 5
+      },
+      "tham_so": {
+        "actor": 23046,
+        "critic": 22401,
+        "tong": 45447
+      },
+      "suy_luan_cuda_ms": {
+        "trung_vi": 0.4251449994626455,
+        "q1": 0.42442999983904883,
+        "q3": 0.4307049995986745,
+        "n": 5
+      },
+      "vram_suy_luan_allocated": 15791616,
+      "vram_suy_luan_reserved": 25165824,
+      "rss_dinh": 885018624,
+      "thoi_gian_chay_s": 5.7,
+      "ram_uoc_luong": 1765892736,
+      "vram_uoc_luong": 314572800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 500,
+      "unit": "pair",
+      "n_steps": 1024,
+      "trang_thai": "ok",
+      "N": 5000,
+      "rss_sau_tao_buffer": 738377728,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 2.903816600010032,
+            "q1": 2.8740141000016592,
+            "q3": 2.911935000010999,
+            "n": 5
+          },
+          "rss_sau_pha": 2683428864,
+          "vram_allocated_dinh": 1045374976,
+          "vram_reserved_dinh": 1411383296
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.14026519999606535,
+            "q1": 0.13869900000281632,
+            "q3": 0.1411165999888908,
+            "n": 5
+          },
+          "rss_sau_pha": 2724397056,
+          "vram_allocated_dinh": 1045374976,
+          "vram_reserved_dinh": 1411383296
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 9.1512037999928,
+            "q1": 9.095126500003971,
+            "q3": 9.156747200002428,
+            "n": 5
+          },
+          "rss_sau_pha": 2724413440,
+          "vram_allocated_dinh": 1299066368,
+          "vram_reserved_dinh": 1411383296
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 12.162536699994234,
+        "q1": 12.141265700018266,
+        "q3": 12.208947400009492,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 1252,
+      "buffer_ram_ly_thuyet": 1064960000,
+      "flat_cache_ly_thuyet": 1024000000,
+      "rss_dinh": 2765365248,
+      "vram_allocated_dinh": 1299066368,
+      "vram_reserved_dinh": 1411383296,
+      "thoi_gian_chay_s": 104.1,
+      "ram_uoc_luong": 2912772736,
+      "vram_uoc_luong": 1420492800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "moi_truong_suy_luan",
+      "n_skus": 1000,
+      "unit": "pair",
+      "trang_thai": "ok",
+      "N": 10000,
+      "rss_sau_tao_moi_truong": 631205888,
+      "env_step_ms": {
+        "trung_vi": 2.307250000012573,
+        "q1": 2.306015000795014,
+        "q3": 2.3471150008845143,
+        "n": 5
+      },
+      "env_step_us_moi_cap": {
+        "trung_vi": 0.23072500000125726,
+        "q1": 0.2306015000795014,
+        "q3": 0.23471150008845143,
+        "n": 5
+      },
+      "suy_luan_cpu_ms": {
+        "trung_vi": 4.358779999893159,
+        "q1": 4.347129999950994,
+        "q3": 4.400399999576621,
+        "n": 5
+      },
+      "tham_so": {
+        "actor": 23046,
+        "critic": 22401,
+        "tong": 45447
+      },
+      "suy_luan_cuda_ms": {
+        "trung_vi": 0.7752449993859045,
+        "q1": 0.729384999431204,
+        "q3": 0.7795800003805198,
+        "n": 5
+      },
+      "vram_suy_luan_allocated": 22202880,
+      "vram_suy_luan_reserved": 44040192,
+      "rss_dinh": 979464192,
+      "thoi_gian_chay_s": 6.5,
+      "ram_uoc_luong": 1921172736,
+      "vram_uoc_luong": 314572800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 1000,
+      "unit": "pair",
+      "n_steps": 1024,
+      "trang_thai": "ok",
+      "N": 10000,
+      "rss_sau_tao_buffer": 818302976,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 5.837446799996542,
+            "q1": 5.833404700009851,
+            "q3": 5.865742699999828,
+            "n": 5
+          },
+          "rss_sau_pha": 3812130816,
+          "vram_allocated_dinh": 2069702656,
+          "vram_reserved_dinh": 2648702976
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.282621599995764,
+            "q1": 0.28227529997820966,
+            "q3": 0.2834720000100788,
+            "n": 5
+          },
+          "rss_sau_pha": 3894071296,
+          "vram_allocated_dinh": 2069702656,
+          "vram_reserved_dinh": 2648702976
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 18.113805799977854,
+            "q1": 17.950089100020705,
+            "q3": 18.330756499985,
+            "n": 5
+          },
+          "rss_sau_pha": 3894120448,
+          "vram_allocated_dinh": 2567902208,
+          "vram_reserved_dinh": 2648702976
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 24.204509800008964,
+        "q1": 24.065769100008765,
+        "q3": 24.503052700019907,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 2500,
+      "buffer_ram_ly_thuyet": 2129920000,
+      "flat_cache_ly_thuyet": 2048000000,
+      "rss_dinh": 3975987200,
+      "vram_allocated_dinh": 2567902208,
+      "vram_reserved_dinh": 2648702976,
+      "thoi_gian_chay_s": 200.7,
+      "ram_uoc_luong": 4214932736,
+      "vram_uoc_luong": 2526412800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "moi_truong_suy_luan",
+      "n_skus": 2000,
+      "unit": "pair",
+      "trang_thai": "ok",
+      "N": 20000,
+      "rss_sau_tao_moi_truong": 795545600,
+      "env_step_ms": {
+        "trung_vi": 4.703119999612682,
+        "q1": 4.692274999979418,
+        "q3": 4.769125000166241,
+        "n": 5
+      },
+      "env_step_us_moi_cap": {
+        "trung_vi": 0.23515599998063408,
+        "q1": 0.2346137499989709,
+        "q3": 0.23845625000831208,
+        "n": 5
+      },
+      "suy_luan_cpu_ms": {
+        "trung_vi": 7.6132999995024875,
+        "q1": 7.350734999636188,
+        "q3": 7.6953099996899255,
+        "n": 5
+      },
+      "tham_so": {
+        "actor": 23046,
+        "critic": 22401,
+        "tong": 45447
+      },
+      "suy_luan_cuda_ms": {
+        "trung_vi": 1.160919999529142,
+        "q1": 1.1451250000391155,
+        "q3": 1.1703550000675023,
+        "n": 5
+      },
+      "vram_suy_luan_allocated": 34402816,
+      "vram_suy_luan_reserved": 44040192,
+      "rss_dinh": 1157865472,
+      "thoi_gian_chay_s": 7.6,
+      "ram_uoc_luong": 2231732736,
+      "vram_uoc_luong": 314572800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 2000,
+      "unit": "pair",
+      "n_steps": 1024,
+      "trang_thai": "uoc_luong_vuot_nguong",
+      "ram_uoc_luong": 6819252736,
+      "vram_uoc_luong": 4738252800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "moi_truong_suy_luan",
+      "n_skus": 3049,
+      "unit": "pair",
+      "trang_thai": "ok",
+      "N": 30490,
+      "rss_sau_tao_moi_truong": 966651904,
+      "env_step_ms": {
+        "trung_vi": 6.972795000183396,
+        "q1": 6.969684999785386,
+        "q3": 6.983364999177866,
+        "n": 5
+      },
+      "env_step_us_moi_cap": {
+        "trung_vi": 0.2286912102388782,
+        "q1": 0.2285892095698716,
+        "q3": 0.22903788124558433,
+        "n": 5
+      },
+      "suy_luan_cpu_ms": {
+        "trung_vi": 11.801095001283102,
+        "q1": 11.661865000496618,
+        "q3": 11.892589999479242,
+        "n": 5
+      },
+      "tham_so": {
+        "actor": 23046,
+        "critic": 22401,
+        "tong": 45447
+      },
+      "suy_luan_cuda_ms": {
+        "trung_vi": 1.5425799996592104,
+        "q1": 1.5385499995318241,
+        "q3": 1.5510299999732524,
+        "n": 5
+      },
+      "vram_suy_luan_allocated": 46583296,
+      "vram_suy_luan_reserved": 58720256,
+      "rss_dinh": 1341587456,
+      "thoi_gian_chay_s": 9.7,
+      "ram_uoc_luong": 2557510176,
+      "vram_uoc_luong": 314572800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 3049,
+      "unit": "pair",
+      "n_steps": 1024,
+      "trang_thai": "bo_qua_vi_muc_nho_hon_da_that_bai"
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 300,
+      "unit": "pair",
+      "n_steps": 256,
+      "trang_thai": "ok",
+      "N": 3000,
+      "rss_sau_tao_buffer": 705486848,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 0.6026445000024978,
+            "q1": 0.5987458000017796,
+            "q3": 0.6055838999745902,
+            "n": 5
+          },
+          "rss_sau_pha": 1766518784,
+          "vram_allocated_dinh": 171370496,
+          "vram_reserved_dinh": 272629760
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.02206240000668913,
+            "q1": 0.021960899990517646,
+            "q3": 0.022371600003680214,
+            "n": 5
+          },
+          "rss_sau_pha": 1772670976,
+          "vram_allocated_dinh": 171370496,
+          "vram_reserved_dinh": 272629760
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 1.3376761999970768,
+            "q1": 1.333129500009818,
+            "q3": 1.3419631000142545,
+            "n": 5
+          },
+          "rss_sau_pha": 1772670976,
+          "vram_allocated_dinh": 236500992,
+          "vram_reserved_dinh": 272629760
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 1.9701601999986451,
+        "q1": 1.9542469000152778,
+        "q3": 1.9708632999972906,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 188,
+      "buffer_ram_ly_thuyet": 159744000,
+      "flat_cache_ly_thuyet": 153600000,
+      "rss_dinh": 1778823168,
+      "vram_allocated_dinh": 236500992,
+      "vram_reserved_dinh": 272629760,
+      "thoi_gian_chay_s": 21.1,
+      "ram_uoc_luong": 1875812736,
+      "vram_uoc_luong": 480460800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 300,
+      "unit": "pair",
+      "n_steps": 128,
+      "trang_thai": "ok",
+      "N": 3000,
+      "rss_sau_tao_buffer": 706326528,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 0.29284480001660995,
+            "q1": 0.2912425000104122,
+            "q3": 0.29569050000282004,
+            "n": 5
+          },
+          "rss_sau_pha": 1680273408,
+          "vram_allocated_dinh": 95647744,
+          "vram_reserved_dinh": 192937984
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.01228249998530373,
+            "q1": 0.012152400013292208,
+            "q3": 0.012507500010542572,
+            "n": 5
+          },
+          "rss_sau_pha": 1683353600,
+          "vram_allocated_dinh": 95647744,
+          "vram_reserved_dinh": 192937984
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 0.6765420000010636,
+            "q1": 0.6744297999830451,
+            "q3": 0.6847650000127032,
+            "n": 5
+          },
+          "rss_sau_pha": 1683357696,
+          "vram_allocated_dinh": 157353984,
+          "vram_reserved_dinh": 192937984
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 0.9878811000089627,
+        "q1": 0.9794270000129472,
+        "q3": 0.990636699978495,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 96,
+      "buffer_ram_ly_thuyet": 79872000,
+      "flat_cache_ly_thuyet": 76800000,
+      "rss_dinh": 1686433792,
+      "vram_allocated_dinh": 157353984,
+      "vram_reserved_dinh": 192937984,
+      "thoi_gian_chay_s": 14.4,
+      "ram_uoc_luong": 1789796736,
+      "vram_uoc_luong": 397516800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 500,
+      "unit": "pair",
+      "n_steps": 256,
+      "trang_thai": "ok",
+      "N": 5000,
+      "rss_sau_tao_buffer": 737300480,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 0.7249412000237498,
+            "q1": 0.7036389999848325,
+            "q3": 0.7365415000240318,
+            "n": 5
+          },
+          "rss_sau_pha": 1907884032,
+          "vram_allocated_dinh": 274262016,
+          "vram_reserved_dinh": 383778816
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.034293900011107326,
+            "q1": 0.03427990002091974,
+            "q3": 0.03475409999373369,
+            "n": 5
+          },
+          "rss_sau_pha": 1918132224,
+          "vram_allocated_dinh": 274262016,
+          "vram_reserved_dinh": 383778816
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 2.2413002000248525,
+            "q1": 2.229339200013783,
+            "q3": 2.2590422999928705,
+            "n": 5
+          },
+          "rss_sau_pha": 1918140416,
+          "vram_allocated_dinh": 343521280,
+          "vram_reserved_dinh": 383778816
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 3.0011157000553794,
+        "q1": 3.0006348000315484,
+        "q3": 3.0491330999939237,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 316,
+      "buffer_ram_ly_thuyet": 266240000,
+      "flat_cache_ly_thuyet": 256000000,
+      "rss_dinh": 1928380416,
+      "vram_allocated_dinh": 343521280,
+      "vram_reserved_dinh": 383778816,
+      "thoi_gian_chay_s": 29.5,
+      "ram_uoc_luong": 2052612736,
+      "vram_uoc_luong": 591052800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 500,
+      "unit": "pair",
+      "n_steps": 128,
+      "trang_thai": "ok",
+      "N": 5000,
+      "rss_sau_tao_buffer": 738643968,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 0.3597622999805026,
+            "q1": 0.3591683999984525,
+            "q3": 0.3611780000210274,
+            "n": 5
+          },
+          "rss_sau_pha": 1775312896,
+          "vram_allocated_dinh": 147085312,
+          "vram_reserved_dinh": 247463936
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.018276499991770834,
+            "q1": 0.0182650999922771,
+            "q3": 0.01894549999269657,
+            "n": 5
+          },
+          "rss_sau_pha": 1780449280,
+          "vram_allocated_dinh": 147085312,
+          "vram_reserved_dinh": 247463936
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 1.1236965999996755,
+            "q1": 1.1188901999848895,
+            "q3": 1.126579200004926,
+            "n": 5
+          },
+          "rss_sau_pha": 1780465664,
+          "vram_allocated_dinh": 210839552,
+          "vram_reserved_dinh": 247463936
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 1.5030642000201624,
+        "q1": 1.4993089999770746,
+        "q3": 1.5053137999784667,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 160,
+      "buffer_ram_ly_thuyet": 133120000,
+      "flat_cache_ly_thuyet": 128000000,
+      "rss_dinh": 1785569280,
+      "vram_allocated_dinh": 210839552,
+      "vram_reserved_dinh": 247463936,
+      "thoi_gian_chay_s": 18.4,
+      "ram_uoc_luong": 1909252736,
+      "vram_uoc_luong": 452812800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 1000,
+      "unit": "pair",
+      "n_steps": 256,
+      "trang_thai": "ok",
+      "N": 10000,
+      "rss_sau_tao_buffer": 817917952,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 1.2724126999964938,
+            "q1": 1.2713025999837555,
+            "q3": 1.2749967999989167,
+            "n": 5
+          },
+          "rss_sau_pha": 2239262720,
+          "vram_allocated_dinh": 531572736,
+          "vram_reserved_dinh": 708837376
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.06360999998287298,
+            "q1": 0.06340090002049692,
+            "q3": 0.06387549999635667,
+            "n": 5
+          },
+          "rss_sau_pha": 2259750912,
+          "vram_allocated_dinh": 531572736,
+          "vram_reserved_dinh": 708837376
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 4.465144399990095,
+            "q1": 4.459539300005417,
+            "q3": 4.473396000015782,
+            "n": 5
+          },
+          "rss_sau_pha": 2259759104,
+          "vram_allocated_dinh": 657894912,
+          "vram_reserved_dinh": 708837376
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 5.808308599982411,
+        "q1": 5.795851100003347,
+        "q3": 5.812216400023317,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 628,
+      "buffer_ram_ly_thuyet": 532480000,
+      "flat_cache_ly_thuyet": 512000000,
+      "rss_dinh": 2280239104,
+      "vram_allocated_dinh": 657894912,
+      "vram_reserved_dinh": 708837376,
+      "thoi_gian_chay_s": 51.9,
+      "ram_uoc_luong": 2494612736,
+      "vram_uoc_luong": 867532800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 1000,
+      "unit": "pair",
+      "n_steps": 128,
+      "trang_thai": "ok",
+      "N": 10000,
+      "rss_sau_tao_buffer": 817332224,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 0.6767901999992318,
+            "q1": 0.6629835999920033,
+            "q3": 0.6964568000112195,
+            "n": 5
+          },
+          "rss_sau_pha": 1964019712,
+          "vram_allocated_dinh": 274713600,
+          "vram_reserved_dinh": 383778816
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.033092300000134856,
+            "q1": 0.03289010000298731,
+            "q3": 0.033430099982069805,
+            "n": 5
+          },
+          "rss_sau_pha": 1974288384,
+          "vram_allocated_dinh": 274222080,
+          "vram_reserved_dinh": 383778816
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 2.458215899998322,
+            "q1": 2.235971200017957,
+            "q3": 2.4735460999945644,
+            "n": 5
+          },
+          "rss_sau_pha": 1974325248,
+          "vram_allocated_dinh": 343587840,
+          "vram_reserved_dinh": 383778816
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 3.168436199979624,
+        "q1": 2.991324500006158,
+        "q3": 3.203655199991772,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 316,
+      "buffer_ram_ly_thuyet": 266240000,
+      "flat_cache_ly_thuyet": 256000000,
+      "rss_dinh": 1984516096,
+      "vram_allocated_dinh": 343587840,
+      "vram_reserved_dinh": 383778816,
+      "thoi_gian_chay_s": 31.2,
+      "ram_uoc_luong": 2207892736,
+      "vram_uoc_luong": 591052800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 2000,
+      "unit": "pair",
+      "n_steps": 256,
+      "trang_thai": "ok",
+      "N": 20000,
+      "rss_sau_tao_buffer": 979197952,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 2.1734591999847908,
+            "q1": 2.165833000006387,
+            "q3": 2.1792076000128873,
+            "n": 5
+          },
+          "rss_sau_pha": 2916663296,
+          "vram_allocated_dinh": 1045374976,
+          "vram_reserved_dinh": 1411383296
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.12407859999802895,
+            "q1": 0.12378870000247844,
+            "q3": 0.12513589998707175,
+            "n": 5
+          },
+          "rss_sau_pha": 2957647872,
+          "vram_allocated_dinh": 1045374976,
+          "vram_reserved_dinh": 1411383296
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 8.858761599985883,
+            "q1": 8.8550742000225,
+            "q3": 8.86266300000716,
+            "n": 5
+          },
+          "rss_sau_pha": 2957688832,
+          "vram_allocated_dinh": 1298017792,
+          "vram_reserved_dinh": 1411383296
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 11.15991089999443,
+        "q1": 11.143930599995656,
+        "q3": 11.170142599963583,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 1252,
+      "buffer_ram_ly_thuyet": 1064960000,
+      "flat_cache_ly_thuyet": 1024000000,
+      "rss_dinh": 2998599680,
+      "vram_allocated_dinh": 1298017792,
+      "vram_reserved_dinh": 1411383296,
+      "thoi_gian_chay_s": 94.8,
+      "ram_uoc_luong": 3378612736,
+      "vram_uoc_luong": 1420492800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 2000,
+      "unit": "pair",
+      "n_steps": 128,
+      "trang_thai": "ok",
+      "N": 20000,
+      "rss_sau_tao_buffer": 979386368,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 1.079004300001543,
+            "q1": 1.0721761000168044,
+            "q3": 1.0799543999892194,
+            "n": 5
+          },
+          "rss_sau_pha": 2421223424,
+          "vram_allocated_dinh": 531081216,
+          "vram_reserved_dinh": 708837376
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.0633007999858819,
+            "q1": 0.06274789999588393,
+            "q3": 0.06352399999741465,
+            "n": 5
+          },
+          "rss_sau_pha": 2441711616,
+          "vram_allocated_dinh": 531081216,
+          "vram_reserved_dinh": 708837376
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 4.427978799998527,
+            "q1": 4.425478200020734,
+            "q3": 4.4306328000093345,
+            "n": 5
+          },
+          "rss_sau_pha": 2441711616,
+          "vram_allocated_dinh": 657403392,
+          "vram_reserved_dinh": 708837376
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 5.570603600004688,
+        "q1": 5.5683377999812365,
+        "q3": 5.581270000024233,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 628,
+      "buffer_ram_ly_thuyet": 532480000,
+      "flat_cache_ly_thuyet": 512000000,
+      "rss_dinh": 2462199808,
+      "vram_allocated_dinh": 657403392,
+      "vram_reserved_dinh": 708837376,
+      "thoi_gian_chay_s": 51.2,
+      "ram_uoc_luong": 2805172736,
+      "vram_uoc_luong": 867532800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 3049,
+      "unit": "pair",
+      "n_steps": 256,
+      "trang_thai": "ok",
+      "N": 30490,
+      "rss_sau_tao_buffer": 1147244544,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 3.130138899985468,
+            "q1": 3.1264425999834202,
+            "q3": 3.136560199985979,
+            "n": 5
+          },
+          "rss_sau_pha": 3642515456,
+          "vram_allocated_dinh": 1580271616,
+          "vram_reserved_dinh": 2038431744
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.18657309998525307,
+            "q1": 0.1856465000018943,
+            "q3": 0.18793270000605844,
+            "n": 5
+          },
+          "rss_sau_pha": 3704983552,
+          "vram_allocated_dinh": 1580271616,
+          "vram_reserved_dinh": 2038431744
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 13.392439199989894,
+            "q1": 13.380083399999421,
+            "q3": 13.428473000007216,
+            "n": 5
+          },
+          "rss_sau_pha": 3705008128,
+          "vram_allocated_dinh": 1962257920,
+          "vram_reserved_dinh": 2038431744
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 16.715279299969552,
+        "q1": 16.694748799985973,
+        "q3": 16.74056209999253,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 1908,
+      "buffer_ram_ly_thuyet": 1623531520,
+      "flat_cache_ly_thuyet": 1561088000,
+      "rss_dinh": 3767410688,
+      "vram_allocated_dinh": 1962257920,
+      "vram_reserved_dinh": 2038431744,
+      "thoi_gian_chay_s": 139.9,
+      "ram_uoc_luong": 4305928736,
+      "vram_uoc_luong": 2000547840
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 3049,
+      "unit": "pair",
+      "n_steps": 128,
+      "trang_thai": "ok",
+      "N": 30490,
+      "rss_sau_tao_buffer": 1147461632,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 1.5385281999770086,
+            "q1": 1.5349347000010312,
+            "q3": 1.5385492999921553,
+            "n": 5
+          },
+          "rss_sau_pha": 2847834112,
+          "vram_allocated_dinh": 799537152,
+          "vram_reserved_dinh": 1088421888
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.09609459998318925,
+            "q1": 0.09565719999955036,
+            "q3": 0.09713670000201091,
+            "n": 5
+          },
+          "rss_sau_pha": 2879102976,
+          "vram_allocated_dinh": 799537152,
+          "vram_reserved_dinh": 1088421888
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 6.711397899984149,
+            "q1": 6.704091499996139,
+            "q3": 6.748403100005817,
+            "n": 5
+          },
+          "rss_sau_pha": 2877980672,
+          "vram_allocated_dinh": 989428736,
+          "vram_reserved_dinh": 1088421888
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 8.34937749998062,
+        "q1": 8.33616289999918,
+        "q3": 8.370396499987692,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 956,
+      "buffer_ram_ly_thuyet": 811765760,
+      "flat_cache_ly_thuyet": 780544000,
+      "rss_dinh": 2910289920,
+      "vram_allocated_dinh": 989428736,
+      "vram_reserved_dinh": 1088421888,
+      "thoi_gian_chay_s": 73.8,
+      "ram_uoc_luong": 3431719456,
+      "vram_uoc_luong": 1157560320
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "moi_truong_suy_luan",
+      "n_skus": 30,
+      "unit": "category",
+      "trang_thai": "ok",
+      "N": 30,
+      "rss_sau_tao_moi_truong": 473825280,
+      "env_step_ms": {
+        "trung_vi": 0.4476500005694106,
+        "q1": 0.44585499999811873,
+        "q3": 0.4562749993056059,
+        "n": 5
+      },
+      "env_step_us_moi_cap": {
+        "trung_vi": 14.921666685647022,
+        "q1": 14.861833333270624,
+        "q3": 15.209166643520195,
+        "n": 5
+      },
+      "suy_luan_cpu_ms": {
+        "trung_vi": 0.10410499962745234,
+        "q1": 0.07981000089785084,
+        "q3": 0.10437000019010156,
+        "n": 5
+      },
+      "tham_so": {
+        "actor": 23046,
+        "critic": 22401,
+        "tong": 45447
+      },
+      "suy_luan_cuda_ms": {
+        "trung_vi": 0.40143500082194805,
+        "q1": 0.3942450013710186,
+        "q3": 0.4029850009828806,
+        "n": 5
+      },
+      "vram_suy_luan_allocated": 9787904,
+      "vram_suy_luan_reserved": 23068672,
+      "rss_dinh": 798826496,
+      "thoi_gian_chay_s": 5.2,
+      "ram_uoc_luong": 1619929536,
+      "vram_uoc_luong": 314572800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 30,
+      "unit": "category",
+      "n_steps": 1024,
+      "trang_thai": "ok",
+      "N": 30,
+      "rss_sau_tao_buffer": 662605824,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 1.9000208000070415,
+            "q1": 1.8857811000198126,
+            "q3": 1.9056191999989096,
+            "n": 5
+          },
+          "rss_sau_pha": 1547866112,
+          "vram_allocated_dinh": 23914496,
+          "vram_reserved_dinh": 113246208
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.009022800019010901,
+            "q1": 0.00896960002137348,
+            "q3": 0.010205600003246218,
+            "n": 5
+          },
+          "rss_sau_pha": 1547894784,
+          "vram_allocated_dinh": 23914496,
+          "vram_reserved_dinh": 113246208
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 0.14732240000739694,
+            "q1": 0.08211670001037419,
+            "q3": 0.2109448999981396,
+            "n": 5
+          },
+          "rss_sau_pha": 1547931648,
+          "vram_allocated_dinh": 82892800,
+          "vram_reserved_dinh": 113246208
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 2.0236684000119567,
+        "q1": 1.9932891000353266,
+        "q3": 2.1211713000084274,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 8,
+      "buffer_ram_ly_thuyet": 6389760,
+      "flat_cache_ly_thuyet": 6144000,
+      "rss_dinh": 1547980800,
+      "vram_allocated_dinh": 82892800,
+      "vram_reserved_dinh": 113246208,
+      "thoi_gian_chay_s": 22.8,
+      "ram_uoc_luong": 1688742336,
+      "vram_uoc_luong": 380928000
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "moi_truong_suy_luan",
+      "n_skus": 30,
+      "unit": "department",
+      "trang_thai": "ok",
+      "N": 70,
+      "rss_sau_tao_moi_truong": 473841664,
+      "env_step_ms": {
+        "trung_vi": 0.4366900000604801,
+        "q1": 0.4318849998526275,
+        "q3": 0.447369999892544,
+        "n": 5
+      },
+      "env_step_us_moi_cap": {
+        "trung_vi": 6.238428572292573,
+        "q1": 6.169785712180393,
+        "q3": 6.390999998464915,
+        "n": 5
+      },
+      "suy_luan_cpu_ms": {
+        "trung_vi": 0.12408499896991997,
+        "q1": 0.11775500024668872,
+        "q3": 0.12412500072969124,
+        "n": 5
+      },
+      "tham_so": {
+        "actor": 23046,
+        "critic": 22401,
+        "tong": 45447
+      },
+      "suy_luan_cuda_ms": {
+        "trung_vi": 0.40504499920643866,
+        "q1": 0.4032299999380484,
+        "q3": 0.40540500049246475,
+        "n": 5
+      },
+      "vram_suy_luan_allocated": 9836544,
+      "vram_suy_luan_reserved": 23068672,
+      "rss_dinh": 798773248,
+      "thoi_gian_chay_s": 5.2,
+      "ram_uoc_luong": 1619929536,
+      "vram_uoc_luong": 314572800
+    },
+    {
+      "config": "config.yaml",
+      "warmup": 3,
+      "reps": 5,
+      "khoi": 20,
+      "loai": "huan_luyen",
+      "n_skus": 30,
+      "unit": "department",
+      "n_steps": 1024,
+      "trang_thai": "ok",
+      "N": 70,
+      "rss_sau_tao_buffer": 664121344,
+      "pha": {
+        "thu_thap": {
+          "thoi_gian_s": {
+            "trung_vi": 1.8973497000115458,
+            "q1": 1.8836240000091493,
+            "q3": 1.9045072000008076,
+            "n": 5
+          },
+          "rss_sau_pha": 1557209088,
+          "vram_allocated_dinh": 32106496,
+          "vram_reserved_dinh": 127926272
+        },
+        "compute_gae": {
+          "thoi_gian_s": {
+            "trung_vi": 0.012875999993411824,
+            "q1": 0.010011700011091307,
+            "q3": 0.012941099994350225,
+            "n": 5
+          },
+          "rss_sau_pha": 1557225472,
+          "vram_allocated_dinh": 32106496,
+          "vram_reserved_dinh": 127926272
+        },
+        "update": {
+          "thoi_gian_s": {
+            "trung_vi": 0.2571394999977201,
+            "q1": 0.1940457000164315,
+            "q3": 0.26274360000388697,
+            "n": 5
+          },
+          "rss_sau_pha": 1557291008,
+          "vram_allocated_dinh": 91314176,
+          "vram_reserved_dinh": 127926272
+        }
+      },
+      "vong_huan_luyen_s": {
+        "trung_vi": 2.159243600006448,
+        "q1": 2.1013888000452425,
+        "q3": 2.182615600002464,
+        "n": 5
+      },
+      "so_lan_cap_nhat": 20,
+      "buffer_ram_ly_thuyet": 14909440,
+      "flat_cache_ly_thuyet": 14336000,
+      "rss_dinh": 1557340160,
+      "vram_allocated_dinh": 91314176,
+      "vram_reserved_dinh": 127926272,
+      "thoi_gian_chay_s": 23.2,
+      "ram_uoc_luong": 1688742336,
+      "vram_uoc_luong": 380928000
+    }
+  ]
+}
