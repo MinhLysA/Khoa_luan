@@ -1,0 +1,3 @@
+# Luon LF du core.autocrlf=true: LightGBM khong doc duoc file model co CRLF, bash loi voi CRLF
+forecast_model.txt text eol=lf
+*.sh text eol=lf

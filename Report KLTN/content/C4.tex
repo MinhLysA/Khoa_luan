@@ -24,7 +24,7 @@ Sau sàng lọc, tập thực nghiệm có nhu cầu trung bình 3,30 đơn vị
 
 \subsubsection{Tách miền thời gian}
 
-Chuỗi 1.941 ngày được chia thành ba miền như trên trục thời gian ở Hình~\ref{fig:trucThoiGian}. Miền huấn luyện gồm ngày 0 đến 1049 (29/01/2011--13/12/2013), miền xác thực gồm ngày 1050 đến 1449 (14/12/2013--17/01/2015) và miền kiểm thử gồm ngày 1450 đến 1940 (18/01/2015--22/05/2016). Mọi đại lượng ước lượng từ dữ liệu, gồm nhu cầu trung bình $\bar{D}^{(i)}$, sức chứa kho và mẫu số chuẩn hóa phần thưởng, chỉ lấy từ miền huấn luyện. Miền xác thực dùng để chọn mô hình IPPO và tinh chỉnh chính sách đối chứng. Miền kiểm thử chỉ dùng để báo cáo kết quả cuối, không dùng cho quyết định thiết kế nào. Cú sốc cầu nhân tạo trong phân tích theo giai đoạn nhu cầu bắt đầu từ ngày 1650 (06/08/2015) và kéo dài 28 ngày.
+Chuỗi 1.941 ngày được chia thành ba miền. Miền huấn luyện gồm ngày 0 đến 1049 (29/01/2011--13/12/2013), miền xác thực gồm ngày 1050 đến 1449 (14/12/2013--17/01/2015) và miền kiểm thử gồm ngày 1450 đến 1940 (18/01/2015--22/05/2016). Mọi đại lượng ước lượng từ dữ liệu, gồm nhu cầu trung bình $\bar{D}^{(i)}$, sức chứa kho và mẫu số chuẩn hóa phần thưởng, chỉ lấy từ miền huấn luyện. Miền xác thực dùng để chọn mô hình IPPO và tinh chỉnh chính sách đối chứng. Miền kiểm thử chỉ dùng để báo cáo kết quả cuối, không dùng cho quyết định thiết kế nào. Các kịch bản sốc cầu và đứt gãy nguồn cung đều bắt đầu từ ngày 1650 (06/08/2015).
 
 \subsubsection{Bộ dữ liệu đối chứng Favorita}
 \label{subsubsec:favorita}
@@ -42,7 +42,7 @@ Mô hình dự báo LightGBM được huấn luyện riêng cho Favorita theo c�
 
 Mọi thực nghiệm dùng chung cấu hình môi trường đã mô tả ở Chương~\ref{chap:chapter3}, gồm 10 kho, 30 mặt hàng, tập dài 365 ngày, thời gian giao hàng ngẫu nhiên 1--3 ngày, sáu mức đặt hàng và ngưỡng tỷ lệ đáp ứng 85\%. Sức chứa $\kappa = 5{,}0$ ngày nhu cầu được chọn bằng thực nghiệm để ràng buộc vừa khả thi vừa có hiệu lực. Với $\kappa = 3{,}0$, mức phục vụ cao nhất mà mọi chính sách đạt được chỉ là 79,5\%, nên mục tiêu 85\% trở thành bất khả thi. Khi $\kappa \ge 12{,}0$, chi phí tràn kho bằng không và bài toán suy biến thành 300 bài toán độc lập. Ở $\kappa = 5{,}0$, mục tiêu 85\% khả thi trong khi chi phí tràn kho vẫn chiếm khoảng 1--2\% tổng chi phí, đủ để sức chứa dùng chung thực sự ràng buộc quyết định của các tác tử.
 
-\section{Phương pháp đối chứng}
+\section{Chính sách đối chứng}
 \label{sec:baselines}
 
 IPPO được so sánh với năm chính sách đối chứng: EOQ, $(s, S)$, Newsvendor, $(s, S)$ biết sức chứa và Newsvendor dùng dự báo. Hai chính sách sau được thêm vào để chính sách đối chứng có thông tin gần với IPPO hơn.
@@ -52,9 +52,11 @@ IPPO được so sánh với năm chính sách đối chứng: EOQ, $(s, S)$, Ne
 
 EOQ, $(s, S)$ và Newsvendor được cài đặt theo các công thức ở Chương~\ref{chap:chapter2}. Tham số của chúng được tìm kiếm lưới trên miền xác thực theo đúng tiêu chí chọn mô hình IPPO: chọn cấu hình rẻ nhất trong số các cấu hình đạt tỷ lệ đáp ứng từ 85\% trở lên. Các chính sách này dùng nhu cầu trung bình, độ lệch chuẩn ước lượng từ miền huấn luyện và lịch sử nhu cầu gần nhất, nhưng không biết sức chứa kho, lịch và lịch hàng về chi tiết. Lượng đặt của mọi phương pháp được làm tròn về mức gần nhất trong sáu mức đặt hàng của tác tử, giống việc đặt hàng theo lô chuẩn.
 
-Mỗi chính sách cổ điển có hai phiên bản. Phiên bản chung dùng một bộ tham số cho cả 300 cặp. Phiên bản theo nhóm dùng một bộ tham số riêng cho mỗi nhóm quy mô nhu cầu, gồm dưới 0,5, từ 0,5 đến 2, từ 2 đến 10 và từ 10 đơn vị mỗi ngày trở lên. Cách này sát với cách doanh nghiệp đặt chính sách theo nhóm hàng. Các bộ tham số mà tìm kiếm lưới chọn cho phiên bản chung được trình bày ở Bảng~\ref{tab:thamSoBaseline}.
+Mỗi chính sách cổ điển có hai phiên bản. Phiên bản chung dùng một bộ tham số cho cả 300 cặp. Phiên bản theo nhóm dùng một bộ tham số riêng cho mỗi nhóm quy mô nhu cầu, gồm dưới 0,5, từ 0,5 đến 2, từ 2 đến 10 và từ 10 đơn vị mỗi ngày trở lên. Cách này sát với cách doanh nghiệp đặt chính sách theo nhóm hàng.
 
-\begin{table}[htbp]
+Ở phiên bản theo nhóm, tham số thay đổi theo quy mô nhu cầu. Hệ số lô $q_{\text{factor}}$ của EOQ tăng từ 1,0 ở nhóm nhỏ nhất lên 3,0 ở nhóm lớn nhất. Tỷ số tới hạn $CR$ của Newsvendor lần lượt là 0,40, 0,75, 0,85 và 0,60 cho bốn nhóm. Cả ba chính sách theo nhóm có tỷ lệ đáp ứng trên miền xác thực trong khoảng 85,0--85,3\%. Tiêu chí chọn cấu hình rẻ nhất đã đẩy chúng về sát biên ràng buộc.
+
+\begin{table}[H]
     \centering
     \caption{Tham số tối ưu của các chính sách đối chứng}
     \label{tab:thamSoBaseline}
@@ -69,8 +71,6 @@ Mỗi chính sách cổ điển có hai phiên bản. Phiên bản chung dùng m
     \end{tabular}
     \ghichu{Một bộ tham số chung cho 300 cặp, tìm kiếm lưới trên miền xác thực.}
 \end{table}
-
-Ở phiên bản theo nhóm, tham số thay đổi theo quy mô nhu cầu. Hệ số lô $q_{\text{factor}}$ của EOQ tăng từ 1,0 ở nhóm nhỏ nhất lên 3,0 ở nhóm lớn nhất. Tỷ số tới hạn $CR$ của Newsvendor lần lượt là 0,40, 0,75, 0,85 và 0,60 cho bốn nhóm. Cả ba chính sách theo nhóm có tỷ lệ đáp ứng trên miền xác thực trong khoảng 85,0--85,3\%. Tiêu chí chọn cấu hình rẻ nhất đã đẩy chúng về sát biên ràng buộc.
 
 Tỷ số tới hạn tìm được của Newsvendor ($CR = 0{,}60$) thấp hơn nhiều giá trị lý thuyết $c_{th}/(c_{th} + c_{lk}) \approx 0{,}909$. Tỷ số cổ điển dành cho bài toán một kỳ, trong khi môi trường ở đây có nhiều kỳ, có hàng đang về và có ràng buộc sức chứa. Kết quả này phù hợp với nhận định của Zipkin \cite{zipkin2008} rằng các chính sách cổ điển không còn được bảo đảm tối ưu khi thiếu hàng làm mất đơn.
 
@@ -93,7 +93,7 @@ Chính sách này dùng dự báo nhu cầu từ mô hình LightGBM mô tả ở
 
 Độ chính xác của mô hình dự báo được đo bằng RMSSE, so với cách dự báo đơn giản lấy nhu cầu của cùng thứ tuần trước.
 
-Dự báo được tính trên nhu cầu gốc của cả 30 mặt hàng, nên chính sách này không dùng trong thí nghiệm mặt hàng chưa gặp. Trong thí nghiệm sốc cầu và các kịch bản thay đổi mức nhu cầu, mô hình dự báo được giữ nguyên, còn các đặc trưng lịch sử được tính lại trên nhu cầu đã đổi. Nhờ vậy dự báo chỉ phản ứng với cú sốc từ ngày hôm sau, giống điều xảy ra trong thực tế.
+Dự báo được tính trên nhu cầu gốc của cả 30 mặt hàng, nên chính sách này không dùng trong thí nghiệm mặt hàng chưa gặp. Trong thí nghiệm sốc cầu và các kịch bản thay đổi mức nhu cầu, mô hình dự báo được giữ nguyên, còn các đặc trưng lịch sử được tính lại trên nhu cầu đã đổi. Nhờ vậy dự báo chỉ phản ứng với sốc cầu từ ngày hôm sau, giống điều xảy ra trong thực tế.
 
 \subsection{Mốc biết trước nhu cầu}
 \label{subsec:mocBietTruoc}
@@ -103,22 +103,22 @@ Dự báo được tính trên nhu cầu gốc của cả 30 mặt hàng, nên c
 \section{Giao thức đánh giá}
 \label{sec:giaoThuc}
 
-Mỗi câu hỏi nghiên cứu được trả lời bằng một nhóm thí nghiệm riêng. Điều cần kiểm tra, cách kiểm tra và mục chứa kết quả của từng câu hỏi được nêu ở Bảng~\ref{tab:cauHoiThiNghiem}.
+Mỗi câu hỏi nghiên cứu được trả lời bằng một nhóm thí nghiệm riêng.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Cách trả lời các câu hỏi nghiên cứu}
     \label{tab:cauHoiThiNghiem}
     \small
-    \begin{tabular}{|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{5.2cm}|>{\raggedright\arraybackslash}p{5.2cm}|c|}
+    \begin{tabular}{|c|>{\raggedright\arraybackslash}p{5.4cm}|>{\raggedright\arraybackslash}p{7.4cm}|}
         \hline
-        Câu hỏi & Điều cần kiểm tra & Cách kiểm tra & Mục \\
+        Câu hỏi & Điều cần kiểm tra & Cách kiểm tra \\
         \hline
-        1 & PS-IPPO có rẻ hơn chính sách cổ điển khi cùng mức phục vụ không & So trực tiếp, so ở cùng mức phục vụ, tách theo giai đoạn nhu cầu & \ref{sec:ketQua} \\ \hline
-        2 & Mạng dùng chung có hoạt động tốt ở mọi quy mô nhu cầu và với mặt hàng mới không & Chia 300 cặp theo quy mô nhu cầu, đánh giá trên 6 mặt hàng chưa gặp & \ref{sec:cau2} \\ \hline
-        3 & Thiết kế phần thưởng ảnh hưởng thế nào đến độ ổn định và chi phí & Thay phần thưởng, bỏ chuẩn hóa rồi huấn luyện lại với 3 hạt giống & \ref{sec:cau3} \\ \hline
-        4 & Kết hợp dự báo nhu cầu ảnh hưởng thế nào đến chi phí & Huấn luyện biến thể hệ số an toàn trên nền dự báo với 3 hạt giống, so với mô hình chính và mọi chính sách đối chứng & \ref{sec:cau4} \\ \hline
-        5 & Mô hình có giữ được hiệu quả khi điều kiện vận hành thay đổi không & Chạy mô hình chính (không huấn luyện lại) với nguồn cung chung, sức chứa, thời gian giao hàng và nhu cầu khác & \ref{sec:cau5} \\
+        1 & Có rẻ hơn chính sách cổ điển ở cùng mức phục vụ không, trên cả hai bộ dữ liệu & So trực tiếp, so ở cùng mức phục vụ, theo giai đoạn nhu cầu, lặp lại trên Favorita \\ \hline
+        2 & Mạng dùng chung có tốt ở mọi quy mô nhu cầu, với mặt hàng mới và nhiều tác tử hơn không & Chia 300 cặp theo quy mô nhu cầu, 6 mặt hàng chưa gặp, đo thời gian và bộ nhớ theo số tác tử, gom tác tử theo ngành hàng \\ \hline
+        3 & Thành phần thiết kế nào là cần thiết & Thay phần thưởng, bỏ chuẩn hóa, bỏ tín hiệu cấp kho, đổi cách ràng buộc mức phục vụ và đầu vào của Critic, 3 hạt giống \\ \hline
+        4 & Khi đã có dự báo, học tăng cường còn thêm được gì & Biến thể chọn hệ số an toàn trên nền dự báo, 3 hạt giống, so với mô hình chính và mọi chính sách đối chứng \\ \hline
+        5 & Lợi thế có giữ hay tăng khi môi trường biến động không & Mô hình chính không huấn luyện lại, khi có sốc cầu, đứt gãy nguồn cung, nguồn cung chung, đổi sức chứa, thời gian giao hàng, nhu cầu \\
         \hline
     \end{tabular}
 \end{table}
@@ -130,12 +130,14 @@ Theo khuyến nghị của Henderson và cộng sự \cite{henderson2018} và Ag
 
 Mỗi hạt giống thời gian giao hàng $j$ cho một cặp quan sát, và kiểm định được thực hiện trên hiệu $\Delta C_j = C_j^{\text{IPPO}} - C_j^{\text{đối chứng}}$. Nhóm báo cáo hiệu trung bình kèm khoảng tin cậy 95\%, kiểm định $t$ theo cặp, kiểm định hạng có dấu Wilcoxon và hệ số ảnh hưởng $d_z = \overline{\Delta C} / s_{\Delta C}$. Mỗi hạt giống huấn luyện có một kiểm định riêng, sau đó kết quả được tổng hợp giữa các hạt giống như mô tả ở phần tổng hợp thống kê bên dưới.
 
-Các phân tích theo quy mô nhu cầu, theo giai đoạn nhu cầu và về hành vi chính sách dùng mô hình của hạt giống 1. Mọi thí nghiệm loại trừ dùng ngân sách 1.000 tập và được so với một lần chạy tham chiếu cùng hạt giống, cùng ngân sách, vì lịch giảm tốc độ học phụ thuộc tổng số tập. Thí nghiệm về thiết kế phần thưởng được lặp với cả ba hạt giống. Các thí nghiệm loại trừ khác dùng hạt giống 1.
+Các kịch bản sốc cầu và đứt gãy nguồn cung dùng mô hình của cả ba hạt giống. Các phân tích theo quy mô nhu cầu, theo giai đoạn nhu cầu, về hành vi chính sách, về độ nhạy theo đơn giá và các kịch bản còn lại của Câu hỏi 5 dùng mô hình của hạt giống 1. Phân tích độ nhạy theo đơn giá và các kịch bản đổi sức chứa, thời gian giao hàng hoặc mức nhu cầu được đánh giá 10 lần mỗi trường hợp. Mọi thí nghiệm loại trừ dùng ngân sách 1.000 tập và được so với một lần chạy tham chiếu cùng hạt giống, cùng ngân sách, vì lịch giảm tốc độ học phụ thuộc tổng số tập. Các thí nghiệm về phần thưởng, tín hiệu cấp kho, cách ràng buộc mức phục vụ và đầu vào của Critic được lặp với cả ba hạt giống. Các thí nghiệm loại trừ còn lại dùng hạt giống 1.
 
 \subsection{Các chỉ số đánh giá}
 \label{subsec:chiSo}
 
 Hai chỉ số chính là tổng chi phí vận hành định nghĩa ở Chương~\ref{chap:chapter3}, cộng trên toàn miền kiểm thử và 300 cặp, và tỷ lệ đáp ứng $\beta$, bằng tổng lượng hàng bán được chia cho tổng nhu cầu. Hình phạt mức phục vụ chỉ là tín hiệu huấn luyện nên không được tính vào chi phí. Hai chỉ số này luôn được đọc cùng nhau, vì chi phí thấp hơn chỉ có ý nghĩa khi mức phục vụ không bị hạ xuống. Nhóm theo dõi thêm cơ cấu bốn thành phần chi phí và đường cong học gồm phần thưởng, tỷ lệ đáp ứng, entropy và phương sai giải thích được (\textit{explained variance}) của Critic. Dưới nguồn cung chung, nhóm đo thêm hệ số roi da, bằng phương sai tổng lượng đặt theo ngày chia cho phương sai tổng nhu cầu theo ngày. Hệ số này lớn hơn 1 nghĩa là chính sách khuếch đại dao động của nhu cầu lên nhà cung cấp.
+
+Chênh lệch chi phí của IPPO so với một chính sách được tính theo phần trăm chi phí của chính sách đó, nên giá trị âm nghĩa là IPPO rẻ hơn. Quy ước ký hiệu đi kèm số liệu và cách đọc một số trường hợp riêng được nêu ở Phụ lục A.
 
 \subsection{So sánh trên đường biên chi phí--mức phục vụ}
 \label{subsec:giaoThucIso}
@@ -152,9 +154,11 @@ Kiểm định theo cặp xem 30 lần đánh giá là 30 quan sát, nhưng các
 \subsection{Thiết kế các thí nghiệm mở rộng}
 \label{subsec:thiNghiemMoRong}
 
-Mỗi thí nghiệm mở rộng chỉ thay một thành phần so với mô hình chính. Quy tắc kết luận được đặt trước khi chạy: một biến thể được xem là tốt hơn khi chênh lệch chi phí cùng dấu và có ý nghĩa ở cả ba hạt giống. Thay đổi, số lần chạy và đối tượng so sánh của ba thí nghiệm mở rộng được trình bày ở Bảng~\ref{tab:thiNghiemMoRong}.
+Mỗi thí nghiệm mở rộng chỉ thay một thành phần so với mô hình chính. Quy tắc kết luận được đặt trước khi chạy: một biến thể được xem là tốt hơn khi chênh lệch chi phí cùng dấu và có ý nghĩa ở cả ba hạt giống.
 
-\begin{table}[htbp]
+Trên Favorita, mọi chính sách đối chứng được tinh chỉnh lại trên miền xác thực của bộ dữ liệu này, và các phép so trực tiếp, so ở cùng mức phục vụ, sốc cầu nhân tạo được làm như với M5. Nhóm đo thêm 28 ngày sau trận động đất, với nhu cầu thật không bị nhân hệ số. Ngoài chi phí và tỷ lệ đáp ứng, nhóm ghi tồn kho và lượng đặt mỗi ngày trước, trong và sau động đất. Với biến thể kết hợp dự báo, nhóm ghi thêm hệ số an toàn mà tác tử chọn. Các số đo này cho thấy chính sách phản ứng với sốc cầu bằng cách nào.
+
+\begin{table}[H]
     \centering
     \caption{Thiết kế các thí nghiệm mở rộng}
     \label{tab:thiNghiemMoRong}
@@ -170,26 +174,26 @@ Mỗi thí nghiệm mở rộng chỉ thay một thành phần so với mô hìn
     \end{tabular}
 \end{table}
 
-Trên Favorita, mọi chính sách đối chứng được tinh chỉnh lại trên miền xác thực của bộ dữ liệu này, và các phép so trực tiếp, so ở cùng mức phục vụ, sốc cầu nhân tạo được làm như với M5. Nhóm đo thêm 28 ngày sau trận động đất, với nhu cầu thật không bị nhân hệ số. Ngoài chi phí và tỷ lệ đáp ứng, nhóm ghi tồn kho và lượng đặt mỗi ngày trước, trong và sau động đất. Với biến thể kết hợp dự báo, nhóm ghi thêm hệ số an toàn mà tác tử chọn. Các số đo này cho thấy chính sách phản ứng với cú sốc bằng cách nào.
-
 \subsection{Thiết kế đánh giá theo điều kiện vận hành}
 \label{subsec:dieuKien}
 
-Câu hỏi 5 đổi điều kiện vận hành của môi trường đánh giá mà không huấn luyện lại mô hình, nên kết quả chỉ cho biết độ bền của mô hình chính. Điều kiện quan trọng nhất là nguồn cung chung giữa các kho, mô tả ở Chương~\ref{chap:chapter3}, với hai mức $\rho = 3$ và $\rho = 2$. Đây là điều kiện duy nhất mà quyết định của kho này ảnh hưởng trực tiếp tới lượng hàng kho khác nhận được. Hai mức này được chọn bằng cách chạy thử các chính sách đã có. Mức $\rho = 3$ làm tỷ lệ đáp ứng của $(s, S)$ và Newsvendor dự báo giảm khoảng 2 điểm phần trăm, mức $\rho = 2$ giảm khoảng 4 điểm, còn ở $\rho = 1{,}5$ tỷ lệ đáp ứng xuống dưới 83\%. Ba nhóm điều kiện còn lại lần lượt đổi sức chứa thành 4 hoặc 6 ngày nhu cầu, thời gian giao hàng thành luôn 3 ngày hoặc ngẫu nhiên 2--3 ngày, và nhu cầu tăng hoặc giảm 20\% trên toàn miền kiểm thử.
+Câu hỏi 5 đổi điều kiện vận hành của môi trường đánh giá mà không huấn luyện lại mô hình, nên kết quả cho biết độ bền của mô hình chính. Nhóm kịch bản thứ nhất là các sự cố ngắn hạn gồm sốc cầu và đứt gãy nguồn cung, mà mô hình không được báo trước. Chi phí và tỷ lệ đáp ứng được tính riêng cho 28 ngày trước, thời gian sự cố và 28 ngày sau sự cố.
 
-Với sức chứa, thời gian giao hàng và nhu cầu, cả mô hình chính lẫn chính sách đối chứng đều giữ nguyên tham số, nên không bên nào được chỉnh lại. Với nguồn cung chung, các chính sách đối chứng được tinh chỉnh lại trong môi trường mới, nên đây là phép thử khó hơn với IPPO.
+Nhóm kịch bản thứ hai là nguồn cung chung giữa các kho, mô tả ở Chương~\ref{chap:chapter3}, với hai mức $\rho = 3$ và $\rho = 2$. Đây là điều kiện duy nhất mà quyết định của kho này ảnh hưởng trực tiếp tới lượng hàng kho khác nhận được. Hai mức này được chọn bằng cách chạy thử các chính sách đã có. Mức $\rho = 3$ làm tỷ lệ đáp ứng của $(s, S)$ và Newsvendor dự báo giảm khoảng 2 điểm phần trăm, mức $\rho = 2$ giảm khoảng 4 điểm, còn ở $\rho = 1{,}5$ tỷ lệ đáp ứng xuống dưới 83\%. Nhóm kịch bản thứ ba lần lượt đổi sức chứa thành 4 hoặc 6 ngày nhu cầu, thời gian giao hàng thành luôn 3 ngày hoặc ngẫu nhiên 2--3 ngày, và nhu cầu tăng hoặc giảm 20\% trên toàn miền kiểm thử.
+
+Với sự cố ngắn hạn, sức chứa, thời gian giao hàng và nhu cầu, cả mô hình chính lẫn chính sách đối chứng đều giữ nguyên tham số, nên không bên nào được chỉnh lại. Với nguồn cung chung, các chính sách đối chứng được tinh chỉnh lại trong môi trường mới, nên đây là phép thử khó hơn với IPPO.
 
 \section{Câu hỏi 1: IPPO so với các chính sách đối chứng}
 \label{sec:ketQua}
 
-Câu hỏi 1 được trả lời qua bốn bước: kiểm tra mô hình đã hội tụ, so trực tiếp với các chính sách đối chứng, so ở cùng mức phục vụ và tách kết quả theo giai đoạn nhu cầu.
+Câu hỏi 1 được trả lời qua bốn bước: kiểm tra mô hình đã hội tụ, so trực tiếp với các chính sách đối chứng, so ở cùng mức phục vụ và tách kết quả theo giai đoạn nhu cầu. Kết luận được kiểm tra lại trên bộ dữ liệu Favorita.
 
 \subsection{Quá trình huấn luyện và tính hội tụ}
 \label{subsec:hoiTu}
 
-Quá trình huấn luyện hội tụ ổn định ở cả Actor lẫn Critic. Diễn biến của hạt giống 1 được vẽ ở Hình~\ref{fig:duongCongHoc}, gồm (a) phần thưởng tích lũy, (b) tỷ lệ đáp ứng, (c) entropy của chính sách và (d) phương sai giải thích được của Critic.
+Quá trình huấn luyện hội tụ ổn định ở cả Actor lẫn Critic. Diễn biến huấn luyện được theo dõi qua bốn đại lượng của hạt giống 1, gồm phần thưởng tích lũy, tỷ lệ đáp ứng, entropy của chính sách và phương sai giải thích được của Critic.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{media/duong_cong_hoc.png}
     \caption{Diễn biến huấn luyện qua 10.000 tập}
@@ -201,19 +205,24 @@ Phần thưởng tăng từ $-$17,59 triệu ở tập đầu lên quanh $-$1,61
 \subsection{So sánh trực tiếp với các chính sách cổ điển}
 \label{subsec:soSanhChiPhi}
 
-Khi mỗi phương pháp dùng cấu hình tốt nhất của mình, IPPO có tổng chi phí xấp xỉ các chính sách cổ điển tốt nhất trong khi tỷ lệ đáp ứng cao hơn rõ rệt. IPPO rẻ hơn $(s, S)$ 1,7\% và rẻ hơn EOQ 17,8\%, chênh dưới 1\% với EOQ theo nhóm, Newsvendor và $(s, S)$ theo nhóm. Hai chính sách rẻ hơn IPPO là Newsvendor theo nhóm, thấp hơn 1,7\%, và $(s, S)$ biết sức chứa, thấp hơn 0,8\%. Đổi lại, tỷ lệ đáp ứng của IPPO đạt 90,9\%, cao hơn khoảng 4--5 điểm phần trăm so với các chính sách này. Tổng chi phí, tỷ lệ đáp ứng và bốn thành phần chi phí của từng phương pháp, với IPPO lấy trung bình ba hạt giống, được trình bày ở Bảng~\ref{tab:ketQuaChiPhi}.
+Khi mỗi phương pháp dùng cấu hình tốt nhất của mình, IPPO có tổng chi phí xấp xỉ các chính sách cổ điển tốt nhất trong khi tỷ lệ đáp ứng cao hơn rõ rệt. IPPO rẻ hơn $(s, S)$ 1,7\% và rẻ hơn EOQ 17,8\%, chênh dưới 1\% với EOQ theo nhóm, Newsvendor và $(s, S)$ theo nhóm. Hai chính sách rẻ hơn IPPO là Newsvendor theo nhóm, thấp hơn 1,7\%, và $(s, S)$ biết sức chứa, thấp hơn 0,8\%. Đổi lại, tỷ lệ đáp ứng của IPPO đạt 90,9\%, cao hơn khoảng 4--5 điểm phần trăm so với các chính sách này.
 
-\begin{table}[htbp]
-    \centering
+\begingroup\small
+\setlength{\LTpost}{0pt}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|l|c|c|c|c|c|c|}
     \caption{Kết quả trên miền kiểm thử}
-    \label{tab:ketQuaChiPhi}
-    \small
-    \setlength{\tabcolsep}{4pt}
-    \begin{tabular}{|l|c|c|c|c|c|c|}
+    \label{tab:ketQuaChiPhi} \\
         \hline
         Phương pháp & \tbc{Tổng}{chi phí} & \tbc{Tỷ lệ}{đáp ứng} &
         Lưu kho & \tbc{Thiếu}{hàng} & \tbc{Đặt}{hàng} & \tbc{Tràn}{kho} \\
         \hline
+    \endfirsthead
+        \hline
+        Phương pháp & \tbc{Tổng}{chi phí} & \tbc{Tỷ lệ}{đáp ứng} &
+        Lưu kho & \tbc{Thiếu}{hàng} & \tbc{Đặt}{hàng} & \tbc{Tràn}{kho} \\
+        \hline
+    \endhead
         IPPO (3 hạt giống) & \tbc{2.055.442}{$\pm$14.358} & \tbc{90,9\%}{$\pm$0,33\%} &
         1.410.006 & 420.908 & 178.140 & 46.388 \\ \hline
         $(s, S)$ & \tbc{2.091.665}{$\pm$9.258} & \tbc{86,2\%}{$\pm$0,17\%} &
@@ -231,9 +240,10 @@ Khi mỗi phương pháp dùng cấu hình tốt nhất của mình, IPPO có t�
         $(s, S)$ biết sức chứa & \tbc{2.039.654}{$\pm$8.293} & \tbc{85,6\%}{$\pm$0,17\%} &
         1.190.212 & 669.939 & 174.869 & 4.633 \\
         \hline
-    \end{tabular}
-    \ghichu{Giá trị trung bình. Dấu $\pm$ là độ lệch chuẩn giữa các hạt giống huấn luyện với IPPO, và giữa 30 lần đánh giá với chính sách đối chứng. Chi phí tính bằng đơn vị tiền của mô hình.}
-\end{table}
+\end{longtable}
+\setlength{\parindent}{0pt}\ghichu{Dấu $\pm$: độ lệch chuẩn giữa ba hạt giống với IPPO, giữa 30 lần đánh giá với chính sách đối chứng.}
+\par\medskip
+\endgroup
 
 Các chính sách đối chứng tối thiểu chi phí sát ràng buộc 85\%. IPPO cũng tối thiểu chi phí dưới ràng buộc đó nhưng dừng ở mức phục vụ cao hơn. Vì vậy trong phép so sánh này, IPPO nâng được mức phục vụ mà tổng chi phí vẫn ngang các chính sách mạnh nhất.
 
@@ -242,7 +252,7 @@ Kiểm định theo cặp cho kết quả nhất quán ở cả ba hạt giống
 \subsection{Phân tích cơ cấu chi phí}
 \label{subsec:coCauChiPhi}
 
-IPPO học được một chiến lược khác với các chính sách cổ điển là tích trữ nhiều hơn để giảm thiếu hàng. Theo các cột chi phí thành phần ở Bảng~\ref{tab:ketQuaChiPhi}, chi phí lưu kho của IPPO cao hơn $(s, S)$ 14,3\% và cao hơn Newsvendor theo nhóm 28,1\%, nhưng chi phí thiếu hàng thấp hơn hai chính sách này khoảng 34--37\%. So với $(s, S)$, phần tiết kiệm ở thiếu hàng lớn hơn phần tăng ở lưu kho. So với các chính sách theo nhóm, hai phần gần như bù trừ nhau. Chi phí tràn kho của IPPO chiếm khoảng 2,3\% tổng chi phí, thấp hơn $(s, S)$ với 3,2\% và EOQ với 11,7\%.
+IPPO học được một chiến lược khác với các chính sách cổ điển là tích trữ nhiều hơn để giảm thiếu hàng. Chi phí lưu kho của IPPO cao hơn $(s, S)$ 14,3\% và cao hơn Newsvendor theo nhóm 28,1\%, nhưng chi phí thiếu hàng thấp hơn hai chính sách này khoảng 34--37\%. So với $(s, S)$, phần tiết kiệm ở thiếu hàng lớn hơn phần tăng ở lưu kho. So với các chính sách theo nhóm, hai phần gần như bù trừ nhau. Chi phí tràn kho của IPPO chiếm khoảng 2,3\% tổng chi phí, thấp hơn $(s, S)$ với 3,2\% và EOQ với 11,7\%.
 
 Mức phục vụ cao hơn của IPPO đến từ lượng tồn kho đệm, không đến từ việc đặt hàng dồn dập. Đây là chiến lược mà hình phạt mức phục vụ trong hàm phần thưởng khuyến khích. Tuy vậy, chính sách đã học dựa rất ít vào tín hiệu cấp kho khi suy luận, như phần kiểm tra chính sách đã học cho thấy, nên chưa thể quy kết quả này hoàn toàn cho cơ chế phối hợp qua sức chứa.
 
@@ -251,9 +261,9 @@ Mức phục vụ cao hơn của IPPO đến từ lượng tồn kho đệm, kh�
 
 Khi phải đạt mức phục vụ ngang IPPO, mọi chính sách cổ điển đều đắt hơn IPPO ở cả ba hạt giống. Ở phép so sánh trực tiếp, IPPO dừng ở mức phục vụ 90,6--91,3\% tùy hạt giống, còn các chính sách đối chứng dừng ở 85,6--89,5\%. Các phương pháp nằm ở những điểm khác nhau trên đường đánh đổi giữa chi phí và mức phục vụ, nên so tổng chi phí là chưa đủ.
 
-Để loại yếu tố này, chi phí của từng chính sách được đọc trên đường biên tại đúng mức phục vụ mà IPPO đạt ở từng hạt giống. Khi phải phục vụ ngang IPPO, mọi chính sách cổ điển đắt hơn IPPO ở cả ba hạt giống, kể cả các phiên bản theo nhóm và phiên bản biết sức chứa, với mức chênh từ 7,3\% đến 16,3\%. EOQ đắt hơn trên 22\%, và ở hạt giống 2 không cấu hình EOQ nào đạt tới mức phục vụ của IPPO. Chính sách duy nhất rẻ hơn IPPO là Newsvendor dự báo, chính sách dùng thông tin dự báo mà IPPO không có. Chênh lệch chi phí của IPPO so với từng chính sách ở mỗi hạt giống được trình bày ở Bảng~\ref{tab:isoService}.
+Để loại yếu tố này, chi phí của từng chính sách được đọc trên đường biên tại đúng mức phục vụ mà IPPO đạt ở từng hạt giống. Khi phải phục vụ ngang IPPO, mọi chính sách cổ điển đắt hơn IPPO ở cả ba hạt giống, kể cả các phiên bản theo nhóm và phiên bản biết sức chứa, với mức chênh từ 7,3\% đến 16,3\%. EOQ đắt hơn trên 22\%, và ở hạt giống 2 không cấu hình EOQ nào đạt tới mức phục vụ của IPPO. Chính sách duy nhất rẻ hơn IPPO là Newsvendor dự báo, chính sách dùng thông tin dự báo mà IPPO không có.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Chênh lệch chi phí của IPPO ở cùng mức phục vụ}
     \label{tab:isoService}
@@ -263,43 +273,36 @@ Khi phải đạt mức phục vụ ngang IPPO, mọi chính sách cổ điển 
         \hline
         Tổng chi phí của IPPO & 2.052.496 & 2.071.045 & 2.042.786 \\ \hline
         Tỷ lệ đáp ứng của IPPO & 90,6\% & 91,3\% & 90,9\% \\ \hline
-        So với $(s, S)$ & $-$13,3\%$^{\dagger}$ & $-$12,6\%$^{\dagger}$ & $-$13,7\%$^{\dagger}$ \\ \hline
-        So với $(s, S)$ theo nhóm & $-$7,3\%$^{\dagger}$ & $-$10,5\% & $-$8,6\% \\ \hline
+        So với $(s, S)$ & $-$13,3\% & $-$12,6\% & $-$13,7\% \\ \hline
+        So với $(s, S)$ theo nhóm & $-$7,3\% & $-$10,5\% & $-$8,6\% \\ \hline
         So với EOQ & $-$22,3\% & --- & $-$29,2\% \\ \hline
         So với EOQ theo nhóm & $-$9,8\% & $-$16,3\% & $-$11,6\% \\ \hline
-        So với Newsvendor & $-$8,0\%$^{\dagger}$ & $-$10,3\% & $-$9,5\% \\ \hline
-        So với Newsvendor theo nhóm & $-$8,2\%$^{\dagger}$ & $-$10,8\% & $-$9,6\%$^{\dagger}$ \\ \hline
-        So với $(s, S)$ biết sức chứa & $-$8,6\%$^{\dagger}$ & $-$9,3\%$^{\dagger}$ & $-$10,6\%$^{\dagger}$ \\ \hline
-        So với Newsvendor dự báo & +4,3\%$^{\dagger}$ & +3,8\%$^{\dagger}$ & +3,3\%$^{\dagger}$ \\
+        So với Newsvendor & $-$8,0\% & $-$10,3\% & $-$9,5\% \\ \hline
+        So với Newsvendor theo nhóm & $-$8,2\% & $-$10,8\% & $-$9,6\% \\ \hline
+        So với $(s, S)$ biết sức chứa & $-$8,6\% & $-$9,3\% & $-$10,6\% \\ \hline
+        So với Newsvendor dự báo & +4,3\% & +3,8\% & +3,3\% \\
         \hline
     \end{tabular}
-    \ghichu{Mỗi ô là chênh lệch chi phí của IPPO so với chính sách đã chỉnh về đúng mức phục vụ của IPPO ở hạt giống đó, âm là IPPO rẻ hơn. Dấu $^{\dagger}$: chi phí được nội suy trên đường biên vì không cấu hình nào cho mức phục vụ lệch dưới 0,2 điểm phần trăm. Dấu ---: không cấu hình nào đạt tới mức phục vụ này.}
+    \ghichu{Dấu ---: không cấu hình nào đạt mức phục vụ của IPPO. Các ô được nội suy trên đường biên: Phụ lục A.}
 \end{table}
 
-Hai phép so sánh được đặt trên cùng mặt phẳng chi phí--mức phục vụ ở Hình~\ref{fig:danhDoi}. Mỗi đường là đường biên của một chính sách đối chứng trên miền xác thực, dấu chữ thập là cấu hình tối thiểu chi phí, chấm tròn là IPPO và ô vuông là IPPO kết hợp dự báo ở ba hạt giống. Khoảng cách theo chiều dọc từ một điểm IPPO tới đường biên chính là chênh lệch chi phí ở cùng mức phục vụ. Ba chấm IPPO nằm dưới đường biên của $(s,S)$ và Newsvendor nhưng trên đường biên của Newsvendor dự báo.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.72\textwidth]{media/danh_doi_chi_phi_dich_vu.png}
-    \caption{Đánh đổi giữa chi phí và mức phục vụ}
-    \label{fig:danhDoi}
-\end{figure}
+Trên mặt phẳng chi phí--mức phục vụ, mỗi chính sách đối chứng tạo thành một đường biên gồm các cấu hình không bị trội trên miền xác thực, tính theo kết quả trên miền kiểm thử. Khoảng cách theo chiều dọc từ một điểm IPPO tới đường biên chính là chênh lệch chi phí ở cùng mức phục vụ. Kết quả của IPPO ở cả ba hạt giống nằm dưới đường biên của $(s,S)$ và Newsvendor nhưng trên đường biên của Newsvendor dự báo.
 
 Khoảng cách bắt nguồn từ cách điều chỉnh của chính sách cổ điển. Muốn nâng mức phục vụ, chúng chỉ có thể tăng tham số an toàn $\alpha$ hoặc $CR$ đồng loạt cho cả hệ thống hoặc cả nhóm, nên tồn kho tăng ở mọi mặt hàng trong nhóm. IPPO điều chỉnh theo trạng thái từng cặp, nên chỉ tích trữ thêm ở những cặp cần.
 
 \subsection{So sánh với chính sách có thêm thông tin}
 \label{subsec:soSanhThongTin}
 
-IPPO giữ lợi thế trước chính sách biết sức chứa khi so ở cùng mức phục vụ, nhưng chính sách dùng dự báo nhu cầu rẻ hơn IPPO. Mô hình chính chỉ nhận lịch sử 7 ngày và lịch của ngày hiện tại, còn chính sách dự báo nhận dự báo LightGBM cho ba ngày tới, nên phép so cùng loại thông tin được để cho Câu hỏi 4. Chi phí của IPPO đặt cạnh ba chính sách có thêm thông tin, khi so trực tiếp và khi so ở cùng mức phục vụ, được trình bày ở Bảng~\ref{tab:soSanhThongTin}.
+IPPO giữ lợi thế trước chính sách biết sức chứa khi so ở cùng mức phục vụ, nhưng chính sách dùng dự báo nhu cầu rẻ hơn IPPO. Mô hình chính chỉ nhận lịch sử 7 ngày và lịch của ngày hiện tại, còn chính sách dự báo nhận dự báo LightGBM cho ba ngày tới, nên phép so cùng loại thông tin được để cho Câu hỏi 4.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{So sánh với chính sách có thêm thông tin}
     \label{tab:soSanhThongTin}
     \small
     \begin{tabular}{|l|c|c|c|}
         \hline
-        Chính sách & Tổng chi phí & \tbc{Tỷ lệ}{đáp ứng} & $\Delta$ IPPO \\
+        Chính sách & Tổng chi phí & \tbc{Tỷ lệ}{đáp ứng} & \tbc{Chênh lệch}{của IPPO} \\
         \hline
         IPPO (3 hạt giống) & 2.055.442 & 90,9\% & --- \\ \hline
         $(s, S)$ biết sức chứa & 2.039.654 & 85,6\% & +0,8\% \\ \hline
@@ -309,8 +312,15 @@ IPPO giữ lợi thế trước chính sách biết sức chứa khi so ở cùn
         Biết trước nhu cầu & 1.358.863 & 93,6\% & +51,3\% \\
         \hline
     \end{tabular}
-    \ghichu{Cột $\Delta$ IPPO là chênh lệch chi phí của IPPO so với chính sách đó, âm là IPPO rẻ hơn. Hai dòng cùng mức phục vụ lấy trung bình ba hạt giống, mỗi hạt giống so ở đúng mức phục vụ của IPPO hạt giống đó.}
+    \ghichu{Hai dòng cùng mức phục vụ lấy trung bình ba hạt giống.}
 \end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{media/danh_doi_chi_phi_dich_vu.png}
+    \caption{Đánh đổi giữa chi phí và mức phục vụ}
+    \label{fig:danhDoi}
+\end{figure}
 
 Giảm đều lượng đặt theo chỗ trống giúp $(s, S)$ biết sức chứa gần như loại bỏ chi phí tràn kho, nhưng khi phải đạt cùng mức phục vụ, chính sách này đắt hơn IPPO. Chỉ thêm thông tin sức chứa theo một quy tắc cố định là chưa đủ để bắt kịp chính sách học được. Ngược lại, mốc biết trước nhu cầu rẻ hơn IPPO khoảng một phần ba mà tỷ lệ đáp ứng còn cao hơn. Thông tin về nhu cầu tương lai là phần có giá trị lớn nhất, và đây là lý do nhóm xây dựng biến thể kết hợp IPPO với dự báo ở Câu hỏi 4.
 
@@ -319,30 +329,34 @@ Giảm đều lượng đặt theo chỗ trống giúp $(s, S)$ biết sức ch�
 
 Học tăng cường không rẻ hơn ở mọi giai đoạn nhu cầu, nhưng giữ mức phục vụ bền hơn khi nhu cầu biến động. Thực nghiệm này tách kết quả trên miền kiểm thử theo loại ngày, dùng lại các chính sách đã có mà không huấn luyện lại.
 
-Mỗi ngày trong miền kiểm thử được gán nhãn theo hai cách. Theo mức biến động, nhóm tính độ lệch $\bigl|D_t^{(w)} / \overline{D}_{28}^{(w)} - 1\bigr|$ giữa tổng nhu cầu của kho và trung bình 28 ngày trước đó, rồi lấy trung bình trên 10 kho. Các ngày được chia theo tam phân vị thành ba nhóm ổn định (độ lệch $\le 20{,}3\%$), trung bình và biến động (độ lệch $> 30{,}8\%$). Theo lịch, các ngày được chia thành ngày có sự kiện (43 ngày), ngày SNAP (240), cuối tuần (141), mùa lễ tháng 11--12 (61) và ngày thường (164). Ngoài các giai đoạn tự nhiên, nhu cầu của 28 ngày từ ngày 1650 đến 1677 được nhân với 1,5 hoặc 0,5 để tạo sốc cầu nhân tạo, kèm ba mức tăng mạnh hơn là 2, 3 và 4 lần. Mỗi chính sách đối chứng được dùng ở cấu hình tinh chỉnh trực tiếp và cấu hình đã chỉnh về cùng mức phục vụ với IPPO.
+Mỗi ngày trong miền kiểm thử được gán nhãn theo hai cách. Theo mức biến động, nhóm tính độ lệch $\bigl|D_t^{(w)} / \overline{D}_{28}^{(w)} - 1\bigr|$ giữa tổng nhu cầu của kho và trung bình 28 ngày trước đó, rồi lấy trung bình trên 10 kho. Các ngày được chia theo tam phân vị thành ba nhóm ổn định (độ lệch $\le 20{,}3\%$), trung bình và biến động (độ lệch $> 30{,}8\%$). Theo lịch, các ngày được chia thành ngày có sự kiện (43 ngày), ngày SNAP (240), cuối tuần (141), mùa lễ tháng 11--12 (61) và ngày thường (164). Mỗi chính sách đối chứng được dùng ở cấu hình tinh chỉnh trực tiếp và cấu hình đã chỉnh về cùng mức phục vụ với IPPO.
 
-\subsubsection{Kết quả theo giai đoạn tự nhiên}
+Khi nhu cầu ổn định, chính sách cổ điển vẫn cạnh tranh được. Ở ngày ổn định và ngày thường, IPPO ngang $(s,S)$ trực tiếp nhưng đắt hơn Newsvendor theo nhóm 2,4\% và 3,4\%. Khi nhu cầu dao động quanh trung bình trượt, công thức $s = \mu_L + z\sigma_L$ đã là một xấp xỉ tốt.
 
-Tỷ lệ đáp ứng theo giai đoạn và chênh lệch chi phí mỗi ngày của IPPO so với hai chính sách cùng mức phục vụ được vẽ ở Hình~\ref{fig:theoGiaiDoan}.
+Khi nhu cầu biến động, ưu thế của IPPO nằm ở độ bền của mức phục vụ. Từ nhóm ngày ổn định sang nhóm ngày biến động, tỷ lệ đáp ứng của IPPO chỉ giảm 2,2 điểm phần trăm, trong khi của $(s,S)$ trực tiếp giảm 6,5 điểm. Ở ngày có sự kiện và cuối tuần, IPPO rẻ hơn $(s,S)$ trực tiếp 7,5\% và 8,6\%, đồng thời phục vụ cao hơn khoảng 8--9 điểm. Ở cùng mức phục vụ, IPPO rẻ hơn $(s,S)$ trong mọi giai đoạn, từ 8,9\% đến 14,7\%.
 
-\begin{figure}[htbp]
+Mùa lễ cuối năm là giai đoạn yếu nhất của IPPO, với tỷ lệ đáp ứng thấp nhất là 88,3\% và chi phí cao hơn Newsvendor theo nhóm 10,2\%. Mùa lễ chỉ gồm 9 tuần trong miền kiểm thử và miền huấn luyện chỉ chứa khoảng ba mùa lễ, nên đây là điểm yếu cần theo dõi.
+
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{media/hinh_theo_giai_doan_nhu_cau.png}
     \caption{Tỷ lệ đáp ứng và chênh lệch chi phí theo giai đoạn nhu cầu}
     \label{fig:theoGiaiDoan}
 \end{figure}
 
-Chênh lệch chi phí mỗi ngày của IPPO so với $(s,S)$ tinh chỉnh trực tiếp, $(s,S)$ cùng mức phục vụ và Newsvendor theo nhóm, kèm khoảng tin cậy 95\% ước lượng bằng bootstrap theo khối 7 ngày, được trình bày ở Bảng~\ref{tab:ciGiaiDoan}.
-
-\begin{table}[htbp]
-    \centering
+\begingroup\small
+\setlength{\LTpost}{0pt}
+\begin{longtable}{|l|c|c|c|}
     \caption{Chênh lệch chi phí mỗi ngày của IPPO và khoảng tin cậy 95\%}
-    \label{tab:ciGiaiDoan}
-    \small
-    \begin{tabular}{|l|c|c|c|}
+    \label{tab:ciGiaiDoan} \\
         \hline
         Giai đoạn & So với $(s,S)$ & \tbc{So với $(s,S)$}{cùng mức phục vụ} & \tbc{So với Newsvendor}{theo nhóm} \\
         \hline
+    \endfirsthead
+        \hline
+        Giai đoạn & So với $(s,S)$ & \tbc{So với $(s,S)$}{cùng mức phục vụ} & \tbc{So với Newsvendor}{theo nhóm} \\
+        \hline
+    \endhead
         Ổn định          & \tbc{$-$0,6\%}{$[-2{,}3;\ +1{,}3]$} & \tbc{$-$14,6\%}{$[-16{,}2;\ -12{,}9]^{*}$} & \tbc{+2,4\%}{$[+0{,}9;\ +4{,}1]^{*}$} \\ \hline
         Trung bình       & \tbc{$-$3,3\%}{$[-5{,}8;\ -0{,}6]^{*}$} & \tbc{$-$14,4\%}{$[-16{,}6;\ -12{,}2]^{*}$} & \tbc{+0,3\%}{$[-1{,}7;\ +2{,}6]$} \\ \hline
         Biến động        & \tbc{$-$1,7\%}{$[-7{,}5;\ +3{,}7]$} & \tbc{$-$10,9\%}{$[-14{,}8;\ -7{,}5]^{*}$} & \tbc{+1,8\%}{$[-2{,}5;\ +5{,}9]$} \\ \hline
@@ -352,64 +366,26 @@ Chênh lệch chi phí mỗi ngày của IPPO so với $(s,S)$ tinh chỉnh tr�
         Mùa lễ (T11--12) & \tbc{+8,2\%}{$[-3{,}3;\ +17{,}8]$} & \tbc{$-$8,9\%}{$[-16{,}4;\ -2{,}3]^{*}$} & \tbc{+10,2\%}{$[+2{,}6;\ +16{,}4]^{*}$} \\ \hline
         Ngày thường      & \tbc{+0,5\%}{$[-2{,}9;\ +3{,}8]$} & \tbc{$-$14,2\%}{$[-16{,}7;\ -11{,}5]^{*}$} & \tbc{+3,4\%}{$[+1{,}1;\ +5{,}8]^{*}$} \\
         \hline
-    \end{tabular}
-    \ghichu{Bootstrap theo khối 7 ngày, 2.000 lần lấy mẫu lại. Âm là IPPO rẻ hơn. Dấu $^{*}$: khoảng tin cậy không chứa 0.}
-\end{table}
+\end{longtable}
+\setlength{\parindent}{0pt}\ghichu{Dấu $^{*}$: khoảng tin cậy 95\% không chứa 0.}
+\par\medskip
+\endgroup
 
-Khi nhu cầu ổn định, chính sách cổ điển vẫn cạnh tranh được. Ở ngày ổn định và ngày thường, IPPO ngang $(s,S)$ trực tiếp nhưng đắt hơn Newsvendor theo nhóm 2,4\% và 3,4\%. Khi nhu cầu dao động quanh trung bình trượt, công thức $s = \mu_L + z\sigma_L$ đã là một xấp xỉ tốt.
+Khi nhu cầu ổn định, chính sách cổ điển tinh chỉnh tốt rẻ hơn IPPO vài phần trăm, còn khi nhu cầu biến động, IPPO giữ mức phục vụ bền hơn. Miền kiểm thử chỉ dài 491 ngày, nên kết luận theo giai đoạn, nhất là về mùa lễ, cần được đọc thận trọng.
 
-Khi nhu cầu biến động, ưu thế của IPPO nằm ở độ bền của mức phục vụ. Từ nhóm ngày ổn định sang nhóm ngày biến động, tỷ lệ đáp ứng của IPPO chỉ giảm 2,2 điểm phần trăm, trong khi của $(s,S)$ trực tiếp giảm 6,5 điểm. Ở ngày có sự kiện và cuối tuần, IPPO rẻ hơn $(s,S)$ trực tiếp 7,5\% và 8,6\%, đồng thời phục vụ cao hơn khoảng 8--9 điểm. Ở cùng mức phục vụ, IPPO rẻ hơn $(s,S)$ trong mọi giai đoạn, từ 8,9\% đến 14,7\%.
-
-Mùa lễ cuối năm là giai đoạn yếu nhất của IPPO, với tỷ lệ đáp ứng thấp nhất là 88,3\% và chi phí cao hơn Newsvendor theo nhóm 10,2\%. Mùa lễ chỉ gồm 9 tuần trong miền kiểm thử và miền huấn luyện chỉ chứa khoảng ba mùa lễ, nên đây là điểm yếu cần theo dõi.
-
-\subsubsection{Kết quả khi có sốc cầu}
-
-IPPO phục hồi tốt hơn sau cú sốc, nhất là khi nhu cầu sụt rồi quay lại. Tỷ lệ đáp ứng và chi phí mỗi ngày của các chính sách trong 28 ngày trước, trong và sau cú sốc được trình bày ở Bảng~\ref{tab:socCau}.
-
-\begin{table}[htbp]
-    \centering
-    \caption{Tỷ lệ đáp ứng và chi phí mỗi ngày quanh cú sốc cầu}
-    \label{tab:socCau}
-    \small
-    \begin{tabular}{|l|c|c|c|c|c|c|}
-        \hline
-        \multirow{2}{*}{Chính sách} &
-        \multicolumn{3}{c|}{Sốc tăng $\times 1{,}5$} &
-        \multicolumn{3}{c|}{Sốc giảm $\times 0{,}5$} \\
-        \cline{2-7}
-        & Trước & Trong & Sau & Trước & Trong & Sau \\
-        \hline
-        IPPO & \tbc{91,6\%}{(3.724)} & \tbc{83,5\%}{($\mathbf{5.451}$)} & \tbc{$\mathbf{93{,}3\%}$}{(4.150)} & \tbc{91,6\%}{(3.724)} & \tbc{97,8\%}{(3.354)} & \tbc{$\mathbf{90{,}8\%}$}{(3.865)} \\ \hline
-        $(s,S)$ trực tiếp & \tbc{88,6\%}{(3.925)} & \tbc{81,2\%}{(6.552)} & \tbc{89,6\%}{(4.253)} & \tbc{88,6\%}{(3.925)} & \tbc{91,7\%}{(2.680)} & \tbc{82,9\%}{(4.291)} \\ \hline
-        Newsvendor trực tiếp & \tbc{90,2\%}{(3.809)} & \tbc{83,7\%}{(6.278)} & \tbc{91,5\%}{(4.121)} & \tbc{90,2\%}{(3.809)} & \tbc{92,0\%}{(2.579)} & \tbc{83,4\%}{(4.285)} \\ \hline
-        $(s,S)$ cùng mức phục vụ & \tbc{92,1\%}{(4.368)} & \tbc{83,2\%}{(7.723)} & \tbc{91,5\%}{(5.216)} & \tbc{92,1\%}{(4.368)} & \tbc{95,2\%}{(3.044)} & \tbc{87,1\%}{(4.635)} \\ \hline
-        \tbl{Newsvendor cùng}{mức phục vụ} & \tbc{93,3\%}{(4.101)} & \tbc{85,6\%}{(7.095)} & \tbc{93,2\%}{(4.799)} & \tbc{93,3\%}{(4.101)} & \tbc{94,9\%}{(2.858)} & \tbc{87,2\%}{(4.452)} \\
-        \hline
-    \end{tabular}
-    \ghichu{Mỗi ô ghi tỷ lệ đáp ứng và, trong ngoặc, chi phí mỗi ngày trong 28 ngày trước, trong và sau cú sốc. Chữ đậm đánh dấu giá trị tốt nhất của IPPO được nhắc trong bài.}
-\end{table}
-
-Khi nhu cầu tăng 50\%, mọi chính sách đều mất khoảng 6--9 điểm tỷ lệ đáp ứng. Ở mức phục vụ gần như nhau trong thời gian sốc, IPPO tốn ít hơn Newsvendor trực tiếp 13,2\% và ít hơn $(s,S)$ cùng mức phục vụ 29,4\%. Khi nhu cầu sụt 50\% rồi hồi phục, tỷ lệ đáp ứng sau sốc của các chính sách cổ điển giảm xuống 82,9--87,2\%, trong khi IPPO giữ được 90,8\%. Lý do là ước lượng $\mu$ và $\sigma$ từ cửa sổ 7 ngày của chính sách cổ điển vẫn phản ánh giai đoạn nhu cầu thấp, nên chúng đặt quá ít. IPPO kết hợp lịch sử 7 ngày với đặc trưng quy mô dài hạn $\log(1 + \bar{D}^{(i)})$, nên bền hơn trước nhiễu ngắn hạn, đổi lại có thể phản ứng chậm hơn nếu nhu cầu thay đổi lâu dài.
-
-Lợi thế chi phí của IPPO tăng theo cường độ sốc. Khi nhu cầu tăng gấp đôi, chi phí mỗi ngày của IPPO trong thời gian sốc thấp hơn $(s,S)$ trực tiếp 22,1\% và Newsvendor trực tiếp 20,6\%, với tỷ lệ đáp ứng nằm giữa hai chính sách này. Khi nhu cầu tăng gấp ba, mức chênh lên tới 28,1\%, và IPPO rẻ hơn cả Newsvendor dự báo 7,5\%.
-
-\subsubsection{Nhận xét chung}
-
-Học tăng cường không đạt chi phí thấp hơn ở mọi giai đoạn. Khi nhu cầu ổn định, chính sách cổ điển tinh chỉnh tốt rẻ hơn IPPO vài phần trăm, và mùa lễ là giai đoạn IPPO kém nhất. Ưu thế của IPPO tập trung ở những lúc nhu cầu thay đổi, gồm mức phục vụ bền hơn khi nhu cầu biến động hoặc hồi phục sau cú sụt, và chi phí thấp hơn khi phải chống đỡ sốc tăng cầu. Miền kiểm thử chỉ dài 491 ngày, nên kết luận theo giai đoạn, nhất là về mùa lễ, cần được đọc thận trọng.
-
-\section{Câu hỏi 2: chia sẻ tham số và mặt hàng chưa gặp}
+\section{Câu hỏi 2: chia sẻ tham số, mặt hàng chưa gặp và số tác tử}
 \label{sec:cau2}
 
-Một mạng dùng chung có thể làm tốt ở nhóm mặt hàng này nhưng kém ở nhóm khác. Mục này kiểm tra hiệu năng theo từng quy mô nhu cầu và trên các mặt hàng chưa gặp khi huấn luyện.
+Một mạng dùng chung có thể làm tốt ở nhóm mặt hàng này nhưng kém ở nhóm khác. Mục này kiểm tra hiệu năng theo từng quy mô nhu cầu, trên các mặt hàng chưa gặp khi huấn luyện, và chi phí tính toán khi số tác tử tăng.
 
 \subsection{Hiệu năng theo nhóm quy mô nhu cầu}
 \label{subsec:tongQuatHoa}
 
 Chia sẻ tham số giữ được hiệu năng ở các nhóm nhu cầu trung bình và cao, nhưng mức phục vụ ở nhóm bán chậm thấp hơn $(s, S)$. Một bộ trọng số điều khiển 300 cặp có nhu cầu từ dưới 0,1 đến gần 143 đơn vị mỗi ngày, trong khi tỷ lệ đáp ứng toàn hệ thống có trọng số theo nhu cầu. Vì vậy 300 cặp được chia thành bốn nhóm theo nhu cầu trung bình $\bar{D}^{(i)}$ để xem chính sách có đồng đều giữa các nhóm hay không.
 
-Ở hai nhóm có nhu cầu từ 2 đơn vị mỗi ngày trở lên, IPPO tốt hơn $(s, S)$ trên cả hai tiêu chí, với tỷ lệ đáp ứng cao hơn 3,8 và 9,4 điểm phần trăm và chi phí thấp hơn 11,2\% và 18,9\%. Các cặp nhu cầu lớn chiếm phần lớn tổng chi phí, nên đây cũng là nơi tạo ra phần lớn lợi thế chi phí của IPPO. Ở hai nhóm nhu cầu thấp, IPPO phục vụ kém hơn và chi phí nhỉnh hơn. Kết quả của bốn nhóm được đặt cạnh nhau ở Bảng~\ref{tab:theoQuyMo}, với chi phí là chi phí cục bộ trung bình của mỗi cặp, gồm cả hình phạt mức phục vụ trong phần thưởng.
+Ở hai nhóm có nhu cầu từ 2 đơn vị mỗi ngày trở lên, IPPO tốt hơn $(s, S)$ trên cả hai tiêu chí, với tỷ lệ đáp ứng cao hơn 3,8 và 9,4 điểm phần trăm và chi phí thấp hơn 11,2\% và 18,9\%. Các cặp nhu cầu lớn chiếm phần lớn tổng chi phí, nên đây cũng là nơi tạo ra phần lớn lợi thế chi phí của IPPO. Ở hai nhóm nhu cầu thấp, IPPO phục vụ kém hơn và chi phí nhỉnh hơn.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Hiệu năng theo nhóm quy mô nhu cầu}
     \label{tab:theoQuyMo}
@@ -429,7 +405,7 @@ Chia sẻ tham số giữ được hiệu năng ở các nhóm nhu cầu trung b
         Cao ($\ge 10$)           & 15  & 95,8\% & 86,4\% & 57.542 & 70.926 \\
         \hline
     \end{tabular}
-    \ghichu{Chi phí cục bộ, gồm cả thành phần định hướng mức phục vụ, tính trung bình cho mỗi cặp trong một lần đánh giá trên miền kiểm thử.}
+    \ghichu{Chi phí cục bộ trung bình mỗi cặp, gồm cả hình phạt mức phục vụ.}
 \end{table}
 
 Ở cấp từng cặp, 28,7\% số cặp của IPPO có tỷ lệ đáp ứng dưới 85\%, so với 6,3\% của $(s, S)$ cùng mức phục vụ. Nguyên nhân chủ yếu là kinh tế. Với mặt hàng bán 0,3 đơn vị mỗi ngày, chi phí một lần đặt ($c_{dh} = 5$) xấp xỉ chi phí thiếu hàng của gần hai ngày bán. Giữ mức phục vụ cao cho nhóm này đòi hỏi đặt lô rất nhỏ và thường xuyên, tốn hơn phần tổn thất tránh được. Tỷ lệ đáp ứng hệ thống lại có trọng số theo khối lượng, nên tác tử vẫn đạt mục tiêu chung bằng cách phục vụ tốt nhóm bán nhanh. Hình phạt mức phục vụ chuẩn hóa theo cặp giảm hiện tượng này nhưng không loại bỏ được, với tỷ lệ cặp dưới 85\% là 28,3\%, so với 33,0\% khi phạt theo nhu cầu ở cùng ngân sách 1.000 tập. Nếu nghiệp vụ yêu cầu mức phục vụ tối thiểu cho từng mặt hàng, ràng buộc cần đặt ở cấp cặp.
@@ -439,17 +415,70 @@ Chia sẻ tham số giữ được hiệu năng ở các nhóm nhu cầu trung b
 
 Chính sách học được áp dụng được cho mặt hàng chưa gặp khi huấn luyện mà không suy giảm. Nhóm huấn luyện một mô hình trên 24 mặt hàng với 1.000 tập và hạt giống 1, rồi đánh giá trên 6 mặt hàng giữ lại, gồm 60 cặp. Trên 60 cặp này, mô hình chưa từng gặp các mặt hàng có chi phí 293.002 và tỷ lệ đáp ứng 86,3\%, gần như bằng mô hình chính đã học đủ 30 mặt hàng với 292.774 và 86,8\% ($p = 0{,}67$). Kết quả này dựa trên một hạt giống với 6 mặt hàng. Cả bảy chính sách đối chứng có tỷ lệ đáp ứng dưới 85\% trên tập này, nên phép so sánh chi phí với chúng không cùng mức phục vụ.
 
-\section{Câu hỏi 3: thiết kế phần thưởng}
+\subsection{Số tác tử và chi phí tính toán}
+\label{subsec:soTacTu}
+
+Nhờ chia sẻ tham số, tăng số tác tử không làm mạng lớn thêm, chỉ làm thời gian và bộ nhớ tăng gần như tuyến tính. Mạng có 45.447 tham số ở mọi quy mô. Để đo chi phí tính toán, nhóm tăng số cặp từ 300 lên 30.490, bằng toàn bộ 3.049 mặt hàng của M5 trên 10 kho. Khi vượt 300 cặp, nhu cầu và giá của 30 mặt hàng thật được lặp lại cho các mặt hàng thêm vào, nên phép đo này chỉ cho biết thời gian và bộ nhớ, không cho biết chất lượng chính sách. Một vòng huấn luyện gồm thu thập 1.024 bước rồi cập nhật mạng. Mỗi phép đo lặp 5 lần và lấy trung vị, trên máy tính xách tay có bộ nhớ truy cập ngẫu nhiên (RAM) 15,2 GB và bộ xử lý đồ họa (GPU) 4 GB. Thời gian chọn hành động được đo khi mạng chạy trên bộ xử lý trung tâm.
+
+\begin{table}[H]
+    \centering
+    \caption{Thời gian và bộ nhớ theo số tác tử}
+    \label{tab:soTacTu}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{|r|c|c|c|c|c|}
+        \hline
+        \tbc{Số}{tác tử} & \tbc{Một bước}{mô phỏng (ms)} & \tbc{Chọn hành}{động (ms)} & \tbc{Một vòng}{huấn luyện (giây)} & \tbc{RAM khi}{huấn luyện (GB)} & \tbc{GPU khi}{huấn luyện (GB)} \\
+        \hline
+        300    & 0,27 & 0,20  & 2,42  & 1,52 & 0,13 \\ \hline
+        1.000  & 0,36 & 0,47  & 3,98  & 1,66 & 0,27 \\ \hline
+        3.000  & 0,63 & 1,26  & 7,87  & 2,11 & 0,73 \\ \hline
+        5.000  & 0,88 & 1,91  & 12,16 & 2,58 & 1,21 \\ \hline
+        10.000 & 2,31 & 4,36  & 24,20 & 3,70 & 2,39 \\ \hline
+        20.000 & 4,70 & 7,61  & ---   & ---  & --- \\ \hline
+        30.490 & 6,97 & 11,80 & ---   & ---  & --- \\
+        \hline
+    \end{tabular}
+    \ghichu{Dấu ---: không chạy vì vượt ngưỡng bộ nhớ của máy.}
+\end{table}
+
+Số tác tử tối đa phụ thuộc vào việc chỉ chạy chính sách hay huấn luyện lại. Khi chỉ mô phỏng và chọn hành động, máy chạy được cả 30.490 cặp với RAM đỉnh 1,25 GB, mỗi ngày mô phỏng mất chưa tới 20 ms. Khi huấn luyện với 1.024 bước mỗi vòng, giới hạn là 10.000 cặp, vì ở 20.000 cặp bộ nhớ ước lượng vượt ngưỡng khoảng 4 GB RAM đặt cho phép đo. Giảm số bước thu thập xuống 256 thì huấn luyện được ở 30.490 cặp, mỗi vòng 16,7 giây. Tuy vậy, vòng ngắn hơn cũng thu ít mẫu hơn, nên tổng thời gian để có cùng số mẫu gần như không đổi. Trung bình, mỗi cặp thêm vào làm một vòng huấn luyện dài thêm khoảng 2,2 ms và tốn thêm khoảng 0,24 MB RAM.
+
+Gom tác tử theo ngành hàng giảm số tác tử nhưng làm chính sách kém đi rõ rệt. Nhóm thử hai cách gom. Ở cách thứ nhất, mỗi tác tử quản lý một kho và một ngành hàng, nên chỉ còn 30 tác tử thay cho 300. Ở cách thứ hai, mỗi tác tử quản lý một kho và một phòng ban, nên còn 70 tác tử. Mỗi biến thể được huấn luyện 1.000 tập với hạt giống 1 và so với lần chạy tham chiếu cùng ngân sách. Khi một tác tử chọn chung một mức đặt tương đối cho cả nhóm, mọi mặt hàng trong nhóm cùng đặt hoặc cùng không đặt trong một ngày. Trong cùng một kho, nhu cầu trung bình của mặt hàng bán chạy nhất ngành thực phẩm gấp 328 lần mặt hàng bán chậm nhất, tính theo trung vị qua 10 kho. Nếu đặt hằng ngày, mặt hàng bán chậm chiếm chỗ và gây tràn kho. Nếu không đặt, mặt hàng bán chạy hết hàng.
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả khi gom tác tử theo nhóm mặt hàng}
+    \label{tab:donViTacTu}
+    \small
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        Đơn vị ra quyết định & \tbc{Số}{tác tử} & Tổng chi phí & \tbc{Tỷ lệ}{đáp ứng} & \tbc{So với}{tham chiếu} \\
+        \hline
+        Cặp kho--mặt hàng (tham chiếu) & 300 & 2.183.787 & 91,4\% & --- \\ \hline
+        Kho--phòng ban & 70 & 6.062.350 & 33,7\% & +177,6\% \\ \hline
+        Kho--ngành hàng & 30 & 5.937.598 & 34,7\% & +171,9\% \\ \hline
+        \tbl{Kho--ngành hàng, đặt bù}{theo lịch sử nhu cầu} & 30 & 2.032.048 & 85,1\% & $-$6,9\% \\
+        \hline
+    \end{tabular}
+    \ghichu{Mỗi lần chạy 1.000 tập, hạt giống 1.}
+\end{table}
+
+Ở dòng cuối, mỗi tác tử chỉ chọn một hệ số an toàn chung cho nhóm, còn từng mặt hàng tự đặt bù lên mức mục tiêu tính từ lịch sử nhu cầu của chính nó. Cách này rẻ hơn lần tham chiếu 6,9\%, nhưng tỷ lệ đáp ứng thấp hơn 6,3 điểm phần trăm và trên miền xác thực chưa lần nào đạt 85\%, nên chưa so được ở cùng mức phục vụ. Gom nhóm cũng không tiết kiệm nhiều tính toán. Thời gian một vòng huấn luyện chỉ giảm khoảng 17\%, vì môi trường vẫn phải mô phỏng đủ 300 cặp. Với các kết quả này, đề tài giữ đơn vị ra quyết định là từng cặp kho--mặt hàng.
+
+\section{Câu hỏi 3: các thành phần thiết kế của mô hình}
 \label{sec:cau3}
 
-Mỗi thí nghiệm loại trừ bỏ hoặc thay một thành phần của mô hình rồi huấn luyện lại. Hai thí nghiệm về phần thưởng được lặp với ba hạt giống, còn các thí nghiệm về kiến trúc và đặc trưng trạng thái có một hạt giống nên được trình bày như kết quả bổ sung.
+Mỗi thí nghiệm loại trừ bỏ hoặc thay một thành phần của mô hình rồi huấn luyện lại. Năm thí nghiệm về phần thưởng, tín hiệu cấp kho, cách ràng buộc mức phục vụ và đầu vào của Critic được lặp với ba hạt giống. Các thí nghiệm còn lại có một hạt giống nên được trình bày như kết quả bổ sung.
 
 \subsection{Thiết kế tín hiệu phần thưởng}
 \label{subsec:ablationReward}
 
-Phần thưởng phân rã cục bộ có chuẩn hóa theo cặp là cần thiết. Hai thí nghiệm loại trừ giữ nguyên mạng, tốc độ học, ngân sách 1.000 tập và môi trường của lần chạy tham chiếu. Thí nghiệm thứ nhất cho mọi tác tử cùng nhận tổng phần thưởng của cả mạng lưới, chia cho tổng mẫu số chuẩn hóa để giữ cùng thang đo. Thí nghiệm thứ hai chia phần thưởng của mọi cặp cho cùng một hằng số, nên các cặp có nhu cầu lớn chi phối tín hiệu học. Kết quả của mỗi lần chạy, so với lần tham chiếu cùng hạt giống, được trình bày ở Bảng~\ref{tab:ablationReward}.
+Phần thưởng phân rã cục bộ có chuẩn hóa theo cặp là cần thiết. Hai thí nghiệm loại trừ giữ nguyên mạng, tốc độ học, ngân sách 1.000 tập và môi trường của lần chạy tham chiếu. Thí nghiệm thứ nhất cho mọi tác tử cùng nhận tổng phần thưởng của cả mạng lưới, chia cho tổng mẫu số chuẩn hóa để giữ cùng thang đo. Thí nghiệm thứ hai chia phần thưởng của mọi cặp cho cùng một hằng số, nên các cặp có nhu cầu lớn chi phối tín hiệu học.
 
-\begin{table}[htbp]
+Cả hai biến thể đều kém hơn rõ rệt lần tham chiếu ở cả ba hạt giống. Phần thưởng toàn cục làm tổng chi phí tăng trung bình 419,6\% và bỏ chuẩn hóa theo cặp làm tăng 214,3\%, trong khi dao động chi phí giữa ba hạt giống của lần tham chiếu chỉ là 1,6\%. Entropy cuối huấn luyện của hai biến thể vẫn cao, cho thấy chính sách còn gần ngẫu nhiên.
+
+\begin{table}[H]
     \centering
     \caption{Thí nghiệm loại trừ về thiết kế phần thưởng}
     \label{tab:ablationReward}
@@ -457,7 +486,7 @@ Phần thưởng phân rã cục bộ có chuẩn hóa theo cặp là cần thi�
     \begin{tabular}{|l|c|c|c|c|}
         \hline
         Lần chạy & Hạt giống & Tổng chi phí &
-        \tbc{Tỷ lệ}{đáp ứng} & $\Delta$ tham chiếu \\
+        \tbc{Tỷ lệ}{đáp ứng} & \tbc{So với}{tham chiếu} \\
         \hline
         Tham chiếu & 1 & 2.183.787 & 91,4\% & --- \\ \cline{2-5}
                    & 2  & 2.149.861 & 91,2\% & --- \\ \cline{2-5}
@@ -470,61 +499,89 @@ Phần thưởng phân rã cục bộ có chuẩn hóa theo cặp là cần thi�
                    & 3  & 5.798.585 & 87,6\% & $+166{,}0\%^{*}$ \\
         \hline
     \end{tabular}
-    \ghichu{Mỗi lần chạy 1.000 tập, đánh giá trên miền kiểm thử. Cột cuối là chênh lệch so với lần tham chiếu cùng hạt giống. Dấu $^{*}$: kiểm định theo cặp có ý nghĩa ($p < 0{,}05$).}
+    \ghichu{Mỗi lần chạy 1.000 tập. Dấu $^{*}$: có ý nghĩa thống kê.}
 \end{table}
 
-Cả hai biến thể đều kém hơn rõ rệt lần tham chiếu ở cả ba hạt giống. Phần thưởng toàn cục làm tổng chi phí tăng trung bình 419,6\% và bỏ chuẩn hóa theo cặp làm tăng 214,3\%, trong khi dao động chi phí giữa ba hạt giống của lần tham chiếu chỉ là 1,6\%. Entropy cuối huấn luyện của hai biến thể vẫn cao, cho thấy chính sách còn gần ngẫu nhiên.
-
 Phương sai giải thích được của Critic cho thấy nguyên nhân. Ở hạt giống 1, chỉ số này là 1,00 khi không chuẩn hóa và 0,96 với phần thưởng toàn cục, cao hơn mức 0,72 của tham chiếu, trong khi chính sách lại học kém hơn. Khi lợi tức của các cặp chênh nhau nhiều bậc, Critic chỉ cần khớp vài cặp nhu cầu lớn là đạt phương sai giải thích được cao, còn lợi thế của đa số cặp bán chậm chỉ còn là nhiễu. Kết quả khớp với lập luận khi thiết kế phép chuẩn hóa phần thưởng ở Chương~\ref{chap:chapter3}.
+
+\subsection{Tín hiệu cấp kho, ràng buộc mức phục vụ và Critic}
+\label{subsec:ablationKho}
+
+Tín hiệu cấp kho là thành phần cần thiết, còn Critic có thêm thông tin của cả kho giúp giảm chi phí ở cả ba hạt giống. Ba thí nghiệm dùng cùng thiết lập với thí nghiệm về phần thưởng. Thí nghiệm thứ nhất bỏ hai tín hiệu cấp kho khỏi quan sát. Thí nghiệm thứ hai thay hệ số phạt mức phục vụ cố định bằng một nhân tử Lagrange riêng cho từng cặp, tăng khi tỷ lệ đáp ứng của cặp thấp hơn 85\% và giảm khi cao hơn. Thí nghiệm thứ ba giữ nguyên Actor và cho Critic nhận thêm trung bình và giá trị lớn nhất của quan sát đã mã hóa của 30 cặp cùng kho. Actor vẫn chỉ dùng quan sát của cặp mình, nên việc ra quyết định vẫn phân tán.
+
+\begin{table}[H]
+    \centering
+    \caption{Thí nghiệm loại trừ về tín hiệu cấp kho, ràng buộc và Critic}
+    \label{tab:ablationKho}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{|l|c|c|c|c|c|}
+        \hline
+        Thay đổi so với tham chiếu & \tbc{Hạt}{giống 1} & \tbc{Hạt}{giống 2} & \tbc{Hạt}{giống 3} & \tbc{Trung}{bình} & \tbc{Tỷ lệ}{đáp ứng} \\
+        \hline
+        Bỏ tín hiệu cấp kho & $+141{,}5\%^{*}$ & $+79{,}4\%^{*}$ & $+170{,}8\%^{*}$ & +130,6\% & 90,0\% \\ \hline
+        \tbl{Nhân tử Lagrange riêng}{cho từng cặp} & $+383{,}9\%^{*}$ & $+302{,}2\%^{*}$ & $+299{,}6\%^{*}$ & +328,6\% & 87,4\% \\ \hline
+        \tbl{Critic có thông tin}{của cả kho} & $-4{,}6\%^{*}$ & $-2{,}7\%^{*}$ & $-2{,}8\%^{*}$ & $-$3,4\% & 90,9\% \\
+        \hline
+    \end{tabular}
+    \ghichu{Tham chiếu trung bình: 2.171.063 và 91,3\%. Dấu $^{*}$: có ý nghĩa thống kê.}
+\end{table}
+
+Bỏ tín hiệu cấp kho làm chi phí tăng từ 79,4\% đến 170,8\%, và ở cả ba hạt giống, mô hình không đạt 85\% trên miền xác thực trong 20\% số tập cuối. Nhân tử Lagrange riêng cho từng cặp làm chi phí tăng trung bình 328,6\% và tỷ lệ đáp ứng chỉ còn 87,4\%. Nguyên nhân có thể là ở các cặp khó đạt 85\%, nhân tử tăng liên tục nên hình phạt lấn át chi phí vận hành, làm tín hiệu học mất ổn định. Tỷ lệ cặp đạt 85\% cũng giảm từ khoảng 72\% xuống 50--58\%, nên cách ràng buộc này không giúp mức phục vụ đồng đều hơn. Critic có thông tin của cả kho rẻ hơn tham chiếu 3,4\% với tỷ lệ đáp ứng gần như không đổi. Đây là thay đổi duy nhất cải thiện chi phí có ý nghĩa ở cả ba hạt giống. Khi các cặp dùng chung sức chứa, giá trị của một cặp phụ thuộc vào trạng thái của các cặp cùng kho, nên Critic biết thông tin này có cơ sở để ước lượng tốt hơn. Kết quả mới có ở ngân sách 1.000 tập, nên mô hình chính vẫn dùng Critic chỉ nhận quan sát của cặp.
 
 \subsection{Các thí nghiệm loại trừ khác}
 \label{subsec:ablationKhac}
 
-Trong các thí nghiệm loại trừ còn lại, hai thay đổi làm chi phí tăng rõ rệt. Cho Actor và Critic dùng chung thân mạng và một bộ tối ưu, đồng thời tắt chuẩn hóa giá trị, làm chi phí tăng 13,2\% và tỷ lệ đáp ứng chỉ còn 85,7\%, phù hợp với lý do tách hai mạng nêu ở Chương~\ref{chap:chapter3}. Thí nghiệm này thay cùng lúc hai thành phần nên chưa tách được đóng góp riêng của việc tách hai mạng. Bỏ tín hiệu cấp kho làm chi phí tăng 141,5\%, và trong 20\% số tập cuối, mô hình không đạt 85\% trên miền xác thực. Các thay đổi còn lại đều dùng hạt giống 1 và chỉ đổi chi phí quanh mức dao động 1,6\% giữa các hạt giống, nên không được dùng để kết luận. Kết quả của các thí nghiệm này được trình bày ở Bảng~\ref{tab:ablationKhac}.
+Trong các thí nghiệm loại trừ còn lại, chỉ một thay đổi làm chi phí tăng rõ rệt. Cho Actor và Critic dùng chung thân mạng và một bộ tối ưu, đồng thời tắt chuẩn hóa giá trị, làm chi phí tăng 13,2\% và tỷ lệ đáp ứng chỉ còn 85,7\%, phù hợp với lý do tách hai mạng nêu ở Chương~\ref{chap:chapter3}. Thí nghiệm này thay cùng lúc hai thành phần nên chưa tách được đóng góp riêng của việc tách hai mạng.
 
-\begin{table}[htbp]
+Bỏ đặc trưng lịch và thêm đặc trưng sự kiện sắp tới chỉ đổi chi phí 1,6\% và 0,8\%, không vượt mức dao động 1,6\% giữa ba hạt giống của lần tham chiếu, nên không được dùng để kết luận. Phạt mức phục vụ theo nhu cầu giảm chi phí 2,5\%, nhỉnh hơn mức dao động này nhưng mới chạy với một hạt giống. Khởi động với lịch sử nhu cầu cho mức giảm lớn nhất. Trong cùng môi trường, IPPO khi đó rẻ hơn $(s,S)$ 1,1\%, trong khi lần tham chiếu đắt hơn $(s,S)$ 4,4\%. Kết quả này mới dựa trên một hạt giống, nên chỉ gợi ý rằng khởi tạo trạng thái ban đầu bằng dữ liệu thật có ích.
+
+\begin{table}[H]
     \centering
     \caption{Các thí nghiệm loại trừ khác}
     \label{tab:ablationKhac}
     \small
+    \setlength{\tabcolsep}{4pt}
     \begin{tabular}{|l|c|c|c|c|}
         \hline
         Thay đổi so với cấu hình chính & Tổng chi phí &
-        \tbc{Tỷ lệ}{đáp ứng} & $\Delta$ & $\Delta (s,S)$ \\
+        \tbc{Tỷ lệ}{đáp ứng} & \tbc{So với}{tham chiếu} & \tbc{So với $(s,S)$}{cùng môi trường} \\
         \hline
         Không đổi (tham chiếu, 1.000 tập) & 2.183.787 & 91,4\% & --- & $+4{,}4\%^{*}$ \\ \hline
         Phạt mức phục vụ theo nhu cầu & 2.129.529 & 90,8\% & $-2{,}5\%^{*}$ & $+1{,}8\%^{*}$ \\ \hline
         \tbl{Dùng chung thân mạng,}{tắt chuẩn hóa giá trị} & 2.471.782 & 85,7\% & $+13{,}2\%^{*}$ & $+18{,}2\%^{*}$ \\ \hline
         Bỏ đặc trưng lịch & 2.149.459 & 91,1\% & $-1{,}6\%^{*}$ & $+2{,}8\%^{*}$ \\ \hline
-        Bỏ tín hiệu cấp kho & 5.273.773 & 91,2\% & $+141{,}5\%^{*}$ & $+152{,}1\%^{*}$ \\ \hline
         Thêm đặc trưng sự kiện sắp tới & 2.166.864 & 90,9\% & $-0{,}8\%^{*}$ & $+3{,}6\%^{*}$ \\ \hline
-        \tbl{Khởi động với lịch sử}{nhu cầu (\textit{warm-start})} & 2.064.993 & 90,8\% & $-5{,}4\%^{*\dagger}$ & $-1{,}1\%^{*}$ \\
+        \tbl{Khởi động với lịch sử}{nhu cầu} & 2.064.993 & 90,8\% & $-5{,}4\%^{*}$ & $-1{,}1\%^{*}$ \\
         \hline
     \end{tabular}
-    \ghichu{Mỗi lần chạy 1.000 tập. $\Delta$ là chênh lệch tổng chi phí so với lần tham chiếu. $\Delta (s,S)$ là chênh lệch so với $(s,S)$ trong cùng môi trường. Dấu $^{*}$: có ý nghĩa thống kê. Dấu $^{\dagger}$: môi trường đánh giá khác tham chiếu nên đọc cột $\Delta (s,S)$.}
+    \ghichu{Mỗi lần chạy 1.000 tập, hạt giống 1. Dấu $^{*}$: có ý nghĩa thống kê. Cách đọc dòng cuối: Phụ lục A.}
 \end{table}
-
 
 \section{Câu hỏi 4: kết hợp học tăng cường với dự báo nhu cầu}
 \label{sec:cau4}
 
-Khi được cấp dự báo nhu cầu và chọn hệ số an toàn trên nền dự báo theo thiết kế ở Chương~\ref{chap:chapter3}, PS-IPPO đạt chi phí ngang chính sách dự báo rồi tối ưu. Biến thể này rẻ hơn mọi chính sách cổ điển từ 6,2\% đến 24,1\% ở cả ba hạt giống. Biến thể được huấn luyện 10.000 tập với ba hạt giống và đánh giá theo đúng giao thức của mô hình chính. Kết quả của từng hạt giống được đặt cạnh mô hình chính và mọi chính sách đối chứng ở Bảng~\ref{tab:cau4}.
+Khi được cấp dự báo nhu cầu và chọn hệ số an toàn trên nền dự báo theo thiết kế ở Chương~\ref{chap:chapter3}, PS-IPPO đạt chi phí ngang chính sách dự báo rồi tối ưu. Biến thể này rẻ hơn mọi chính sách cổ điển từ 6,2\% đến 24,1\% ở cả ba hạt giống. Biến thể được huấn luyện 10.000 tập với ba hạt giống và đánh giá theo đúng giao thức của mô hình chính.
 
-\begin{table}[htbp]
+So với mọi chính sách cổ điển, kể cả phiên bản theo nhóm và phiên bản biết sức chứa, biến thể kết hợp dự báo rẻ hơn ở cả 30 lần đánh giá của mỗi hạt giống. So với Newsvendor dự báo, chênh lệch trung bình chỉ là +0,2\%. Ở hạt giống 1 và 2, biến thể đắt hơn 0,4\% nhưng tỷ lệ đáp ứng cao hơn 1,6--1,8 điểm phần trăm, còn ở hạt giống 3 biến thể rẻ hơn dưới 0,1\%.
+
+So với mô hình chính, biến thể rẻ hơn 7,7\% trong khi tỷ lệ đáp ứng thấp hơn 4,2 điểm. Chi phí lưu kho giảm 29\% và chi phí tràn kho giảm 81\%, đổi lại chi phí thiếu hàng tăng 47\%, vì biết trước nhu cầu sắp tới nên biến thể không cần giữ nhiều tồn kho đệm. Lợi thế trước chính sách cổ điển vẫn giữ khi so ở cùng mức phục vụ, với mức chênh từ 6,0\% đến 17,8\%. Với Newsvendor dự báo, chênh lệch ở cùng mức phục vụ chỉ từ $-$0,2\% đến +0,3\%.
+
+\begin{table}[H]
     \centering
     \caption{IPPO kết hợp dự báo so với các chính sách đối chứng}
     \label{tab:cau4}
     \small
     \begin{tabular}{|l|c|c|c|}
         \hline
-        Chính sách & Tổng chi phí & \tbc{Tỷ lệ}{đáp ứng} & \tbc{$\Delta$ IPPO}{kết hợp dự báo} \\
+        Chính sách & Tổng chi phí & \tbc{Tỷ lệ}{đáp ứng} & \tbc{Chênh lệch của IPPO}{kết hợp dự báo} \\
         \hline
         IPPO kết hợp dự báo, hạt giống 1 & 1.900.096 & 87,1\% & --- \\ \hline
         IPPO kết hợp dự báo, hạt giống 2 & 1.899.916 & 87,3\% & --- \\ \hline
         IPPO kết hợp dự báo, hạt giống 3 & 1.892.538 & 85,6\% & --- \\ \hline
         IPPO kết hợp dự báo, trung bình & \tbc{1.897.517}{$\pm$4.312} & \tbc{86,7\%}{$\pm$0,96\%} & --- \\ \hline
         Mô hình chính (không dự báo) & 2.055.442 & 90,9\% & $-$7,7\% \\ \hline
-        Newsvendor dự báo & 1.892.876 & 85,5\% & +0,2\%$^{\dagger}$ \\ \hline
+        Newsvendor dự báo & 1.892.876 & 85,5\% & +0,2\% \\ \hline
         Newsvendor theo nhóm & 2.021.883 & 85,7\% & $-$6,2\%$^{*}$ \\ \hline
         $(s, S)$ biết sức chứa & 2.039.654 & 85,6\% & $-$7,0\%$^{*}$ \\ \hline
         $(s, S)$ theo nhóm & 2.048.883 & 85,9\% & $-$7,4\%$^{*}$ \\ \hline
@@ -534,55 +591,64 @@ Khi được cấp dự báo nhu cầu và chọn hệ số an toàn trên nền
         EOQ & 2.500.198 & 89,5\% & $-$24,1\%$^{*}$ \\
         \hline
     \end{tabular}
-    \ghichu{Cột cuối là chênh lệch chi phí trung bình ba hạt giống của IPPO kết hợp dự báo so với chính sách đó, âm là IPPO kết hợp dự báo rẻ hơn. Dấu $^{*}$: có ý nghĩa ở cả ba hạt giống. Dấu $^{\dagger}$: có ý nghĩa ở cả ba hạt giống nhưng khác dấu, đắt hơn ở hai hạt giống và rẻ hơn ở một hạt giống.}
+    \ghichu{Cột cuối lấy trung bình ba hạt giống. Dấu $^{*}$: có ý nghĩa và cùng dấu ở cả ba hạt giống.}
 \end{table}
-
-So với mọi chính sách cổ điển, kể cả phiên bản theo nhóm và phiên bản biết sức chứa, biến thể kết hợp dự báo rẻ hơn ở cả 30 lần đánh giá của mỗi hạt giống. So với Newsvendor dự báo, chênh lệch trung bình chỉ là +0,2\%. Ở hạt giống 1 và 2, biến thể đắt hơn 0,4\% nhưng tỷ lệ đáp ứng cao hơn 1,6--1,8 điểm phần trăm, còn ở hạt giống 3 biến thể rẻ hơn dưới 0,1\%.
-
-So với mô hình chính, biến thể rẻ hơn 7,7\% trong khi tỷ lệ đáp ứng thấp hơn 4,2 điểm. Chi phí lưu kho giảm 29\% và chi phí tràn kho giảm 81\%, đổi lại chi phí thiếu hàng tăng 47\%, vì biết trước nhu cầu sắp tới nên biến thể không cần giữ nhiều tồn kho đệm. Lợi thế trước chính sách cổ điển vẫn giữ khi so ở cùng mức phục vụ, với mức chênh từ 6,0\% đến 17,8\%. Với Newsvendor dự báo, chênh lệch ở cùng mức phục vụ chỉ từ $-$0,2\% đến +0,3\%.
 
 Mô hình được chọn theo chi phí trên miền xác thực đều nằm ở khoảng tập 25--50. Huấn luyện tiếp làm tỷ lệ đáp ứng trên miền xác thực tăng lên khoảng 89,5\% và chi phí tăng khoảng 3\%, vì hình phạt mức phục vụ vẫn thưởng cho mức phục vụ cao hơn. Khi cố định $z$ cho mọi cặp, biến thể này trùng với Newsvendor dự báo. Vì vậy phần lớn lợi thế chi phí so với chính sách cổ điển đến từ dự báo, còn học tăng cường đóng góp ở việc chọn $z$ theo từng cặp và từng ngày mà không cần quét lưới tham số. Trên miền kiểm thử, RMSSE của mô hình dự báo là 0,869, so với 1,187 của cách dự báo lấy nhu cầu cùng thứ tuần trước.
 
-\section{Câu hỏi 5: độ bền khi điều kiện vận hành thay đổi}
+\section{Câu hỏi 5: hiệu quả trong môi trường biến động}
 \label{sec:cau5}
 
-Mô hình chính được đánh giá lại, không huấn luyện lại, khi sức chứa, thời gian giao hàng, mức nhu cầu và nguồn cung thay đổi.
+Mô hình chính được đánh giá lại, không huấn luyện lại, khi có sự cố ngắn hạn, khi các kho dùng chung nguồn cung và khi sức chứa, thời gian giao hàng hoặc mức nhu cầu thay đổi lâu dài.
 
-\subsection{Sức chứa, thời gian giao hàng và mức nhu cầu}
-\label{subsec:doBenMoiTruong}
+\subsection{Sốc cầu và đứt gãy nguồn cung}
+\label{subsec:suCo}
 
-Chính sách đã học bền với thay đổi sức chứa và thời gian giao hàng, và rẻ hơn mọi chính sách cổ điển khi nhu cầu tăng. Mỗi kịch bản chỉ đổi một yếu tố của môi trường đánh giá, còn mọi chính sách được giữ nguyên. Newsvendor dự báo dùng loại thông tin khác nên được so ở Câu hỏi 4. Chênh lệch chi phí của IPPO so với từng chính sách trong từng kịch bản được trình bày ở Bảng~\ref{tab:doBen}.
+Khi nhu cầu tăng đột biến hoặc nguồn cung bị đứt gãy, PS-IPPO rẻ hơn mọi chính sách đối chứng ở cấu hình tinh chỉnh trực tiếp, kể cả chính sách dự báo rồi tối ưu, ở cả ba hạt giống. Sốc cầu nhân nhu cầu của mọi cặp trong 28 ngày với 1,5, 2, 3 hoặc 4, hoặc giảm còn một nửa. Đứt gãy nguồn cung có hai dạng. Ở dạng giao thiếu, trong 28 ngày nhà cung cấp chỉ giao một nửa mỗi đơn và phần còn lại bị hủy. Ở dạng ngừng giao, trong 7 hoặc 14 ngày hàng đang trên đường dừng lại và chỉ về kho khi hết thời gian ngừng.
 
-\begin{table}[htbp]
+Ở điều kiện bình thường, Newsvendor dự báo rẻ hơn IPPO 8,6\%. Trong thời gian sự cố, chi phí mỗi ngày của IPPO lại thấp hơn Newsvendor dự báo từ 3,7\% đến 9,9\%. Mức chênh so với Newsvendor dự báo đã chỉnh về cùng mức phục vụ là 1,8--12,3\%, so với $(s,S)$ biết sức chứa là 1,8--17,7\%. So với $(s,S)$ và Newsvendor đã chỉnh về cùng mức phục vụ, IPPO rẻ hơn ở mọi sự cố trừ hai kịch bản ngừng giao, khi chênh lệch trung bình dưới 1\% và đổi dấu giữa các hạt giống.
+
+\begin{figure}[H]
     \centering
-    \caption{Độ bền khi điều kiện vận hành thay đổi}
-    \label{tab:doBen}
-    \footnotesize
-    \setlength{\tabcolsep}{1.8pt}
-    \begin{tabular}{|l|c|c|c|c|c|c|c|c|c|}
+    \includegraphics[width=\textwidth]{media/chi_phi_khi_su_co.png}
+    \caption{Chênh lệch chi phí mỗi ngày của IPPO trong sự cố}
+    \label{fig:suCo}
+\end{figure}
+
+Lợi thế này đến từ lượng tồn kho đệm mà IPPO học được. Trước sự cố, tỷ lệ đáp ứng của IPPO là 92,0\%, cao hơn Newsvendor dự báo 5,4 điểm phần trăm. Khi nhu cầu tăng vọt hoặc hàng không về, lượng đệm này giúp IPPO thiếu hàng ít hơn, trong khi chính sách dự báo chỉ phản ứng từ ngày hôm sau và chính sách cổ điển phản ứng qua trung bình 7 ngày gần nhất. Một đơn vị thiếu hàng đắt gấp mười lần một đơn vị lưu kho trong một ngày, nên phần thiếu hàng tránh được lớn hơn phần lưu kho phải trả thêm. Trong mọi kịch bản, tỷ lệ đáp ứng của IPPO trong thời gian sự cố cao hơn Newsvendor dự báo từ 1,7 đến 10,3 điểm, và sau sự cố trở lại 90,8--94,6\%.
+
+\begin{table}[H]
+    \centering
+    \caption{Tỷ lệ đáp ứng trong và sau sự cố}
+    \label{tab:suCo}
+    \small
+    \begin{tabular}{|l|c|c|c|c|}
         \hline
-        Kịch bản & IPPO & TLĐƯ & $(s,S)$ & $(s,S)$-N & $(s,S)$-K & EOQ & EOQ-N & NV & NV-N \\
+        \multirow{2}{*}{Sự cố} & \multicolumn{2}{c|}{Trong sự cố} & \multicolumn{2}{c|}{28 ngày sau sự cố} \\
+        \cline{2-5}
+        & IPPO & \tbc{Newsvendor}{dự báo} & IPPO & \tbc{Newsvendor}{dự báo} \\
         \hline
-        Gốc                   & 2.051.839 & 90,7\% & $-1{,}9^{*}$ & +0,2 & $+0{,}7^{*}$ & $-18{,}0^{*}$ & $-1{,}1^{*}$ & $-0{,}5^{*}$ & $+1{,}5^{*}$ \\ \hline
-        Sức chứa 4 ngày     & 2.191.998 & 89,0\% & $-3{,}0^{*}$ & $+0{,}7^{*}$ & $+4{,}3^{*}$ & $-23{,}1^{*}$ & $+0{,}5^{*}$ & $+1{,}0^{*}$ & $+4{,}7^{*}$ \\ \hline
-        Sức chứa 6 ngày     & 2.032.325 & 91,1\% & $-$0,3 & $+1{,}1^{*}$ & +0,4 & $-14{,}3^{*}$ & $-0{,}9^{*}$ & $-0{,}3^{*}$ & $+1{,}1^{*}$ \\ \hline
-        \tbl{Giao hàng}{luôn 3 ngày} & 2.156.456 & 88,1\% & $-3{,}1^{\sim}$ & $-2{,}0^{\sim}$ & $-3{,}4^{\sim}$ & $-20{,}4^{\sim}$ & $-10{,}5^{\sim}$ & $-0{,}0^{\sim}$ & $+0{,}3^{\sim}$ \\ \hline
-        Giao hàng 2--3 ngày & 2.100.304 & 89,3\% & $-2{,}4^{*}$ & $-1{,}0^{*}$ & $-1{,}6^{*}$ & $-17{,}5^{*}$ & $-4{,}2^{*}$ & $-$0,1 & $+0{,}9^{*}$ \\ \hline
-        Nhu cầu +20\%       & 2.351.070 & 87,8\% & $-7{,}7^{*}$ & $-5{,}4^{*}$ & $-3{,}4^{*}$ & $-21{,}4^{*}$ & $-5{,}7^{*}$ & $-5{,}6^{*}$ & $-3{,}1^{*}$ \\ \hline
-        Nhu cầu $-$20\%       & 1.826.196 & 93,3\% & $+7{,}0^{*}$ & $+8{,}5^{*}$ & $+7{,}7^{*}$ & $-12{,}7^{*}$ & $+4{,}2^{*}$ & $+6{,}8^{*}$ & $+8{,}7^{*}$ \\
+        Nhu cầu $\times 1{,}5$ & 84,3\% & 76,7\% & 93,3\% & 89,7\% \\ \hline
+        Nhu cầu $\times 2$     & 76,4\% & 69,5\% & 93,8\% & 91,2\% \\ \hline
+        Nhu cầu $\times 3$     & 63,1\% & 57,3\% & 94,1\% & 91,8\% \\ \hline
+        Nhu cầu $\times 4$     & 53,4\% & 48,2\% & 93,9\% & 90,7\% \\ \hline
+        Giao thiếu 50\%        & 84,2\% & 76,9\% & 92,5\% & 86,1\% \\ \hline
+        Ngừng giao 7 ngày      & 28,3\% & 18,0\% & 94,1\% & 86,3\% \\ \hline
+        Ngừng giao 14 ngày     & 15,1\% &  9,4\% & 94,6\% & 87,8\% \\ \hline
+        Nhu cầu $\times 0{,}5$ & 98,1\% & 96,4\% & 90,8\% & 81,5\% \\
         \hline
     \end{tabular}
-    \ghichu{Cột IPPO và TLĐƯ: chi phí và tỷ lệ đáp ứng của IPPO. Các cột còn lại: chênh lệch chi phí (\%) của IPPO so với từng chính sách đối chứng, âm là IPPO rẻ hơn. NV: Newsvendor. Hậu tố -N: phiên bản theo nhóm. Hậu tố -K: phiên bản biết sức chứa. Dấu $^{*}$: có ý nghĩa thống kê. Dấu $^{\sim}$: kịch bản tất định, không kiểm định được.}
+    \ghichu{Trung bình ba hạt giống. Trước sự cố: IPPO 92,0\%, Newsvendor dự báo 86,6\%.}
 \end{table}
 
-Khi sức chứa thay đổi, IPPO rẻ hơn EOQ, rẻ hơn hoặc ngang $(s,S)$, còn với các chính sách theo nhóm và $(s,S)$ biết sức chứa, chênh lệch nằm trong khoảng $-$0,9\% đến +4,7\%. Khi thời gian giao hàng dài hơn, IPPO rẻ hơn mọi phiên bản của $(s,S)$ và EOQ. Khi nhu cầu tăng 20\%, IPPO rẻ hơn cả bảy chính sách cổ điển, từ 3,1\% đến 21,4\%. Kết quả bất lợi duy nhất xuất hiện khi nhu cầu giảm 20\%. Khi đó IPPO đắt hơn sáu trong bảy chính sách cổ điển, từ 4,2\% đến 8,7\%, vì vẫn giữ lượng tồn kho đệm đã học cho mức nhu cầu cũ. Đây là giới hạn chung của chính sách học từ dữ liệu khi phân phối nhu cầu dịch chuyển lâu dài, và là lý do nên huấn luyện lại định kỳ khi áp dụng thực tế.
+Kết quả bất lợi xuất hiện khi nhu cầu giảm còn một nửa. Trong thời gian sốc giảm, IPPO đắt hơn Newsvendor dự báo 41,6\% vì vẫn giữ lượng tồn kho đệm đã học cho mức nhu cầu cũ. Đổi lại, khi nhu cầu hồi phục, tỷ lệ đáp ứng của IPPO là 90,8\%, trong khi Newsvendor dự báo và $(s,S)$ biết sức chứa chỉ còn 81,5\% và 82,4\% vì đã hạ lượng đặt theo giai đoạn nhu cầu thấp. Biến thể kết hợp dự báo cũng rẻ hơn Newsvendor dự báo ở cả ba hạt giống khi nhu cầu tăng 50\% hoặc gấp đôi và khi giao thiếu, nhưng chỉ 1,5--1,9\%. Mô hình chính không phụ thuộc vào dự báo nên chống đỡ sự cố tốt hơn biến thể này.
 
 \subsection{Nguồn cung chung giữa các kho}
 \label{subsec:doBenNguonCung}
 
-Khi các kho dùng chung nguồn cung, IPPO rẻ hơn mọi chính sách cổ điển, và nguồn cung càng chặt thì khoảng cách càng lớn. Ở mức vừa ($\rho = 3$), tổng lượng giao mỗi ngày của một mặt hàng không vượt quá ba lần tổng nhu cầu trung bình một ngày của mặt hàng đó trên mười kho, còn ở mức chặt ($\rho = 2$) là hai lần. Mô hình chính chưa từng gặp nguồn cung bị cắt khi huấn luyện, còn các chính sách đối chứng được tinh chỉnh lại trong môi trường mới. Kết quả ở hai mức nguồn cung được trình bày ở Bảng~\ref{tab:nguonCung}.
+Khi các kho dùng chung nguồn cung, IPPO rẻ hơn mọi chính sách cổ điển, và nguồn cung càng chặt thì khoảng cách càng lớn. Ở mức vừa ($\rho = 3$), tổng lượng giao mỗi ngày của một mặt hàng không vượt quá ba lần tổng nhu cầu trung bình một ngày của mặt hàng đó trên mười kho, còn ở mức chặt ($\rho = 2$) là hai lần. Mô hình chính chưa từng gặp nguồn cung bị cắt khi huấn luyện, còn các chính sách đối chứng được tinh chỉnh lại trong môi trường mới. Khi tinh chỉnh lại, Newsvendor theo nhóm chọn cùng tham số cho cả bốn nhóm nên cho kết quả trùng với Newsvendor.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Kết quả khi các kho dùng chung nguồn cung}
     \label{tab:nguonCung}
@@ -594,7 +660,7 @@ Khi các kho dùng chung nguồn cung, IPPO rẻ hơn mọi chính sách cổ đ
         \multicolumn{3}{c|}{Nguồn cung vừa ($\rho = 3$)} &
         \multicolumn{3}{c|}{Nguồn cung chặt ($\rho = 2$)} \\
         \cline{2-7}
-        & Tổng chi phí & TLĐƯ & $\Delta$ IPPO & Tổng chi phí & TLĐƯ & $\Delta$ IPPO \\
+        & \tbc{Tổng}{chi phí} & \tbc{Tỷ lệ}{đáp ứng} & \tbc{Chênh lệch}{của IPPO} & \tbc{Tổng}{chi phí} & \tbc{Tỷ lệ}{đáp ứng} & \tbc{Chênh lệch}{của IPPO} \\
         \hline
         IPPO                   & 2.095.947 & 89,5\% & ---           & 2.175.217 & 87,7\% & --- \\ \hline
         $(s,S)$                & 2.221.729 & 85,9\% & $-5{,}7^{*}$  & 2.372.570 & 86,8\% & $-8{,}3^{*}$ \\ \hline
@@ -607,42 +673,74 @@ Khi các kho dùng chung nguồn cung, IPPO rẻ hơn mọi chính sách cổ đ
         Newsvendor dự báo      & 1.975.423 & 86,0\% & $+6{,}1^{*}$  & 2.100.694 & 86,1\% & $+3{,}5^{*}$ \\
         \hline
     \end{tabular}
-    \ghichu{TLĐƯ: tỷ lệ đáp ứng. $\Delta$ IPPO: chênh lệch chi phí (\%) của IPPO so với chính sách đó, âm là IPPO rẻ hơn. Dấu $^{*}$: có ý nghĩa thống kê. Khi tinh chỉnh lại theo nhóm trong môi trường này, Newsvendor theo nhóm chọn cùng tham số cho cả bốn nhóm nên trùng Newsvendor.}
+    \ghichu{Dấu $^{*}$: có ý nghĩa thống kê.}
 \end{table}
 
 Ở mức vừa, IPPO rẻ hơn cả bảy chính sách cổ điển từ 1,1\% đến 15,3\%, ở mức chặt từ 2,8\% đến 22,4\%. Tỷ lệ đáp ứng của IPPO giảm từ 90,7\% xuống 89,5\% và 87,7\%, vẫn cao hơn mọi chính sách đối chứng. Newsvendor dự báo vẫn rẻ hơn IPPO, nhưng khoảng cách thu hẹp từ 8,6\% ở môi trường gốc xuống 6,1\% và 3,5\%.
 
 Khi nguồn cung chuyển từ không giới hạn sang mức chặt, chi phí của IPPO tăng 6,0\%, còn của các chính sách đối chứng tăng từ 9,2\% đến 13,5\%. Chính sách cổ điển chỉ biết hàng bị cắt qua vị thế tồn kho thấp hơn, nên đặt bù ở những ngày sau, đúng lúc nguồn cung đang khan. Số lần đặt hàng của $(s,S)$ khi nguồn cung chặt tăng 76\%, của IPPO chỉ tăng 22\%, vì IPPO giữ sẵn tồn kho đệm cao hơn. Hệ số roi da của IPPO là 1,09 ở cả hai mức, ngang $(s,S)$ và thấp hơn Newsvendor dự báo với 1,23, nên lợi thế chi phí không đến từ việc làm mượt đơn hàng. Mô hình không quan sát tỷ lệ bị cắt, nên kết quả trên cho biết độ bền của chính sách đã học, chưa cho biết chính sách tốt nhất có thể học được khi các kho thực sự cạnh tranh nguồn cung.
 
+\subsection{Sức chứa, thời gian giao hàng và mức nhu cầu}
+\label{subsec:doBenMoiTruong}
+
+Chính sách đã học bền với thay đổi sức chứa và thời gian giao hàng, và rẻ hơn mọi chính sách cổ điển khi nhu cầu tăng. Mỗi kịch bản chỉ đổi một yếu tố của môi trường đánh giá, còn mọi chính sách được giữ nguyên. Newsvendor dự báo dùng loại thông tin khác nên được so ở Câu hỏi 4.
+
+\begin{table}[H]
+    \centering
+    \caption{Độ bền khi điều kiện vận hành thay đổi}
+    \label{tab:doBen}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{|l|c|c|c|c|c|c|c|}
+        \hline
+        & Gốc & \tbc{Sức chứa}{4 ngày} & \tbc{Sức chứa}{6 ngày} & \tbc{Giao hàng}{luôn 3 ngày} & \tbc{Giao hàng}{2--3 ngày} & \tbc{Nhu cầu}{+20\%} & \tbc{Nhu cầu}{$-$20\%} \\
+        \hline
+        \tbl{Tổng chi phí}{của IPPO} & 2.051.839 & 2.191.998 & 2.032.325 & 2.156.456 & 2.100.304 & 2.351.070 & 1.826.196 \\ \hline
+        \tbl{Tỷ lệ đáp ứng}{của IPPO} & 90,7\% & 89,0\% & 91,1\% & 88,1\% & 89,3\% & 87,8\% & 93,3\% \\ \hline
+        \multicolumn{8}{|l|}{Chênh lệch chi phí của IPPO so với từng chính sách (\%)} \\ \hline
+        $(s,S)$ & $-1{,}9^{*}$ & $-3{,}0^{*}$ & $-$0,3 & $-$3,1 & $-2{,}4^{*}$ & $-7{,}7^{*}$ & $+7{,}0^{*}$ \\ \hline
+        \tbl{$(s,S)$}{theo nhóm} & +0,2 & $+0{,}7^{*}$ & $+1{,}1^{*}$ & $-$2,0 & $-1{,}0^{*}$ & $-5{,}4^{*}$ & $+8{,}5^{*}$ \\ \hline
+        \tbl{$(s,S)$}{biết sức chứa} & $+0{,}7^{*}$ & $+4{,}3^{*}$ & +0,4 & $-$3,4 & $-1{,}6^{*}$ & $-3{,}4^{*}$ & $+7{,}7^{*}$ \\ \hline
+        EOQ & $-18{,}0^{*}$ & $-23{,}1^{*}$ & $-14{,}3^{*}$ & $-$20,4 & $-17{,}5^{*}$ & $-21{,}4^{*}$ & $-12{,}7^{*}$ \\ \hline
+        \tbl{EOQ}{theo nhóm} & $-1{,}1^{*}$ & $+0{,}5^{*}$ & $-0{,}9^{*}$ & $-$10,5 & $-4{,}2^{*}$ & $-5{,}7^{*}$ & $+4{,}2^{*}$ \\ \hline
+        Newsvendor & $-0{,}5^{*}$ & $+1{,}0^{*}$ & $-0{,}3^{*}$ & $-$0,0 & $-$0,1 & $-5{,}6^{*}$ & $+6{,}8^{*}$ \\ \hline
+        \tbl{Newsvendor}{theo nhóm} & $+1{,}5^{*}$ & $+4{,}7^{*}$ & $+1{,}1^{*}$ & +0,3 & $+0{,}9^{*}$ & $-3{,}1^{*}$ & $+8{,}7^{*}$ \\
+        \hline
+    \end{tabular}
+    \ghichu{Dấu $^{*}$: có ý nghĩa thống kê. Kịch bản giao hàng luôn 3 ngày không kiểm định được (Phụ lục A).}
+\end{table}
+
+Khi sức chứa thay đổi, IPPO rẻ hơn EOQ, rẻ hơn hoặc ngang $(s,S)$, còn với các chính sách theo nhóm và $(s,S)$ biết sức chứa, chênh lệch nằm trong khoảng $-$0,9\% đến +4,7\%. Khi thời gian giao hàng dài hơn, IPPO rẻ hơn mọi phiên bản của $(s,S)$ và EOQ. Khi nhu cầu tăng 20\%, IPPO rẻ hơn cả bảy chính sách cổ điển, từ 3,1\% đến 21,4\%. Kết quả bất lợi duy nhất xuất hiện khi nhu cầu giảm 20\%. Khi đó IPPO đắt hơn sáu trong bảy chính sách cổ điển, từ 4,2\% đến 8,7\%, vì vẫn giữ lượng tồn kho đệm đã học cho mức nhu cầu cũ. Đây là giới hạn chung của chính sách học từ dữ liệu khi phân phối nhu cầu dịch chuyển lâu dài, và là lý do nên huấn luyện lại định kỳ khi áp dụng thực tế.
+
 \section{Kiểm tra chính sách đã học}
 \label{sec:phanTich}
 
 Chi phí thấp chưa đủ để tin một chính sách, nên nhóm kiểm tra thêm chính sách có hành vi hợp lý không, có khai thác kẽ hở của phần thưởng không và dùng những thông tin nào để ra quyết định.
 
-Thiết kế trạng thái ở Bảng~\ref{tab:doiChieuState} và phần thưởng cục bộ được kiểm tra lại trên 10 lần đánh giá ở miền kiểm thử, so với $(s,S)$ cùng mức phục vụ. Hình~\ref{fig:hanhVi} gồm (a) xác suất đặt hàng theo số ngày tồn kho, (b) phân bố tỷ lệ đáp ứng của 300 cặp và (c) mức tăng chi phí khi xáo trộn từng nhóm đặc trưng.
+Thiết kế trạng thái và phần thưởng cục bộ được kiểm tra lại trên 10 lần đánh giá ở miền kiểm thử, so với $(s,S)$ cùng mức phục vụ. Ba khía cạnh được xem xét là xác suất đặt hàng theo số ngày tồn kho, phân bố tỷ lệ đáp ứng của 300 cặp và mức tăng chi phí khi xáo trộn từng nhóm đặc trưng.
 
-\begin{figure}[htbp]
+\subsection{Tính hợp lý về nghiệp vụ}
+
+Hành vi đặt hàng của IPPO hợp lý về nghiệp vụ. Khi còn 1--2 ngày hàng, IPPO đặt hàng trong gần 100\% trường hợp, và tồn kho càng nhiều thì xác suất đặt càng giảm, xuống 8\% khi còn trên 8 ngày. Tương quan hạng Spearman giữa số ngày tồn kho và mức đặt là $-$0,42, mạnh hơn mức $-$0,22 của $(s,S)$ cùng mức phục vụ. IPPO chỉ dùng mức đặt lớn nhất ở 1,3\% số quyết định, nên chi phí tràn kho chỉ chiếm 2,0\% tổng chi phí, so với 9,4\% của $(s,S)$ cùng mức phục vụ. Điểm bất thường là khi tồn kho dưới 1 ngày, IPPO chỉ đặt hàng trong 73\% trường hợp. Các trường hợp này có thể tập trung ở cặp bán rất chậm, nhưng nhóm chưa kiểm tra.
+
+Tác tử cũng thu hẹp lô hàng khi kho chật. Nhóm cố định mọi chiều quan sát của một cặp đại diện ở mức trung vị và chỉ tăng mức sử dụng sức chứa từ 20\% lên 95\%. Khi đó ngưỡng đặt hàng $s$ gần như không đổi, còn mức đặt tối đa $S$ giảm từ 5,65 xuống 5,09 ngày nhu cầu. Có 4 cặp ngừng đặt hàng hoàn toàn khi kho đạt 95\% sức chứa. Hành vi này do tác tử tự học qua phần thưởng, trong khi $(s, S)$ không quan sát trạng thái kho nên không làm được.
+
+\subsection{Khai thác kẽ hở của phần thưởng}
+
+Tác tử không dồn tỷ lệ đáp ứng sát ngưỡng để tránh phạt, vì chỉ 12,0\% số cặp nằm trong khoảng 85--88\%. Tuy nhiên, phân vị 10\% của tỷ lệ đáp ứng theo cặp chỉ là 71,2\%, so với 87,0\% của $(s,S)$ cùng mức phục vụ. Tác tử tối ưu đúng hàm mục tiêu được giao, nhưng hàm mục tiêu đó chưa đòi hỏi mọi mặt hàng đều đạt mức phục vụ tối thiểu, như phân tích theo nhóm quy mô nhu cầu đã cho thấy.
+
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{media/hinh_hanh_vi_chinh_sach.png}
     \caption{Hành vi của chính sách đã học}
     \label{fig:hanhVi}
 \end{figure}
 
-\subsection{Tính hợp lý về nghiệp vụ}
-
-Hành vi đặt hàng của IPPO hợp lý về nghiệp vụ. Theo Hình~\ref{fig:hanhVi}a, khi còn 1--2 ngày hàng, IPPO đặt hàng trong gần 100\% trường hợp, và tồn kho càng nhiều thì xác suất đặt càng giảm, xuống 8\% khi còn trên 8 ngày. Tương quan hạng Spearman giữa số ngày tồn kho và mức đặt là $-$0,42, mạnh hơn mức $-$0,22 của $(s,S)$ cùng mức phục vụ. IPPO chỉ dùng mức đặt lớn nhất ở 1,3\% số quyết định, nên chi phí tràn kho chỉ chiếm 2,0\% tổng chi phí, so với 9,4\% của $(s,S)$ cùng mức phục vụ. Điểm bất thường là khi tồn kho dưới 1 ngày, IPPO chỉ đặt hàng trong 73\% trường hợp. Các trường hợp này có thể tập trung ở cặp bán rất chậm, nhưng nhóm chưa kiểm tra.
-
-Tác tử cũng thu hẹp lô hàng khi kho chật. Nhóm cố định mọi chiều quan sát của một cặp đại diện ở mức trung vị và chỉ tăng mức sử dụng sức chứa từ 20\% lên 95\%. Khi đó ngưỡng đặt hàng $s$ gần như không đổi, còn mức đặt tối đa $S$ giảm từ 5,65 xuống 5,09 ngày nhu cầu. Có 4 cặp ngừng đặt hàng hoàn toàn khi kho đạt 95\% sức chứa. Hành vi này do tác tử tự học qua phần thưởng, trong khi $(s, S)$ không quan sát trạng thái kho nên không làm được.
-
-\subsection{Khai thác kẽ hở của phần thưởng}
-
-Tác tử không dồn tỷ lệ đáp ứng sát ngưỡng để tránh phạt, vì chỉ 12,0\% số cặp nằm trong khoảng 85--88\%, như phân bố ở Hình~\ref{fig:hanhVi}b. Tuy nhiên, phân vị 10\% của tỷ lệ đáp ứng theo cặp chỉ là 71,2\%, so với 87,0\% của $(s,S)$ cùng mức phục vụ. Tác tử tối ưu đúng hàm mục tiêu được giao, nhưng hàm mục tiêu đó chưa đòi hỏi mọi mặt hàng đều đạt mức phục vụ tối thiểu, như phân tích theo nhóm quy mô nhu cầu đã cho thấy.
-
 \subsection{Biến dư thừa trong trạng thái}
 
-Ba nhóm đặc trưng quyết định hành vi là đặc trưng quy mô, tồn kho và lịch sử nhu cầu. Mức tăng chi phí khi xáo trộn từng nhóm đặc trưng giữa các cặp, theo phương pháp tầm quan trọng hoán vị (\textit{permutation importance}), được trình bày ở Bảng~\ref{tab:tamQuanTrong}.
+Ba nhóm đặc trưng quyết định hành vi là đặc trưng quy mô, tồn kho và lịch sử nhu cầu. Mức quan trọng của mỗi nhóm được đo theo phương pháp tầm quan trọng hoán vị (\textit{permutation importance}), bằng mức tăng chi phí khi xáo trộn nhóm đặc trưng đó giữa các cặp.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Tầm quan trọng của các nhóm đặc trưng trạng thái}
     \label{tab:tamQuanTrong}
@@ -661,19 +759,19 @@ Ba nhóm đặc trưng quyết định hành vi là đặc trưng quy mô, tồn
         Tín hiệu cấp kho (mức đầy, tỷ trọng) & 2 & $-$0,8\%  & $-$0,3 điểm \\
         \hline
     \end{tabular}
-    \ghichu{Mỗi nhóm đặc trưng được xáo trộn giữa các cặp ở mỗi bước. Riêng nhóm lịch được thay bằng lịch của một ngày ngẫu nhiên.}
+    \ghichu{Riêng nhóm lịch được thay bằng lịch của một ngày ngẫu nhiên.}
 \end{table}
 
 Ba nhóm quan trọng nhất ứng đúng với các đại lượng mà chính sách tồn kho cổ điển cần, gồm nhu cầu trung bình, vị thế tồn kho và độ biến động. Mạng đã tự học ra các yếu tố cốt lõi của bài toán tồn kho. Ngược lại, 27 chiều lịch chỉ đóng góp 5,3\% chi phí, còn tín hiệu giá và tín hiệu cấp kho đổi chi phí dưới 1\%. Khi huấn luyện lại sau khi bỏ đặc trưng lịch hoặc thêm đặc trưng sự kiện sắp tới, chi phí cũng chỉ đổi trong phạm vi dao động giữa các hạt giống. Có hai giả thuyết, đều chưa được kiểm chứng riêng. Lịch sử nhu cầu 7 ngày có thể đã chứa phần lớn tín hiệu mùa vụ ngắn hạn, và miền huấn luyện chỉ có khoảng ba mùa lễ, quá ít để học quy luật tăng cầu cuối năm. Điều này phù hợp với việc IPPO yếu nhất ở mùa lễ.
 
-Tầm quan trọng hoán vị đo mức chính sách đã học dựa vào một đặc trưng, không đo hiệu năng khi huấn luyện lại không có đặc trưng đó. Với tín hiệu cấp kho, hai cách đo cho kết quả trái ngược. Xáo trộn ở bước suy luận gần như không đổi chi phí, nhưng bỏ tín hiệu này khi huấn luyện làm huấn luyện không ổn định. Tín hiệu cấp kho có thể cần để học ra cách phối hợp qua sức chứa, dù chính sách đã học không còn dựa nhiều vào nó khi vận hành.
+Tầm quan trọng hoán vị đo mức chính sách đã học dựa vào một đặc trưng, không đo hiệu năng khi huấn luyện lại không có đặc trưng đó. Với tín hiệu cấp kho, hai cách đo cho kết quả trái ngược. Xáo trộn ở bước suy luận gần như không đổi chi phí, nhưng bỏ tín hiệu này khi huấn luyện làm chi phí tăng trung bình 130,6\%. Tín hiệu cấp kho có thể cần để học ra cách phối hợp qua sức chứa, dù chính sách đã học không còn dựa nhiều vào nó khi vận hành.
 
 \section{Độ nhạy của kết luận theo đơn giá chi phí}
 \label{sec:doTinCay}
 
-Kết luận ở cùng mức phục vụ so với chính sách cổ điển giữ nguyên dấu khi đơn giá thay đổi, còn kết luận so trực tiếp phụ thuộc tỷ số $c_{th}/c_{lk}$. Các đại lượng vật lý của mỗi chính sách trên miền kiểm thử, gồm đơn vị--ngày lưu kho, đơn vị thiếu hàng, số lần đặt và đơn vị tràn kho, được ghi lại. Chi phí sau đó được tính lại trên 36 bộ đơn giá, với $c_{lk} \in \{0{,}5;\ 1;\ 2\}$, $c_{th} \in \{5;\ 10;\ 20;\ 40\}$ và $c_{dh} \in \{2;\ 5;\ 10\}$. Các chính sách không được huấn luyện hay tinh chỉnh lại. Với $c_{dh} = 5$, mức thay đổi chênh lệch chi phí của IPPO theo hai đơn giá còn lại được trình bày ở Bảng~\ref{tab:doNhay}.
+Kết luận ở cùng mức phục vụ so với chính sách cổ điển giữ nguyên dấu khi đơn giá thay đổi, còn kết luận so trực tiếp phụ thuộc tỷ số $c_{th}/c_{lk}$. Các đại lượng vật lý của mỗi chính sách trên miền kiểm thử, gồm đơn vị--ngày lưu kho, đơn vị thiếu hàng, số lần đặt và đơn vị tràn kho, được ghi lại. Chi phí sau đó được tính lại trên 36 bộ đơn giá, với $c_{lk} \in \{0{,}5;\ 1;\ 2\}$, $c_{th} \in \{5;\ 10;\ 20;\ 40\}$ và $c_{dh} \in \{2;\ 5;\ 10\}$. Các chính sách không được huấn luyện hay tinh chỉnh lại.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Chênh lệch tổng chi phí của IPPO theo đơn giá ($c_{dh} = 5$)}
     \label{tab:doNhay}
@@ -688,40 +786,63 @@ Kết luận ở cùng mức phục vụ so với chính sách cổ điển gi�
         $c_{lk} = 2$     & +7,6\% / $-$10,9\% & +3,8\% / $-$10,7\% & $-$2,0\% / $-$10,2\% & $-$9,3\% / $-$9,6\% \\
         \hline
     \end{tabular}
-    \ghichu{Mỗi ô ghi chênh lệch so với $(s,S)$ trực tiếp / so với $(s,S)$ cùng mức phục vụ. Âm là IPPO rẻ hơn.}
+    \ghichu{Mỗi ô: so với $(s,S)$ trực tiếp / so với $(s,S)$ cùng mức phục vụ.}
 \end{table}
 
 Trên cả 36 bộ đơn giá, ở cùng mức phục vụ IPPO rẻ hơn $(s,S)$ từ 9,4\% đến 19,4\%, rẻ hơn Newsvendor từ 3,1\% đến 16,0\%, và rẻ hơn EOQ, $(s,S)$ biết sức chứa cùng ba phiên bản theo nhóm ít nhất 2,9\%. Ngoại lệ duy nhất là Newsvendor dự báo, IPPO chỉ rẻ hơn chính sách này ở 12 bộ. Ở phép so trực tiếp, IPPO rẻ hơn $(s,S)$ ở 26 bộ, rẻ hơn Newsvendor ở 24 bộ và rẻ hơn các chính sách theo nhóm ở 18--24 bộ. Khi thiếu hàng đắt so với lưu kho, IPPO rẻ hơn vì giữ mức phục vụ cao hơn. Khi lưu kho đắt và thiếu hàng rẻ, $(s,S)$ chấp nhận thiếu hàng nhiều hơn nên lại rẻ hơn.
 
-% CAP NHAT SAU D1 + T7 (KET_QUA.txt muc 9, hinh results/favorita/soc_that_fav_s42.png -> media/). Khung de dien:
-% \section{Kết quả trên bộ dữ liệu Favorita}
-% \label{sec:ketQuaFavorita}
-% Doan 1 (cau ket luan truoc): ket luan o cung muc phuc vu co giu tren Favorita khong, so hat giong cung dau.
-% Bang "Kết quả trên Favorita (3 hạt giống)": dong = PS-IPPO, PS-IPPO kết hợp dự báo; cot = chi phi, ty le dap ung,
-%   chenh lech so voi (s,S), Newsvendor theo nhom, Newsvendor du bao (truc tiep / cung muc phuc vu).
-% Doan 2 (dong dat, 28 ngay): ty le dap ung truoc / trong / sau cua PS-IPPO va Newsvendor du bao; ton kho va luong dat
-%   thay doi bao nhieu so voi truoc dong dat; he so an toan z truoc / trong / sau (muc 8d, dong fav_fs_s*).
-%   Luu y: "truoc dong dat" chi co 15 ngay (mien kiem thu bat dau 01/04/2016).
-% Hinh "Diễn biến quanh trận động đất": 3 o (ty le dap ung, ton kho, luong dat), dan cau dan truoc hinh.
-% Doan 3: neu ket qua khac M5 thi neu thang va giai thich (nhu cau lon hon, it ngay bang 0, hang tuoi song).
+\section{Kết quả trên bộ dữ liệu Favorita}
+\label{sec:ketQuaFavorita}
+
+Kết luận chính lặp lại trên Favorita ở cả ba hạt giống, với mức chênh còn lớn hơn trên M5. PS-IPPO rẻ hơn mọi chính sách cổ điển từ 17,6\% đến 48,3\% khi so trực tiếp. Khi so ở cùng mức phục vụ, PS-IPPO rẻ hơn $(s,S)$, Newsvendor và các phiên bản theo nhóm từ 19,7\% đến 30,3\%. PS-IPPO không được cấp dự báo nhưng đạt chi phí ngang Newsvendor dự báo, chỉ đắt hơn 0,5\% khi so trực tiếp và 0,9\% ở cùng mức phục vụ. Khi được kết hợp dự báo, PS-IPPO rẻ hơn Newsvendor dự báo 1,1\% ở cùng mức phục vụ, ở cả ba hạt giống.
+
+Trận động đất ngày 16/04/2016 là một cú sốc thật mà mô hình không được báo trước. Trong 28 ngày kể từ ngày động đất, tỷ lệ đáp ứng của PS-IPPO là 86,4\%, gần Newsvendor dự báo với 87,1\% và cao hơn $(s,S)$ với 85,0\%. Chi phí mỗi ngày của PS-IPPO thấp hơn $(s,S)$ biết sức chứa 4,6\% nhưng cao hơn Newsvendor dự báo 6,5\%. Biến thể kết hợp dự báo thu hẹp khoảng cách với Newsvendor dự báo còn 0,5\% và rẻ hơn $(s,S)$ biết sức chứa 9,9\%, ở cả ba hạt giống.
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả trên Favorita, trung bình ba hạt giống}
+    \label{tab:favorita}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        & \multicolumn{2}{c|}{PS-IPPO} & \multicolumn{2}{c|}{PS-IPPO kết hợp dự báo} \\
+        \cline{2-5}
+        & Trực tiếp & \tbc{Cùng mức}{phục vụ} & Trực tiếp & \tbc{Cùng mức}{phục vụ} \\
+        \hline
+        Tổng chi phí & \multicolumn{2}{c|}{7.608.597} & \multicolumn{2}{c|}{7.613.638} \\ \hline
+        Tỷ lệ đáp ứng & \multicolumn{2}{c|}{88,6\%} & \multicolumn{2}{c|}{90,0\%} \\ \hline
+        \multicolumn{5}{|l|}{Chênh lệch chi phí so với từng chính sách (\%)} \\ \hline
+        EOQ                  & $-48{,}3^{*}$ & ---       & $-48{,}2^{*}$ & --- \\ \hline
+        EOQ theo nhóm        & $-46{,}8^{*}$ & ---       & $-46{,}7^{*}$ & --- \\ \hline
+        $(s,S)$              & $-23{,}8^{*}$ & $-$30,3   & $-23{,}8^{*}$ & $-$37,1 \\ \hline
+        $(s,S)$ theo nhóm    & $-21{,}9^{*}$ & $-$29,8   & $-21{,}8^{*}$ & $-$38,3 \\ \hline
+        Newsvendor           & $-17{,}6^{*}$ & $-$19,7   & $-17{,}6^{*}$ & $-$25,5 \\ \hline
+        Newsvendor theo nhóm & $-17{,}8^{*}$ & $-$21,9   & $-17{,}8^{*}$ & $-$27,1 \\ \hline
+        Newsvendor dự báo    & +0,5          & +0,9      & $+0{,}6^{*}$  & $-$1,1 \\
+        \hline
+    \end{tabular}
+    \ghichu{Dấu $^{*}$: có ý nghĩa và cùng dấu ở cả ba hạt giống.}
+\end{table}
+
+Sốc cầu nhân tạo trên Favorita cho cùng xu hướng với M5: sốc càng mạnh thì lợi thế của PS-IPPO càng lớn. Khi nhu cầu tăng gấp ba hoặc gấp bốn, PS-IPPO rẻ hơn Newsvendor dự báo biết sức chứa 4,9\% và 6,5\%, rẻ hơn $(s,S)$ biết sức chứa 14,0\%, ở cả ba hạt giống. Khi nhu cầu chỉ tăng 50\%, chính sách dự báo vẫn rẻ hơn PS-IPPO.
 
 \section{Thảo luận và trả lời câu hỏi nghiên cứu}
 \label{sec:thaoLuan}
 
-Kết quả của năm câu hỏi cùng chỉ ra một thông điệp: PS-IPPO mạnh nhất khi hệ thống bị xáo trộn hoặc bị ràng buộc. Ở cùng mức phục vụ, PS-IPPO rẻ hơn mọi chính sách cổ điển từ 7,3\% đến 16,3\% ở cả ba hạt giống, và kết luận giữ nguyên trên 36 bộ đơn giá. Lợi thế tăng theo cường độ sốc cầu, từ 13,2\% so với Newsvendor khi nhu cầu tăng 50\% lên 28,1\% khi nhu cầu tăng gấp ba. Lợi thế cũng tăng khi nguồn cung chung chặt hơn, dù mô hình không được huấn luyện lại còn các chính sách đối chứng được tinh chỉnh lại. Ở điều kiện bình thường và khi nhu cầu ổn định, các chính sách cổ điển tinh chỉnh tốt vẫn cạnh tranh được khi so trực tiếp.
-% CAP NHAT SAU T1-T4 (31/12): them diem manh cua PS-IPPO ket hop du bao duoi soc, dut gay va kho chat (3 hat giong).
+Kết quả của năm câu hỏi cùng chỉ ra một thông điệp: PS-IPPO mạnh nhất khi hệ thống bị xáo trộn hoặc bị ràng buộc. Ở cùng mức phục vụ, PS-IPPO rẻ hơn mọi chính sách cổ điển từ 7,3\% đến 16,3\% trên M5 và từ 19,7\% đến 30,3\% trên Favorita, ở cả ba hạt giống. Khi có sốc tăng cầu hoặc đứt gãy nguồn cung, PS-IPPO rẻ hơn cả chính sách dự báo rồi tối ưu từ 3,7\% đến 9,9\%, trong khi ở điều kiện bình thường chính sách này rẻ hơn PS-IPPO 8,6\%. Khi nhu cầu ổn định, các chính sách cổ điển tinh chỉnh tốt vẫn cạnh tranh được khi so trực tiếp.
 
-Đối với Câu hỏi 1, PS-IPPO có tổng chi phí thấp hơn các chính sách cổ điển khi so ở cùng mức phục vụ, ở cả ba hạt giống và mọi giai đoạn nhu cầu. Khi mỗi phương pháp dùng cấu hình tốt nhất của mình, IPPO rẻ hơn $(s, S)$ và EOQ, ngang các phiên bản theo nhóm và đắt hơn Newsvendor theo nhóm 1,7\%, nhưng giữ mức phục vụ cao hơn 4--5 điểm phần trăm. Ưu thế rõ nhất ở ngày có sự kiện, cuối tuần và khi có sốc tăng cầu, còn mùa lễ là giai đoạn yếu nhất.
+Đối với Câu hỏi 1, PS-IPPO có tổng chi phí thấp hơn các chính sách cổ điển khi so ở cùng mức phục vụ, ở cả ba hạt giống, ở mọi giai đoạn nhu cầu và trên cả hai bộ dữ liệu. Khi mỗi phương pháp dùng cấu hình tốt nhất của mình, IPPO rẻ hơn $(s, S)$ và EOQ, ngang các phiên bản theo nhóm và đắt hơn Newsvendor theo nhóm 1,7\%, nhưng giữ mức phục vụ cao hơn 4--5 điểm phần trăm. Mùa lễ là giai đoạn yếu nhất.
 
-Đối với Câu hỏi 2, mạng dùng chung hoạt động tốt ở nhóm nhu cầu trung bình, nhóm nhu cầu cao và trên mặt hàng chưa gặp. Ở nhóm bán chậm, IPPO hạ mức phục vụ vì đó là lựa chọn rẻ hơn theo hàm mục tiêu cấp hệ thống.
+Đối với Câu hỏi 2, mạng dùng chung hoạt động tốt ở nhóm nhu cầu trung bình, nhóm nhu cầu cao và trên mặt hàng chưa gặp. Số tham số không đổi khi tăng số tác tử, nên chính sách chạy được cho 30.490 cặp và huấn luyện được tới 10.000 cặp trên một máy tính xách tay. Ở nhóm bán chậm, IPPO hạ mức phục vụ vì đó là lựa chọn rẻ hơn theo hàm mục tiêu cấp hệ thống.
 
-Đối với Câu hỏi 3, phần thưởng phân rã cục bộ có chuẩn hóa theo cặp là cần thiết. Thay bằng phần thưởng toàn cục hoặc bỏ chuẩn hóa đều làm chi phí tăng hơn gấp ba ở cả ba hạt giống, vì vài cặp nhu cầu lớn chi phối tín hiệu học.
+Đối với Câu hỏi 3, phần thưởng phân rã cục bộ có chuẩn hóa theo cặp và tín hiệu cấp kho là cần thiết. Thay phần thưởng toàn cục hoặc bỏ chuẩn hóa làm chi phí tăng hơn gấp đôi, bỏ tín hiệu cấp kho làm chi phí tăng trung bình 130,6\%, ở cả ba hạt giống. Critic có thông tin của cả kho giảm thêm 3,4\% chi phí ở cả ba hạt giống mà vẫn giữ việc ra quyết định phân tán.
 
-Đối với Câu hỏi 4, kết hợp dự báo giúp giảm chi phí 7,7\% so với mô hình chính. PS-IPPO khi đó đạt chi phí ngang Newsvendor dự báo và rẻ hơn mọi chính sách cổ điển từ 6,2\% đến 24,1\%. Phần lớn lợi thế này đến từ dự báo, còn học tăng cường đóng góp ở việc tự chọn mức an toàn theo từng cặp mà không cần quét lưới tham số.
+Đối với Câu hỏi 4, kết hợp dự báo giúp giảm chi phí 7,7\% so với mô hình chính. PS-IPPO khi đó đạt chi phí ngang Newsvendor dự báo trên M5, rẻ hơn chính sách này 1,1\% ở cùng mức phục vụ trên Favorita và rẻ hơn mọi chính sách cổ điển. Phần lớn lợi thế đến từ dự báo, còn học tăng cường tự chọn mức an toàn theo từng cặp mà không cần quét lưới tham số.
 
-Đối với Câu hỏi 5, mô hình đã huấn luyện giữ được hiệu quả khi sức chứa và thời gian giao hàng thay đổi, khi nhu cầu tăng 20\% và khi các kho dùng chung nguồn cung. Khi nhu cầu giảm, IPPO đắt hơn vì tiếp tục giữ mức phục vụ cao. Đây là đánh giá không huấn luyện lại, nên kết luận nói về độ bền của mô hình đã có.
+Đối với Câu hỏi 5, lợi thế của PS-IPPO tăng lên khi môi trường biến động. Khi nhu cầu tăng đột biến hoặc nguồn cung bị đứt gãy, PS-IPPO rẻ hơn mọi chính sách được so trực tiếp và phục vụ cao hơn, và trong 28 ngày sau sự cố giữ tỷ lệ đáp ứng trên 92\%. Khi các kho dùng chung nguồn cung, khoảng cách với chính sách cổ điển tăng khi nguồn cung chặt hơn, dù chỉ các chính sách đối chứng được tinh chỉnh lại. Kết quả bất lợi là khi nhu cầu giảm, vì IPPO tiếp tục giữ tồn kho đệm cho mức nhu cầu cũ.
 
-Ngoài các câu hỏi trên, kết quả cho thấy vai trò của sức chứa dùng chung. Khi sức chứa đủ rộng, bài toán suy biến thành 300 bài toán độc lập, còn bỏ tín hiệu cấp kho khi huấn luyện làm chi phí tăng hơn gấp đôi. Đây cũng là yếu tố mà hai công trình gần nhất chưa mô hình hóa: Zhu và Wu \cite{zhu2026spatiotemporal} giả định nguồn cung không giới hạn, còn Nam và cộng sự \cite{jeong2026alca} chỉ xét một kho.
+Ngoài các câu hỏi trên, kết quả cho thấy vai trò của sức chứa dùng chung. Khi sức chứa đủ rộng, bài toán suy biến thành 300 bài toán độc lập, còn bỏ tín hiệu cấp kho khi huấn luyện làm chi phí tăng trung bình 130,6\%. Đây cũng là yếu tố mà hai công trình gần nhất chưa mô hình hóa: Zhu và Wu \cite{zhu2026spatiotemporal} giả định nguồn cung không giới hạn, còn Nam và cộng sự \cite{jeong2026alca} chỉ xét một kho.
 
 \FloatBarrier
-PS-IPPO rẻ hơn mọi chính sách cổ điển khi so ở cùng mức phục vụ, và lợi thế lớn nhất khi có sốc cầu hoặc khi các kho dùng chung nguồn cung. Khi được kết hợp với dự báo, mô hình đạt chi phí của chính sách dự báo tốt nhất. Ở điều kiện bình thường, phần đóng góp riêng của học tăng cường khi đã có dự báo còn nhỏ, và mức phục vụ chưa đồng đều ở mặt hàng bán chậm. Chương~\ref{chap:chapter5} tổng kết các kết quả này và đề xuất hướng phát triển.
+PS-IPPO rẻ hơn mọi chính sách cổ điển khi so ở cùng mức phục vụ trên cả hai bộ dữ liệu, và khi có sốc cầu hoặc đứt gãy nguồn cung, mô hình rẻ hơn cả chính sách dự báo rồi tối ưu. Khi được kết hợp với dự báo, mô hình đạt chi phí của chính sách dự báo tốt nhất. Ở điều kiện bình thường, phần đóng góp riêng của học tăng cường khi đã có dự báo còn nhỏ, và mức phục vụ chưa đồng đều ở mặt hàng bán chậm. Chương~\ref{chap:chapter5} tổng kết các kết quả này và đề xuất hướng phát triển.

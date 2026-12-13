@@ -105,6 +105,30 @@ def test_tao_moi_truong_nhom_doc_top_items(tmp_path):
     assert d.n_pairs == 9 and d.group_names == ["FOODS_1", "FOODS_3", "HOBBIES_1"]
 
 
+def test_nhom_dat_bu_moi_mat_hang_theo_ton_kho_cua_no():
+    """base_stock: nhom chon z chung, tung cap dat bu nhu BaseStockActions tren moi truong goc."""
+    from agents.ppo_agent import PPOAgent
+    from baselines.traditional_policies import BaseStockActions
+    g, base = _grouped()
+    bs = {"z_levels": [-0.25, 0.0, 0.25, 0.5, 0.8, 1.2], "lead_time": 4.0}
+    agent = PPOAgent(g.obs_per_pair, g.n_pairs, g.n_action_levels,
+                     {"action_mode": "base_stock", "mini_batch_size": 64, "base_stock": bs})
+    g.reset(seed=0)
+    rng = np.random.default_rng(0)
+    for _ in range(10):
+        a = rng.integers(0, 6, g.n_pairs)
+        ky_vong = BaseStockActions(base.n_pairs, **bs)(g.mo_rong(a), base)
+        thuc = agent.env_action(a, g)
+        assert thuc.shape == (base.n_pairs,) and np.array_equal(thuc, ky_vong)
+        _, _, _, _, info = g.step(thuc)
+        assert np.allclose(info["order_qty_pairs"], base.action_to_qty(ky_vong))
+    # cung nhom, cung z: cap day kho khong dat, cap het hang dat (khong con dat dong loat nhu direct)
+    g.reset(seed=0)
+    base.inventory[0], base.inventory[1] = 1e4, 0.0
+    q = base.action_to_qty(agent.env_action(np.full(g.n_pairs, 3), g))
+    assert q[0] == 0 and q[1] > 0
+
+
 def test_ppo_hoc_duoc_tren_moi_truong_nhom():
     from agents.ppo_agent import PPOAgent
     from agents.rollout_buffer import RolloutBuffer

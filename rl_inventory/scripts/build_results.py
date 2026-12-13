@@ -63,6 +63,12 @@ TEN_DAY_DU = {
     "cap8_fs": "Sức chứa kho 8 ngày cầu, PS-IPPO + dự báo, 2.000 tập",
     "abl_lagrange": "Ràng buộc mức phục vụ theo từng cặp bằng nhân tử Lagrange (PID)",
     "abl_critic_wh": "Critic nhận ngữ cảnh cả kho (30 SKU)",
+    "bs": "PS-IPPO đặt bù theo lịch sử cầu (không dự báo): chọn hệ số an toàn, 2.000 tập",
+    "cap4_bs": "Sức chứa kho 4 ngày cầu, PS-IPPO đặt bù theo lịch sử cầu, 2.000 tập",
+    "abl_cat_bs": "Tác tử = kho × ngành hàng, đặt bù theo lịch sử cầu (1.000 tập)",
+    "abl_dept_bs": "Tác tử = kho × phòng ban, đặt bù theo lịch sử cầu (1.000 tập)",
+    "abl_cat": "Tác tử = kho × ngành hàng, đặt lượng cố định (1.000 tập)",
+    "abl_dept": "Tác tử = kho × phòng ban, đặt lượng cố định (1.000 tập)",
     **{f"pen{p}_3k": f"Đường biên IPPO: φ = {int(p) / 10:g}".replace(".", ",") + " (3.000 tập)"
        for p in ("05", "10", "20", "60", "100")},
 }
@@ -319,7 +325,7 @@ def _so_voi_baseline(res, goc="main", nhan="IPPO"):
     ss = {s: _doc_json(res / f"same_service_{goc}_s{s}.json") for s in seeds}
     ss = {s: m for s, m in ss.items() if m}
     if not ss:
-        return L + ["", "  Cùng mức phục vụ: chưa có (chạy run.py eval_all)."]
+        return L + ["", "  Cùng mức phục vụ: chưa có (chạy scripts/run_experiments.py eval)."]
     ten = [n for n in next(iter(ss.values()))["ket_qua"] if n != "IPPO"]
     L += ["", f"  Cùng mức phục vụ (lưới mịn, dải ±0,2 điểm %, tham số chọn trên val) - Δ% chi phí {nhan},"
           f" âm = {nhan} rẻ hơn:",
@@ -453,7 +459,7 @@ def _cau5(res):
                                                   for r in s["summary"] if "bullwhip_mean" in r))
     L += ["", "  b) Nguồn cung chung giữa các kho (tổng lượng giao mỗi ngày bị giới hạn) - mô hình chính không"
           " huấn luyện lại, Δ% IPPO:"]
-    L += _bang_kich_ban(rows) if rows else ["    chưa có (chạy run.py eval_all)."]
+    L += _bang_kich_ban(rows) if rows else ["    chưa có (chạy scripts/run_experiments.py eval)."]
     if roi_da:
         L += ["", "  Hệ số roi da (phương sai lượng đặt / phương sai nhu cầu toàn mạng, > 1 = khuếch đại dao động):"] + roi_da
     return L
@@ -568,12 +574,12 @@ def _soc_dut_gay(res, cac_goc=(("main", "PS-IPPO"), ("forecast_safety", "PS-IPPO
     return L
 
 
-def _do_ben_du_bao(res):
-    """Do ben (suc chua 4/6 ngay, lead time, cau +-20%) cua ban ket hop du bao, seed 42."""
-    r = _doc_json(res / "robustness_forecast_safety.json")
+def _do_ben_du_bao(res, goc="forecast_safety", nhan="PS-IPPO + dự báo"):
+    """Do ben (suc chua 4/6 ngay, lead time, cau +-20%), seed 42, khong huan luyen lai."""
+    r = _doc_json(res / f"robustness_{goc}.json")
     if not r:
         return ["  chưa có (chạy run.py cai_tien)."]
-    return [f"  PS-IPPO + dự báo (seed 42), {r.get('episodes')} lần đánh giá/kịch bản, Δ% so với đối chứng:"] +         _bang_kich_ban([(k, v["IPPO"]["cost"], v["IPPO"]["fill"], {b: v.get(b, {}).get("ippo_vs") for b in BASE})
+    return [f"  {nhan} (seed 42), {r.get('episodes')} lần đánh giá/kịch bản, Δ% so với đối chứng:"] +         _bang_kich_ban([(k, v["IPPO"]["cost"], v["IPPO"]["fill"], {b: v.get(b, {}).get("ippo_vs") for b in BASE})
                         for k, v in r["kich_ban"].items()])
 
 
@@ -738,6 +744,57 @@ def _hanh_vi(r, ten="policy_behavior_fav.json"):
     return L
 
 
+def _phan_4_dat_bu(res):
+    """Phan 4 (tong_hop_soc_cau.py): phat bieu va dich chuyen muc cau keo dai, mo hinh chinh canh dat bu."""
+    d = {m: _doc_json(res / f"soc_cau_tong_hop{h}.json") or {} for m, h in (("chinh", ""), ("bs", "_bs"))}
+    if not d["bs"]:
+        return []
+    L = ["  Phần 4 - số trường hợp phát biểu đúng, mô hình chính → đặt bù (đủ: soc_cau_kiem_chung_bs.md):"]
+    for ten, v in d["bs"].get("ket_luan_phat_bieu", {}).items():
+        if "dung" in v:
+            c = d["chinh"].get("ket_luan_phat_bieu", {}).get(ten, {})
+            L.append(f"    {ten}: {c.get('dung', '—')}/{c.get('tong', '—')} → {v['dung']}/{v['tong']} ({v['ket_luan']})")
+    L += ["", "  Dịch chuyển mức cầu kéo dài - chi phí/ngày (fill) trong giai đoạn dịch chuyển, TB các seed:",
+          f"    {'Kịch bản':<20}{'Mô hình chính':>20}{'Đặt bù':>20}{'(s,S)':>20}{'Newsvendor':>20}"]
+    for tag, nhan in (("dich_chuyen", "120 ngày"), ("dich_chuyen_het", "đến hết")):
+        for f in d["bs"].get("tong_hop", {}).get(tag, {}):
+            o = []
+            for m, ten in (("chinh", "IPPO"), ("bs", "IPPO"), ("bs", "(s,S)"), ("bs", "Newsvendor")):
+                c = d[m].get("tong_hop", {}).get(tag, {}).get(f, {}).get(ten, {}).get("Trong sốc")
+                o.append(f"{c['chi_phi_tb']:>11,.0f} ({c['fill_tb']:.1%})" if c else f"{'—':>20}")
+            L.append(f"    {nhan + ' ×' + f.replace('.', ','):<20}" + "".join(o))
+    return L + [""]
+
+
+def _dat_bu(res):
+    """Dat bu theo lich su cau (khong du bao): mien goc, suc chua 4 ngay, soc cau, tac tu nganh hang."""
+    nhan = "PS-IPPO đặt bù"
+    L = []
+    if (res / "multiseed_bs.json").exists():
+        L += ["  --- Miền gốc (mô hình chính: mục 1) ---"] + _so_voi_baseline(res, "bs", nhan) + [""]
+    if (res / "capacity_4" / "multiseed_cap4_bs.json").exists():
+        L += ["  --- Sức chứa 4 ngày cầu (cap4, cap4_fs: mục 8c) ---"] + _so_voi_baseline(
+            res / "capacity_4", "cap4_bs", nhan) + [""]
+    if any(res.glob("regime_analysis_bs*.json")):
+        L += _soc_dut_gay(res, (("bs", nhan),)) + [""]
+    if (res / "robustness_bs.json").exists():
+        L += _do_ben_du_bao(res, "bs", nhan) + ["  Mô hình chính: mục 5a."] + [""]
+    L += _phan_4_dat_bu(res)
+    don_vi = {"abl_ref": 300, "abl_cat": 30, "abl_dept": 70, "bs_s42": 300, "abl_cat_bs": 30, "abl_dept_bs": 70}
+    sm = {t: _doc_json(res / f"summary_{t}.json") for t in don_vi}
+    if sm["abl_cat_bs"] or sm["abl_dept_bs"]:
+        L.append(f"  {'Đơn vị tác tử (seed 42)':<26}{'Số tác tử':>10}{'Tổng CP':>13}{'Fill':>7}{'Cặp đạt 85%':>13}")
+        L += [f"  {t:<26}{don_vi[t]:>10}{_ippo(v)['total_cost_mean']:>13,.0f}{_ippo(v)['fill_rate_mean']:>7.1%}"
+              f"{_ippo(v).get('ty_le_cap_dat_mean', float('nan')):>13.0%}" for t, v in sm.items() if v]
+        L.append("  abl_* = 1.000 tập; bs_s42 = 2.000 tập. Δ% theo cặp lần đánh giá:")
+        for t in ("abl_cat_bs", "abl_dept_bs"):
+            for goc in ("bs_s42", "abl_ref"):
+                k = _so_cap(res, t, goc) if sm[t] else None
+                if k:
+                    L.append(f"    {t} so với {goc}: {k[0]:+.1f}% (p = {k[1]:.1e})")
+    return L or ["  chưa có (python scripts/run_experiments.py train dat_bu, rồi eval)."]
+
+
 def _cai_tien(res):
     L = []
     for ten, f in (("a) Sốc cầu và đứt gãy chuỗi cung ứng (T1, T4)", _soc_dut_gay),
@@ -748,6 +805,7 @@ def _cai_tien(res):
                    ("e) Ablation 3 seed: bỏ tín hiệu kho, Lagrange theo cặp, Critic theo kho (H4, H1, H3)", _ablation_3seed)):
         L += ["", f"  {ten}", ""] + _an_toan(f, res)
     L += ["", "  f) Đường biên chi phí - mức phục vụ của IPPO (T5, pen*_3k): xem mục 6d."]
+    L += ["", "  g) Đặt bù theo lịch sử cầu, không dự báo (thay chế độ đặt lượng cố định)", ""] + _an_toan(_dat_bu, res)
     return L
 
 

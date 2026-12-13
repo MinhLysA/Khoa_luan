@@ -10,6 +10,8 @@ obs_per_pair = 44, n_action_levels = 6.
 
 - Hanh dong: moi tac tu chon 1 trong 6 muc tuong doi; muc do ap cho moi mat hang trong
   nhom, luong dat tung mat hang van theo cau trung binh cua chinh no (action_to_qty goc).
+  Voi ppo.action_mode = base_stock, muc la he so an toan z chung cua nhom; moi mat hang
+  tu dat bu len muc muc tieu theo ton kho cua chinh no (PPOAgent.env_action).
 - Quan sat (n_kho x n_nhom, 44), moi chieu trong [0, 1]:
     * dac trung theo cap (ton kho, vi the ton kho, lich su cau, pipeline, fill rate,
       quy mo, tin hieu gia): trung binh KHONG trong so cua cac cap thanh vien;
@@ -54,6 +56,8 @@ class GroupedAgentEnv:
             raise ValueError(f"groups co {len(self.groups)} SKU, moi truong co {base.n_skus}")
         self.group_names = list(group_names or range(self.groups.max() + 1))
         G, W, S = len(self.group_names), base.n_warehouses, base.n_skus
+        if G == S:      # step() phan biet hanh dong nhom / tung cap bang kich thuoc
+            raise ValueError("moi nhom chi 1 SKU: dung agent_unit = pair")
         self.n_groups = G
         self.n_warehouses = W
         self.n_skus = G                       # so "don vi" moi kho (RolloutBuffer group_size)
@@ -104,7 +108,11 @@ class GroupedAgentEnv:
         return self.gop_quan_sat(obs), info
 
     def step(self, action):
-        obs, reward, term, trunc, info = self.base.step(self.mo_rong(action))
+        """Nhan hanh dong nhom (n_kho*n_nhom,) hoac da mo rong ve tung cap (PPOAgent.env_action)."""
+        action = np.asarray(action)
+        if action.size != self.base.n_pairs:
+            action = self.mo_rong(action)
+        obs, reward, term, trunc, info = self.base.step(action)
         info["local_scaled_rewards_pairs"] = info["local_scaled_rewards"]
         info["local_scaled_rewards"] = self.gop_trung_binh(info["local_scaled_rewards"])
         return self.gop_quan_sat(obs), reward, term, trunc, info

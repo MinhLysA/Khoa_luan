@@ -21,6 +21,7 @@ Cach dung:
 import os
 import sys
 import json
+import hashlib
 import yaml
 import argparse
 import itertools
@@ -227,9 +228,10 @@ def chay_luoi_min(args, cfg, agent, env_tr, env_te, base_seed):
     _, fill_val = chay(env_tr, agent, args.tune_episodes, 7777, is_ppo=True)
     print(f"IPPO: test cost={ippo_cost:,.0f} fill={ippo_fill:.2%}; val fill={fill_val:.2%}", flush=True)
     du_bao = res / "forecast_test.npy"
+    # Bam noi dung du bao, khong dung gio sua file: git checkout/clone doi gio sua lam mat cache (quet lai vai gio)
     van_tay = json.dumps([{k: v for k, v in cfg["env"].items() if k not in KHONG_DOI_BIEN},
                           args.tune_episodes, args.eval_episodes,
-                          du_bao.stat().st_mtime if du_bao.exists() else 0],
+                          hashlib.md5(du_bao.read_bytes()).hexdigest() if du_bao.exists() else 0],
                          sort_keys=True, default=str)
     bien = quet_duong_bien(env_tr, env_te, luoi_min(env_tr, res), args.tune_episodes,
                            args.eval_episodes, base_seed, res / "baseline_frontier.json", van_tay)

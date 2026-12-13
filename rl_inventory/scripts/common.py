@@ -74,7 +74,8 @@ def make_policies(cfg, env, checkpoint, include_iso=True, include_group=True,
         agent.select_action(obs, deterministic=True)[0], e)}
     g = tac_tu_env(cfg, env)
     if g is not env:      # agent_unit nhom: gop quan sat cap -> tac tu, mo rong hanh dong ve tung cap
-        pols["IPPO"] = lambda obs, e: g.mo_rong(agent.select_action(g.gop_quan_sat(obs), deterministic=True)[0])
+        pols["IPPO"] = lambda obs, e: agent.env_action(
+            agent.select_action(g.gop_quan_sat(obs), deterministic=True)[0], g)
 
     defaults = {
         "EOQ": dict(ordering_cost=env.cp_dh, holding_cost=env.cp_lk,

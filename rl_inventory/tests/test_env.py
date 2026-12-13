@@ -720,6 +720,19 @@ def test_base_stock_z_co_dinh_trung_ss():
     assert np.array_equal(a, pol.get_action(st))
 
 
+def test_base_stock_kappa_trung_doi_chung_biet_suc_chua():
+    from baselines.traditional_policies import BaseStockActions, CapacityAwareSs
+    env = make_env(capacity_cover_days=2.0)
+    st = _trang_thai_chay(env)
+    pol = CapacityAwareSs(env.n_pairs, kappa=1.2, lead_time=4.0, q_factor=0.0)
+    pol.z = 1.6
+    bs = BaseStockActions(env.n_pairs, [1.6] * 6, lead_time=4.0, kappa=1.2)
+    a = bs(np.zeros(env.n_pairs, dtype=int), env)
+    assert np.array_equal(a, pol.get_action(st))
+    khong_cat = BaseStockActions(env.n_pairs, [1.6] * 6, lead_time=4.0)(np.zeros(env.n_pairs, dtype=int), env)
+    assert env.action_to_qty(a).sum() < env.action_to_qty(khong_cat).sum()     # kho chat thi cat that
+
+
 def _thu_thap(env, ag, buf, n=8):
     obs, _ = env.reset(seed=0)
     for _ in range(n):
@@ -743,6 +756,12 @@ def test_u5_z_co_dinh_trung_newsvendor_du_bao():
     pol = ForecastNewsvendor(env.n_pairs, env.forecast, env.forecast_sigma, lead_time=3.0)
     pol.z = 0.5
     assert np.array_equal(a, pol.get_action(build_env_state(env)))
+    from baselines.traditional_policies import CapacityAwareForecastNewsvendor
+    k = CapacityAwareForecastNewsvendor(env.n_pairs, kappa=1.2, forecast=env.forecast, sigma=env.forecast_sigma,
+                                        lead_time=3.0)
+    k.z = 0.5
+    bao_k = BaseStockActions(env.n_pairs, [0.0, 0.5], lead_time=3.0, du_bao=True, kappa=1.2)
+    assert np.array_equal(bao_k(np.ones(env.n_pairs, dtype=int), env), k.get_action(build_env_state(env)))
 
 
 def test_buffer_u2_luu_chi_so_z_goc():
@@ -902,7 +921,9 @@ def test_phuong_an_rut_gon_3_seed_va_bo_nhom_da_cat():
     cat = ("wh_critic", "networks_", "pair_penalty", "scale_1000", "tuning_", "shared_supply", "capacity_",
            "forecast_obs", "safety_factor")
     assert not [t for t in campaign.RUNS if t.startswith(cat)]
-    assert set(campaign.NHOM_LAN_CHAY_MO_RONG) == {"penalty_trial", "forecast_safety", "cai_tien", "favorita"}
+    assert set(campaign.NHOM_LAN_CHAY_MO_RONG) == {"penalty_trial", "forecast_safety", "cai_tien", "favorita",
+                                                   "dat_bu", "critic_kho"}
+    assert not set(campaign.DAT_BU) & (set(campaign.RUNS) - set(campaign.DAT_BU))
     assert campaign.DIEU_KIEN_ZERO_SHOT == ("shared_supply_tight", "shared_supply_mild")
     for tag, (cfg, *_r) in campaign.RUNS.items():
         assert (campaign.ROOT / cfg).exists(), tag
@@ -930,6 +951,43 @@ def test_config_cai_tien_chi_doi_dung_mot_yeu_to():
         z, zf = doc(f"configs/{ten}.yaml"), doc(f"configs/{ten}_fs.yaml")
         assert {k: v for k, v in zf["env"].items() if k not in fs["env"] or fs["env"][k] != v} ==                {k: v for k, v in z["env"].items() if k not in chinh["env"] or chinh["env"][k] != v}
         assert z["paths"]["results_dir"] == zf["paths"]["results_dir"]
+    # dat bu theo lich su: moi truong (ca phi_dv) giong het mo hinh chinh, chi doi cach ra quyet dinh
+    bs, c4 = doc("configs/base_stock_history.yaml"), doc("configs/capacity_4_bs.yaml")
+    assert bs["env"] == chinh["env"]
+    assert {k: v for k, v in bs["ppo"].items() if k != "base_stock"} == \
+           {k: v for k, v in fs["ppo"].items() if k != "base_stock"}
+    assert bs["ppo"]["base_stock"]["du_bao"] is False and bs["ppo"]["base_stock"]["kappa"]
+    assert c4["env"] == {**bs["env"], "capacity_cover_days": 4.0} and c4["ppo"] == bs["ppo"]
+    assert c4["paths"]["results_dir"] == "results/capacity_4"
+    for unit, f in (("category", "ablation_agent_unit_category_bs"), ("department", "ablation_agent_unit_department_bs")):
+        g = doc(f"configs/{f}.yaml")
+        assert g["env"] == {**bs["env"], "agent_unit": unit} and g["ppo"] == bs["ppo"]
+
+
+def test_tong_hop_soc_cau_mo_hinh_khac_khong_ghi_de_mo_hinh_chinh(tmp_path, monkeypatch):
+    import shutil
+    goc_dir = Path(__file__).resolve().parent.parent
+    sys.path.insert(0, str(goc_dir / "scripts"))
+    import tong_hop_soc_cau as th
+    import build_results as br
+    tags = ("soc_v2", "dich_chuyen", "dich_chuyen_het")
+    if not all((goc_dir / "results" / f"regime_analysis_{t}_s42.json").exists() for t in tags):
+        pytest.skip("chua co ket qua Phan 4 cua mo hinh chinh")
+    r = tmp_path / "results"
+    r.mkdir()
+    for t in tags:
+        for hau in ("", "_bs"):
+            shutil.copy(goc_dir / "results" / f"regime_analysis_{t}_s42.json", r / f"regime_analysis_{t}{hau}_s42.json")
+    monkeypatch.setattr(th, "ROOT", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["x", "--seeds", "42"])
+    th.main()
+    chinh = (r / "soc_cau_kiem_chung.md").read_text(encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["x", "--seeds", "42", "--mo_hinh", "bs"])
+    th.main()
+    assert (r / "soc_cau_kiem_chung.md").read_text(encoding="utf-8") == chinh
+    assert "mô hình bs" in (r / "soc_cau_kiem_chung_bs.md").read_text(encoding="utf-8")
+    L = br._phan_4_dat_bu(r)
+    assert any("→" in x for x in L) and any("×0,7" in x and "—" not in x for x in L)
 
 
 def test_buoc_danh_gia_bo_qua_khi_ket_qua_moi_hon_dau_vao(tmp_path):

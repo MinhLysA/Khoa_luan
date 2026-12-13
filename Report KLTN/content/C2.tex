@@ -24,7 +24,7 @@ Bên cạnh chi phí, doanh nghiệp đặt một mục tiêu mức phục vụ:
 \subsection{Các chính sách đặt hàng lại cổ điển}
 \label{subsec:chinhSachCoDien}
 
-Ba chính sách cổ điển dưới đây được dùng làm phương pháp đối chứng.
+Ba chính sách cổ điển dưới đây được dùng làm chính sách đối chứng.
 
 Chính sách thứ nhất là lượng đặt hàng kinh tế EOQ. Harris \cite{harris1913} đề xuất công thức tối ưu hóa tần suất đặt hàng khi nhu cầu xác định và đều:
 \begin{equation*}
@@ -54,19 +54,19 @@ Mức phục vụ (\textit{service level}) thường được đo bằng ba thư
 \subsection{Chính sách mức đặt mục tiêu và hướng dự báo rồi tối ưu}
 \label{subsec:duBaoToiUu}
 
-Chính sách mức đặt mục tiêu (\textit{base-stock} hay \textit{order-up-to}) đặt hàng để đưa vị thế tồn kho lên một mức $S$ cho trước, trong đó vị thế tồn kho gồm tồn kho hiện có cộng hàng đang về \parencite{zipkin2000}. Lượng đặt tại kỳ $t$ được tính như sau:
+Chính sách mức đặt mục tiêu (\textit{base-stock} hay \textit{order-up-to}) đặt hàng để đưa vị thế tồn kho (IP) lên một mức $S$ cho trước, trong đó vị thế tồn kho gồm tồn kho hiện có cộng hàng đang về \parencite{zipkin2000}. Lượng đặt tại kỳ $t$ được tính như sau:
 \begin{equation*}
     q_t = \max\bigl(0,\; S_t - \text{IP}_t\bigr),
     \qquad
     S_t = \hat{\mu}_{t:t+L} + z \cdot \hat{\sigma}_{t} \sqrt{L + 1},
 \end{equation*}
-trong đó $\text{IP}_t$ là vị thế tồn kho, $\hat{\mu}_{t:t+L}$ là tổng nhu cầu dự báo trong $L + 1$ ngày tới, $\hat{\sigma}_{t}$ là độ lệch chuẩn của sai số dự báo một ngày và $z$ là hệ số an toàn. Phần $\hat{\mu}_{t:t+L}$ giúp có đủ hàng bán trong thời gian chờ hàng về, phần còn lại là tồn kho an toàn phòng khi nhu cầu cao hơn dự báo.
+trong đó $\text{IP}_t$ là vị thế tồn kho, $\hat{\mu}_{t:t+L}$ là tổng nhu cầu dự báo trong $L + 1$ ngày tới, $\hat{\sigma}_{t}$ là độ lệch chuẩn của sai số dự báo một ngày và $z$ là hệ số an toàn. Phần $\hat{\mu}_{t:t+L}$ giúp có đủ hàng bán trong thời gian giao hàng, phần còn lại là tồn kho an toàn phòng khi nhu cầu cao hơn dự báo.
 
 Cách làm này được gọi là dự báo rồi tối ưu (\textit{predict-then-optimize}). Bước đầu tiên dự báo nhu cầu, bước thứ hai dùng dự báo để tính lượng đặt. Ưu điểm là hai bước độc lập nên dễ thay đổi từng bước. Hạn chế là mô hình dự báo được huấn luyện để giảm sai số dự báo chứ không trực tiếp giảm chi phí. Để khắc phục hạn chế này, Elmachtoub và Grigas \cite{elmachtoub2022} huấn luyện mô hình theo sai số của quyết định, còn Ban và Rudin \cite{banrudin2019} học trực tiếp lượng đặt từ các đặc trưng trong bài toán Newsvendor.
 
 Trong cuộc thi M5, các phương pháp đứng đầu học chung trên nhiều chuỗi bằng cây tăng cường gradient, phổ biến nhất là LightGBM \parencite{makridakis2022accuracy}. LightGBM \parencite{ke2017lightgbm} xây dựng lần lượt nhiều cây quyết định, trong đó cây sau học phần sai số của các cây trước. Mô hình này huấn luyện nhanh nên phù hợp với dữ liệu lớn.
 
-Để so sánh độ chính xác giữa các chuỗi có quy mô khác nhau, đề tài dùng chỉ số RMSSE \parencite{makridakis2022background}:
+Để so sánh độ chính xác giữa các chuỗi có quy mô khác nhau, đề tài dùng chỉ số căn sai số bình phương trung bình có thang (RMSSE) \parencite{makridakis2022background}:
 \begin{equation*}
     \text{RMSSE} = \sqrt{
     \frac{\frac{1}{h}\sum_{t=n+1}^{n+h} \bigl(D_t - \hat{D}_t\bigr)^2}
@@ -109,7 +109,7 @@ Schulman và cộng sự \cite{schulman2016gae} đề xuất ước lượng l�
 \end{equation*}
 trong đó $\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$ là sai số sai phân thời gian (\textit{temporal difference}) và $\lambda \in [0, 1]$ là tham số kiểm soát đánh đổi. Khi $\lambda = 0$, GAE trở thành ước lượng một bước, có độ chệch cao và phương sai thấp. Khi $\lambda = 1$, GAE tương đương ước lượng Monte-Carlo, không chệch nhưng phương sai cao. Nhóm dùng $\lambda = 0{,}95$ theo khuyến nghị thực nghiệm phổ biến.
 
-\subsection{Thuật toán PPO}
+\subsection{Thuật toán tối ưu hóa chính sách lân cận}
 \label{subsec:ppo}
 
 Với các phương pháp tối ưu hóa chính sách, một bước cập nhật quá lớn có thể phá hỏng chính sách đã học. Schulman và cộng sự \cite{schulman2017ppo} đề xuất thuật toán tối ưu hóa chính sách lân cận (PPO) để khắc phục nhược điểm này. PPO dùng hàm mục tiêu cắt (\textit{clipped surrogate objective}):
@@ -119,12 +119,12 @@ Với các phương pháp tối ưu hóa chính sách, một bước cập nhậ
     \text{clip}\bigl(r_t(\theta), 1 - \epsilon, 1 + \epsilon\bigr) \hat{A}_t
     \right) \right]
 \end{equation*}
-trong đó $r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\text{old}}}(a_t \mid s_t)}$ là tỷ lệ xác suất giữa chính sách mới và cũ, còn $\epsilon$ (thường bằng 0,2) giới hạn mức thay đổi tối đa. TRPO \parencite{schulman2015trpo} giới hạn bước cập nhật trong một vùng tin cậy, còn PPO thực hiện ý tưởng này đơn giản hơn bằng phép cắt, nên dễ cài đặt, ổn định và dùng được cho cả không gian hành động rời rạc lẫn liên tục.
+trong đó $r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\text{old}}}(a_t \mid s_t)}$ là tỷ lệ xác suất giữa chính sách mới và cũ, còn $\epsilon$ (thường bằng 0,2) giới hạn mức thay đổi tối đa. Phương pháp trước đó của cùng nhóm tác giả giới hạn bước cập nhật trong một vùng tin cậy \parencite{schulman2015trpo}. PPO thực hiện ý tưởng này đơn giản hơn bằng phép cắt, nên dễ cài đặt, ổn định và dùng được cho cả không gian hành động rời rạc lẫn liên tục.
 
 \section{Học tăng cường đa tác tử}
 \label{sec:marl}
 
-\subsection{Mô hình Dec-POMDP}
+\subsection{Quá trình quyết định Markov phi tập trung}
 \label{subsec:decPomdp}
 
 Khi nhiều tác tử cùng ra quyết định, bài toán được mô hình hóa bằng quá trình quyết định Markov phi tập trung có quan sát bộ phận (Dec-POMDP) \parencite{oliehoek2016}. Trong mô hình này, mỗi tác tử $i$ chỉ quan sát một phần trạng thái toàn cục qua hàm quan sát $o_i = O(s, i)$ và ra quyết định dựa trên quan sát cục bộ đó. Bài toán tìm chính sách chung tối ưu cho mọi tác tử đã được chứng minh thuộc lớp NEXP-đầy đủ \parencite{bernstein2002}. Vì vậy lời giải chính xác không khả thi ở quy mô lớn.
@@ -147,7 +147,7 @@ Tan \cite{tan1993} đề xuất phương pháp học độc lập (\textit{indep
 \subsection{Thuật toán IPPO}
 \label{subsec:ippo}
 
-IPPO là biến thể đa tác tử của PPO. Mỗi tác tử $i$ chạy PPO độc lập dựa trên quan sát cục bộ $o_i^t$ và phần thưởng riêng $r_i^t$ \parencite{dewitt2020ippo}. Yu và cộng sự \cite{yu2022mappo} đánh giá trên nhiều môi trường hợp tác và kết luận rằng IPPO đạt hiệu năng ngang hoặc tốt hơn các phương pháp phức tạp hơn như QMIX hay MAPPO trong nhiều kịch bản.
+IPPO là biến thể đa tác tử của PPO. Mỗi tác tử $i$ chạy PPO độc lập dựa trên quan sát cục bộ $o_i^t$ và phần thưởng riêng $r_i^t$ \parencite{dewitt2020ippo}. Yu và cộng sự \cite{yu2022mappo} đánh giá trên nhiều môi trường hợp tác. Trong nhiều kịch bản, IPPO đạt hiệu năng ngang hoặc tốt hơn các phương pháp phức tạp hơn như phân rã hàm giá trị và tối ưu hóa chính sách lân cận đa tác tử (MAPPO).
 
 IPPO phù hợp cho bài toán tồn kho vì không cần trạng thái toàn cục, và không gian hành động của mỗi tác tử có kích thước $K$ cố định, không phụ thuộc số tác tử. Thuật toán dựa trên PPO chuẩn, không cần mạng trộn hay cơ chế truyền thông. Trong đề tài, chữ ``độc lập'' có nghĩa là mỗi tác tử chọn hành động chỉ từ quan sát của mình, và GAE được tính riêng cho từng cặp từ phần thưởng riêng $r_i^t$ và giá trị riêng $V(o_i^t)$. Các tác tử vẫn dùng chung trọng số theo cơ chế chia sẻ tham số, nhưng hai cặp ở hai trạng thái khác nhau vẫn hành động khác nhau vì đầu vào khác nhau.
 
@@ -191,28 +191,28 @@ Huấn luyện tập trung, thực thi phi tập trung (CTDE) là cách làm tro
 \subsection{Học tăng cường trong quản lý tồn kho}
 \label{subsec:rlTonKho}
 
-Oroojlooyjadid và cộng sự \cite{oroojlooyjadid2022} áp dụng mạng Q sâu (DQN) cho trò chơi phân phối bia, một bài toán chuỗi cung ứng bốn cấp với một mặt hàng và bốn tác tử, và học được chính sách làm giảm hiệu ứng roi da. Gijsbrechts và cộng sự \cite{gijsbrechts2022} đánh giá có hệ thống học tăng cường sâu (DRL) trên ba lớp bài toán tồn kho là mất đơn hàng, hai nguồn cung và đa cấp. DRL đạt hiệu năng ngang hoặc tốt hơn chính sách cổ điển trong hầu hết trường hợp, nhưng mọi thực nghiệm đều dưới 10 mặt hàng (SKU).
+Oroojlooyjadid và cộng sự \cite{oroojlooyjadid2022} áp dụng mạng Q sâu (DQN) cho trò chơi phân phối bia, một bài toán chuỗi cung ứng bốn cấp với một mặt hàng và bốn tác tử, và học được chính sách làm giảm hiệu ứng roi da. Gijsbrechts và cộng sự \cite{gijsbrechts2022} đánh giá có hệ thống học tăng cường sâu (DRL) trên ba lớp bài toán tồn kho là mất đơn hàng, hai nguồn cung và đa cấp. DRL đạt hiệu năng ngang hoặc tốt hơn chính sách cổ điển trong hầu hết trường hợp, nhưng mọi thực nghiệm đều dưới 10 mặt hàng.
 
 Boute và cộng sự \cite{boute2022} tổng hợp lộ trình áp dụng học tăng cường sâu cho kiểm soát tồn kho, từ khâu thiết kế tới cách diễn giải chính sách học được. Vanvuchelen và cộng sự \cite{vanvuchelen2020} dùng PPO cho bài toán bổ sung hàng chung nhiều mặt hàng. Lợi thế của DRL so với chính sách cổ điển mạnh phụ thuộc bối cảnh. Trong bài toán một kho trung tâm nhiều nhà bán lẻ, Kaynov và cộng sự \cite{kaynov2024} báo cáo mức cải thiện khoảng 1--3\% khi thiếu hàng làm mất đơn, 12--20\% khi đặt chậm một phần, và không ổn định khi đặt chậm hoàn toàn. Phép so sánh do đó cần cho chính sách cổ điển cùng thông tin với tác tử học tăng cường.
 
 Một hướng khác là đưa cấu trúc của chính sách cổ điển vào quá trình học. Maggiar và cộng sự \cite{maggiar2025} dùng cấu trúc của bài toán để định hướng học tăng cường sâu, còn Madeka và cộng sự \cite{madeka2022} đề xuất cách huấn luyện từ dữ liệu lịch sử. Hubbs và cộng sự \cite{hubbs2020orgym} giới thiệu thư viện OR-Gym, một bộ môi trường chuẩn cho các bài toán vận trù học, có cả mô hình Newsvendor và mô hình tồn kho đa cấp mất đơn hàng.
 
-Ding và cộng sự \cite{ding2022cdppo} đề xuất CD-PPO cho bài toán tồn kho một cửa hàng nhiều mặt hàng. Trong bài toán này, tài nguyên kho dùng chung là yếu tố ghép nối các tác tử với nhau. Nhóm tác giả so sánh với các biến thể IPPO, và với MAPPO ở cấu hình 5 mặt hàng. CD-PPO đạt lợi nhuận cao hơn IPPO ở 5 trong 6 cấu hình từ 50 đến 1.000 mặt hàng, nhưng chính sách $(s,S)$ dùng làm mốc trần vẫn cao hơn CD-PPO ở cả 6 cấu hình.
+Ding và cộng sự \cite{ding2022cdppo} đề xuất thuật toán PPO phi tập trung có nhận biết ngữ cảnh (CD-PPO) cho bài toán tồn kho một cửa hàng nhiều mặt hàng. Trong bài toán này, tài nguyên kho dùng chung là yếu tố ghép nối các tác tử với nhau. Nhóm tác giả so sánh với các biến thể IPPO, và với MAPPO ở cấu hình 5 mặt hàng. CD-PPO đạt lợi nhuận cao hơn IPPO ở 5 trong 6 cấu hình từ 50 đến 1.000 mặt hàng, nhưng chính sách $(s,S)$ dùng làm mốc trần vẫn cao hơn CD-PPO ở cả 6 cấu hình.
 
-Yang và cộng sự \cite{yang2023mabim} xây dựng MABIM, một bộ đánh giá chuẩn học tăng cường đa tác tử cho tồn kho. MABIM coi mỗi mặt hàng tại mỗi điểm lưu trữ là một tác tử, dùng dữ liệu nhu cầu thực tế của hơn 2.000 mặt hàng và thử nghiệm các thuật toán như IPPO dưới ràng buộc sức chứa dùng chung. Mousa và cộng sự \cite{kotecha2024decentralized} so sánh IPPO không chia sẻ tham số, IPPO chia sẻ tham số và MAPPO cho kiểm soát tồn kho phân tán. Chia sẻ tham số giảm số tham số cần học, nhưng hiệu năng có dấu hiệu giảm khi số tác tử tăng rất lớn. Liu và cộng sự \cite{liu2025happo} áp dụng HAPPO cho tồn kho đa cấp. Nhóm tác giả nhận thấy kết hợp chi phí cục bộ với chi phí toàn hệ thống trong tín hiệu thưởng cho chính sách ổn định hơn so với chỉ dùng chi phí toàn hệ thống.
+Yang và cộng sự \cite{yang2023mabim} xây dựng bộ đánh giá chuẩn học tăng cường đa tác tử cho quản lý tồn kho (MABIM). MABIM coi mỗi mặt hàng tại mỗi điểm lưu trữ là một tác tử, dùng dữ liệu nhu cầu thực tế của hơn 2.000 mặt hàng và thử nghiệm các thuật toán như IPPO dưới ràng buộc sức chứa dùng chung. Mousa và cộng sự \cite{kotecha2024decentralized} so sánh IPPO không chia sẻ tham số, IPPO chia sẻ tham số và MAPPO cho kiểm soát tồn kho phân tán. Chia sẻ tham số giảm số tham số cần học, nhưng hiệu năng có dấu hiệu giảm khi số tác tử tăng rất lớn. Liu và cộng sự \cite{liu2025happo} áp dụng thuật toán tối ưu hóa chính sách lân cận cho tác tử không đồng nhất (HAPPO) cho tồn kho đa cấp. Nhóm tác giả nhận thấy kết hợp chi phí cục bộ với chi phí toàn hệ thống trong tín hiệu thưởng cho chính sách ổn định hơn so với chỉ dùng chi phí toàn hệ thống.
 
 \subsection{Hai công trình gần nhất cùng bối cảnh}
 \label{subsec:congTrinhGanNhat}
 
-Zhu và Wu \cite{zhu2026spatiotemporal} đề xuất khung DC-STGN-MARL, kết hợp mạng đồ thị không gian--thời gian để dự báo nhu cầu với học tăng cường đa tác tử theo hướng phân rã hàm giá trị, đánh giá trên chính bộ dữ liệu M5. Nhóm tác giả báo cáo tổng chi phí giảm 13,6\% so với học tăng cường một tác tử, với mức phục vụ 95,8\%. Trong thí nghiệm loại trừ của công trình, khi thay cơ chế phối hợp bằng học độc lập, chi phí tăng từ 125,4 lên 152,7 và mức phục vụ giảm xuống 92,1\%. Kết quả này đặt ra câu hỏi về lựa chọn học độc lập.
+Zhu và Wu \cite{zhu2026spatiotemporal} đề xuất một khung kết hợp mạng đồ thị không gian--thời gian để dự báo nhu cầu với học tăng cường đa tác tử theo hướng phân rã hàm giá trị, đánh giá trên chính bộ dữ liệu M5. Nhóm tác giả báo cáo tổng chi phí giảm 13,6\% so với học tăng cường một tác tử, với mức phục vụ 95,8\%. Trong thí nghiệm loại trừ của công trình, khi thay cơ chế phối hợp bằng học độc lập, chi phí tăng từ 125,4 lên 152,7 và mức phục vụ giảm xuống 92,1\%. Kết quả này đặt ra câu hỏi về lựa chọn học độc lập.
 
 Môi trường của Zhu và Wu giả định năng lực cung ứng không giới hạn và không đưa sức chứa kho vào hàm mục tiêu. Các tác tử chỉ ghép nối qua phần thưởng chung. Trong đề tài, sức chứa kho dùng chung là ràng buộc cứng và cũng là kênh phối hợp gián tiếp, nên kết quả của Zhu và Wu chưa cho biết phối hợp tường minh có cần thiết trong bối cảnh này hay không. Các so sánh chi phí trong công trình cũng được thực hiện giữa những cấu hình có mức phục vụ khác nhau.
 
 Ở hướng thứ hai, Nam và cộng sự \cite{jeong2026alca} đề xuất một khung làm việc hướng sự kiện, kết hợp tác tử xếp vị trí lưu trữ với tác tử bổ sung hàng. Đóng góp chính là cơ chế xác định đóng góp theo hành động (\textit{action-linked credit assignment}). Phần thưởng chỉ được tính khi lô hàng thực sự về kho sau thời gian giao hàng, rồi được quy ngược về đúng cặp trạng thái--hành động đã đặt hàng. Thí nghiệm loại trừ của công trình cho thấy tỷ lệ thiếu hàng tăng đáng kể khi bỏ cơ chế này. Biến thể đối chứng của họ dùng trạng thái dự đoán tại thời điểm ra quyết định, không dùng ước lượng lợi thế tổng quát, nên kết quả này không chuyển trực tiếp sang đề tài được. Hạn chế của công trình là chỉ xét một kho, dùng dữ liệu tổng hợp và hàm phần thưởng không quy về đơn vị tiền tệ.
 
-Khác biệt giữa đề tài và hai công trình trên theo từng tiêu chí được trình bày ở Bảng~\ref{tab:soSanhCongTrinh}.
+So với hai công trình trên, đề tài mở rộng lên 10 kho có sức chứa riêng, dùng sức chứa chung làm kênh ghép nối giữa các tác tử và so sánh với chính sách đối chứng ở cùng mức phục vụ.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Đối chiếu với hai công trình gần nhất}
     \label{tab:soSanhCongTrinh}
@@ -235,9 +235,11 @@ Khác biệt giữa đề tài và hai công trình trên theo từng tiêu chí
 \subsection{Khoảng trống nghiên cứu và định vị đóng góp}
 \label{subsec:khoangTrong}
 
-Các công trình liên quan được đặt cạnh nhau theo cấu trúc mạng, quy mô mặt hàng, việc chia sẻ tham số, loại dữ liệu và thuật toán ở Bảng~\ref{tab:tongQuanCongTrinh}, cho thấy vị trí của đề tài.
+Các công trình liên quan khác nhau ở cấu trúc mạng, quy mô mặt hàng, việc chia sẻ tham số, loại dữ liệu và thuật toán.
 
-\begin{table}[htbp]
+So với các công trình trên, đề tài vừa dùng chia sẻ tham số vừa dùng dữ liệu bán lẻ thực tế trên mạng lưới 10 kho song song có sức chứa dùng chung. Đề tài tập trung vào quy mô 300 cặp kho--mặt hàng trên dữ liệu M5 và thí nghiệm loại trừ về phần thưởng cục bộ, chuẩn hóa theo cặp. Đề tài cũng so sánh ở cùng mức phục vụ với chính sách đối chứng có cùng thông tin, và kết hợp học tăng cường với dự báo nhu cầu bằng hệ số an toàn.
+
+\begin{table}[H]
     \centering
     \small
     \caption{Tổng quan các công trình liên quan}
@@ -253,21 +255,19 @@ Các công trình liên quan được đặt cạnh nhau theo cấu trúc mạng
         |>{\hsize=1.2\hsize\centering\arraybackslash}X|
     }
         \hline
-        Nghiên cứu & Cấu trúc mạng & Số SKU & Chia sẻ tham số & Dữ liệu thực & Thuật toán \\
+        Nghiên cứu & Cấu trúc mạng & Số mặt hàng & Chia sẻ tham số & Dữ liệu thực & Thuật toán \\
         \hline
         Oroojlooyjadid và cộng sự \cite{oroojlooyjadid2022} & 4 cấp chuỗi & 1 & Không & Không & DQN \\ \hline
         Gijsbrechts và cộng sự \cite{gijsbrechts2022} & 2 cấp / đa cấp & $<10$ & Không & Không & A2C / PPO \\ \hline
         Hubbs và cộng sự \cite{hubbs2020orgym} & Đa cấp mất đơn hàng & Biến đổi & Không & Không & DQN / PPO \\ \hline
-        Ding và cộng sự \cite{ding2022cdppo} & 1 cửa hàng & Nhiều SKU & Có & Không & CD-PPO / IPPO \\ \hline
+        Ding và cộng sự \cite{ding2022cdppo} & 1 cửa hàng & Nhiều & Có & Không & CD-PPO / IPPO \\ \hline
         Yang và cộng sự \cite{yang2023mabim} & Đa cấp / đa kho & $>2000$ & Có & Có & IPPO / MAPPO \\ \hline
         Mousa và cộng sự \cite{kotecha2024decentralized} & Đa điểm phân tán & Biến đổi & Có & Không & IPPO / MAPPO \\ \hline
-        Liu và cộng sự \cite{liu2025happo} & Đa cấp phức tạp & Nhiều SKU & Có & Có & HAPPO \\ \hline
+        Liu và cộng sự \cite{liu2025happo} & Đa cấp phức tạp & Nhiều & Có & Có & HAPPO \\ \hline
         Đề tài & 10 kho song song & 30 & Có & M5 Walmart & IPPO \\
         \hline
     \end{tabularx}
 \end{table}
-
-So với các công trình trên, đề tài vừa dùng chia sẻ tham số vừa dùng dữ liệu bán lẻ thực tế trên mạng lưới 10 kho song song có sức chứa dùng chung. Đề tài tập trung vào quy mô 300 cặp kho--mặt hàng trên dữ liệu M5 và thí nghiệm loại trừ về phần thưởng cục bộ, chuẩn hóa theo cặp. Đề tài cũng so sánh ở cùng mức phục vụ với chính sách đối chứng có cùng thông tin, và kết hợp học tăng cường với dự báo nhu cầu bằng hệ số an toàn.
 
 \FloatBarrier
 Các chính sách cổ điển không xử lý được đồng thời sức chứa dùng chung và nhu cầu gián đoạn, còn IPPO với chia sẻ tham số và phần thưởng phân rã cục bộ mở rộng được tới 300 tác tử. Các công trình gần nhất chưa xét đồng thời nhiều kho, sức chứa dùng chung và so sánh ở cùng mức phục vụ với chính sách đối chứng có cùng thông tin. Chương~\ref{chap:chapter3} trình bày mô hình của đề tài.

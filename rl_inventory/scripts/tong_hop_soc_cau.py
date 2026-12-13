@@ -15,6 +15,7 @@ Doi chung tot nhat (hinh): trong cac doi chung CUNG MUC PHUC VU, chinh sach co c
 
 Cach dung:
     python scripts/tong_hop_soc_cau.py --tags soc_v2 dich_chuyen dich_chuyen_het --seeds 42 1 2
+    python scripts/tong_hop_soc_cau.py --mo_hinh bs   # doc regime_analysis_<tag>_bs_s<seed>.json, ghi file *_bs.*
 """
 import argparse
 import csv
@@ -36,10 +37,10 @@ def nhom_doi_chung(ten):
     return "doi_chung_khac"
 
 
-def doc(results, tag, seeds):
+def doc(results, tag, seeds, hau=""):
     out = {}
     for s in seeds:
-        p = results / f"regime_analysis_{tag}_s{s}.json"
+        p = results / f"regime_analysis_{tag}{hau}_s{s}.json"
         if p.exists():
             out[s] = json.loads(p.read_text(encoding="utf-8"))["B2_shock"]
     return out
@@ -59,13 +60,15 @@ def main():
     ap.add_argument("--tags", nargs="*", default=["soc_v2", "dich_chuyen", "dich_chuyen_het"])
     ap.add_argument("--seeds", type=int, nargs="*", default=[42, 1, 2])
     ap.add_argument("--he_so_hinh", nargs="*", default=["2.0", "3.0"])
+    ap.add_argument("--mo_hinh", default="", help="mo hinh khac mo hinh chinh (vd bs): file vao/ra co hau to _<mo_hinh>")
     a = ap.parse_args()
     results = ROOT / "results"
+    hau = f"_{a.mo_hinh}" if a.mo_hinh else ""
 
-    data = {t: doc(results, t, a.seeds) for t in a.tags}
+    data = {t: doc(results, t, a.seeds, hau) for t in a.tags}
     data = {t: d for t, d in data.items() if d}
     if not data:
-        raise SystemExit("Chua co results/regime_analysis_<tag>_s<seed>.json nao")
+        raise SystemExit(f"Chua co results/regime_analysis_<tag>{hau}_s<seed>.json nao")
 
     rows, tong = [], {}
     for tag, per_seed in data.items():
@@ -106,23 +109,25 @@ def main():
                                                 .get(cs) for s, b2 in per_seed.items()} for cs in ("Trong sốc", "Sau sốc")}
                 tong[tag][f][ten] = d
 
-    with open(results / "shock_summary.csv", "w", newline="", encoding="utf-8-sig") as fh:
+    with open(results / f"shock_summary{hau}.csv", "w", newline="", encoding="utf-8-sig") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
 
-    ghi_chuoi_ngay(data, results / "shock_recovery_table.csv")
+    ghi_chuoi_ngay(data, results / f"shock_recovery_table{hau}.csv")
     tot_nhat = doi_chung_tot_nhat(tong)
     if "soc_v2" in data:
-        ve_hinh(data["soc_v2"], tot_nhat.get("soc_v2", {}), a.he_so_hinh, results / "shock_recovery_A4.png")
+        ve_hinh(data["soc_v2"], tot_nhat.get("soc_v2", {}), a.he_so_hinh, results / f"shock_recovery_A4{hau}.png")
     md, ket_luan = kiem_chung(data, tong)
-    (results / "soc_cau_kiem_chung.md").write_text(md, encoding="utf-8")
-    (results / "soc_cau_tong_hop.json").write_text(json.dumps(
+    if a.mo_hinh:
+        md = md.replace("# Kiểm chứng phát biểu về sốc cầu", f"# Kiểm chứng phát biểu về sốc cầu - mô hình {a.mo_hinh}", 1)
+    (results / f"soc_cau_kiem_chung{hau}.md").write_text(md, encoding="utf-8")
+    (results / f"soc_cau_tong_hop{hau}.json").write_text(json.dumps(
         {"seeds": a.seeds, "tags": list(data), "doi_chung_tot_nhat_cung_muc": tot_nhat,
          "ket_luan_phat_bieu": ket_luan, "tong_hop": tong}, indent=2, ensure_ascii=False), encoding="utf-8")
     print(md)
-    print("Da luu results/shock_summary.csv, shock_recovery_table.csv, shock_recovery_A4.png, "
-          "soc_cau_tong_hop.json, soc_cau_kiem_chung.md")
+    print(f"Da luu results/shock_summary{hau}.csv, shock_recovery_table{hau}.csv, shock_recovery_A4{hau}.png, "
+          f"soc_cau_tong_hop{hau}.json, soc_cau_kiem_chung{hau}.md")
 
 
 def ghi_chuoi_ngay(data, path):
