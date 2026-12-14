@@ -131,10 +131,12 @@ for _s in MAIN_SEEDS[1:]:
     DAT_BU[f"cap4_bs_s{_s}"] = ("configs/capacity_4_bs.yaml", _s, 2000,
                                 f"Suc chua 4 ngay, dat bu theo lich su cau, seed {_s}")
 NHOM_LAN_CHAY_MO_RONG["dat_bu"] = list(DAT_BU)
-# H3 du ngan sach: Critic theo kho giam chi phi 3/3 seed o 1.000 tap (abl_critic_wh*) -> train 10.000 tap,
+# H3 du ngan sach: Critic theo kho giam chi phi 3/3 seed o 1.000 tap (abl_critic_wh*) -> train 5.000 tap,
 #   so voi main_s* cung seed (summary_critic_wh_s*.json)
-CRITIC_KHO = {f"critic_wh_s{s}": ("configs/critic_warehouse.yaml", s, MAIN_EPISODES,
-                                  f"Critic theo kho, {MAIN_EPISODES} tap, seed {s}") for s in MAIN_SEEDS}
+#   Ngan sach 5.000 tap (nua mo hinh chinh) cho vua thoi gian chay tren laptop.
+CRITIC_EPISODES = 5000
+CRITIC_KHO = {f"critic_wh_s{s}": ("configs/critic_warehouse.yaml", s, CRITIC_EPISODES,
+                                  f"Critic theo kho, {CRITIC_EPISODES} tap, seed {s}") for s in MAIN_SEEDS}
 NHOM_LAN_CHAY_MO_RONG["critic_kho"] = list(CRITIC_KHO)
 # Phan 4 (soc cau, dich chuyen muc cau): tag -> tham so regime_analysis.py, nhu lan chay cua mo hinh chinh
 PHAN_4 = (("soc_v2", ["--shock_factors", 0.5, 1.5, 2, 3, 4, "--shock_len", 28, "--quan_sat_sau", 56]),
