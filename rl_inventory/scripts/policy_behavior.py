@@ -165,7 +165,8 @@ def main():
               f"fill {perm[g]['delta_fill_pp']:+5.1f} diem %")
 
     out = {"checkpoint": a.checkpoint, "episodes": a.episodes, "threshold": thr,
-           "behavior": {k: {kk: vv for kk, vv in v.items() if not kk.startswith("_")}
+           "behavior": {k: {**{kk: vv for kk, vv in v.items() if not kk.startswith("_")},
+                            "fill_pair": [round(float(x), 6) for x in v["_fill_pair"]]}   # de ve lai hinh
                         for k, v in beh.items()},
            "permutation_importance": perm}
     p = ROOT / cfg["paths"]["results_dir"] / f"policy_behavior{suffix}.json"

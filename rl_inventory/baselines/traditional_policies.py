@@ -243,20 +243,24 @@ def build_env_state(env) -> Dict[str, Any]:
 class BaseStockActions:
     """Hanh dong cua tac tu la chi so trong z_levels; dung lai dung logic
     SsPolicy de doi z thanh muc dat that. q_factor = 0: order-up-to thuan tuy.
-    du_bao=True (he so an toan tren nen du bao): dung logic ForecastNewsvendor, can env.include_forecast."""
+    du_bao=True (he so an toan tren nen du bao): dung logic ForecastNewsvendor, can env.include_forecast.
+    kappa: cat don theo cho trong cua kho nhu cac doi chung "biet suc chua" (cat_theo_suc_chua)."""
 
     def __init__(self, n_pairs: int, z_levels, lead_time: float = 3.0,
                  q_factor: float = 0.0, ordering_cost: float = 5.0, holding_cost: float = 1.0,
-                 du_bao: bool = False):
+                 du_bao: bool = False, kappa: Optional[float] = None):
         self.z_levels = np.asarray(z_levels, dtype=float)
         self.lead_time = lead_time
-        self.pol = None if du_bao else SsPolicy(n_pairs, lead_time=lead_time, q_factor=q_factor,
-                                                ordering_cost=ordering_cost, holding_cost=holding_cost)
+        self.kappa = kappa
+        kw = dict(lead_time=lead_time, q_factor=q_factor, ordering_cost=ordering_cost, holding_cost=holding_cost)
+        self.pol = (None if du_bao else CapacityAwareSs(n_pairs, kappa=kappa, **kw) if kappa
+                    else SsPolicy(n_pairs, **kw))
 
     def __call__(self, z_idx: np.ndarray, env) -> np.ndarray:
         if self.pol is None:
-            self.pol = ForecastNewsvendor(env.n_pairs, env.forecast, env.forecast_sigma,
-                                          lead_time=self.lead_time)
+            kw = dict(forecast=env.forecast, sigma=env.forecast_sigma, lead_time=self.lead_time)
+            self.pol = (CapacityAwareForecastNewsvendor(env.n_pairs, kappa=self.kappa, **kw) if self.kappa
+                        else ForecastNewsvendor(env.n_pairs, **kw))
         self.pol.z = self.z_levels[np.asarray(z_idx)]
         return self.pol.get_action(build_env_state(env))
 

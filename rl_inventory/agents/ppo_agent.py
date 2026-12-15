@@ -242,6 +242,9 @@ class PPOAgent:
         self.network.critic.group_of.copy_(g)
 
     def env_action(self, action: np.ndarray, env) -> np.ndarray:
+        # GroupedAgentEnv: hanh dong nhom -> tung cap truoc; base_stock thi tung cap dat bu theo ton kho cua no
+        if hasattr(env, "mo_rong"):
+            action, env = env.mo_rong(action), env.base
         return action if self.to_env is None else self.to_env(action, env)
 
     def set_lr_scale(self, scale: float):

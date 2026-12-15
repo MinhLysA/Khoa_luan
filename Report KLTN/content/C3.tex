@@ -7,9 +7,9 @@
 \subsection{Quy trình nghiệp vụ và mô hình khái niệm}
 \label{subsec:nghiepVu}
 
-Tác tử được thiết kế từ quy trình vận hành thực tế của kho. Mỗi ngày, công việc bổ sung hàng cho một mặt hàng tại một kho diễn ra qua năm bước nối tiếp nhau. Mỗi bước được đặt cạnh thành phần tương ứng của mô hình học tăng cường ở Bảng~\ref{tab:quyTrinhNgay}, và môi trường mô phỏng cũng thực hiện các bước theo đúng thứ tự này.
+Tác tử được thiết kế từ quy trình vận hành thực tế của kho. Mỗi ngày, công việc bổ sung hàng cho một mặt hàng tại một kho diễn ra qua năm bước nối tiếp nhau. Mỗi bước ứng với một thành phần của mô hình học tăng cường, và môi trường mô phỏng cũng thực hiện các bước theo đúng thứ tự này.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Quy trình một ngày và thành phần mô hình}
     \label{tab:quyTrinhNgay}
@@ -20,24 +20,23 @@ Tác tử được thiết kế từ quy trình vận hành thực tế của kh
         \hline
         Kiểm tra tình trạng & Người phụ trách mặt hàng xem tồn kho, hàng đã đặt nhưng chưa về, lượng bán những ngày gần đây và mức đầy của kho & Quan sát $o_i^t$ của tác tử \\ \hline
         Ra quyết định bổ sung & Quyết định hôm nay đặt thêm bao nhiêu đơn vị, có thể không đặt. Hàng về sau 1--3 ngày, không biết trước chính xác & Hành động $a_i^t$, chọn một trong sáu mức đặt \\ \hline
-        Nhận hàng & Đơn đến hạn được giao tới kho. Phần vượt chỗ trống còn lại bị từ chối tại cửa nhập & Hàm chuyển trạng thái, chi phí tràn kho \\ \hline
+        Nhận hàng & Đơn đến hạn được giao tới kho. Phần vượt chỗ trống còn lại không được nhập kho & Hàm chuyển trạng thái, chi phí tràn kho \\ \hline
         Bán hàng & Khách mua hàng. Phần nhu cầu vượt tồn kho bị mất vì khách sang cửa hàng khác & Nhu cầu thực tế từ M5, chi phí thiếu hàng \\ \hline
         Ghi nhận kết quả & Ghi chi phí lưu kho, đặt hàng, thiếu hàng, tràn kho và mức phục vụ & Phần thưởng $r_i^t$ \\
         \hline
     \end{tabular}
 \end{table}
 
-
 Trong năm bước, chỉ bước ra quyết định bổ sung là có thể tối ưu, còn các bước khác do nhà cung cấp, khách hàng và quy định của kho quyết định. Quyết định này lặp lại cho từng mặt hàng tại từng kho, nên nhiệm vụ chung được phân rã thành 300 nhiệm vụ con cùng loại, mỗi nhiệm vụ giao cho một tác tử. Các tác tử không độc lập với nhau, vì ở bước nhận hàng, các mặt hàng trong cùng kho dùng chung chỗ trống. Đây là lý do bài toán được mô hình hóa thành hệ đa tác tử thay vì 300 bài toán một mặt hàng riêng lẻ. Đầu ra của mô hình là phiếu đề nghị đặt hàng gửi phòng mua hàng, gồm số lượng và thời điểm đặt cho từng cặp kho--mặt hàng.
 
-Ở mức nghiệp vụ, bài toán là một vòng lặp hằng ngày, được minh họa ở Hình~\ref{fig:moHinhKhaiNiem}. Nhu cầu tác động lên kho và làm thay đổi trạng thái tồn kho. Hệ đa tác tử đọc trạng thái và ra quyết định bổ sung hàng. Quyết định đó sinh ra chi phí và mức phục vụ, đồng thời tạo trạng thái tồn kho mới cho ngày hôm sau.
+Ở mức nghiệp vụ, bài toán là một vòng lặp hằng ngày. Nhu cầu tác động lên kho và làm thay đổi trạng thái tồn kho. Hệ đa tác tử đọc trạng thái và ra quyết định bổ sung hàng. Quyết định đó sinh ra chi phí và mức phục vụ, đồng thời tạo trạng thái tồn kho mới cho ngày hôm sau.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \begin{tikzpicture}[soDo, font=\small]
         % Kho ở giữa
         \pic at (0,0) {kho=0.62};
-        \node[nhan, font=\scriptsize] at (1.15,1.42) {$u_t^{(w)}$};
+        \node[nhan, font=\footnotesize] at (1.15,1.42) {mức đầy};
         \node[nhan, font=\small\bfseries, anchor=north] at (0.15,-0.08) {Kho $w$};
         \node[nhan, anchor=north] at (0.15,-0.5) {30 mặt hàng, sức chứa $W_w$};
         % Khách hàng bên trái
@@ -50,7 +49,7 @@ Trong năm bước, chỉ bước ra quyết định bổ sung là có thể t�
         \node[nhan, anchor=north] at (4.6,-0.5) {giao sau 1--3 ngày};
         % Hệ tác tử phía trên
         \node[khungTacTu, minimum width=6.2cm, minimum height=1.05cm] (tt) at (0,3.2)
-            {\textbf{300 tác tử PS-IPPO}\\ \footnotesize mỗi tác tử quyết định cho một cặp (kho, mặt hàng)};
+            {\textbf{300 tác tử PS-IPPO}\\ \footnotesize mỗi tác tử quyết định cho một cặp kho--mặt hàng};
         % Chi phí phía dưới
         \node[khungChiPhi, minimum width=6.2cm, minimum height=1.05cm] (cp) at (0,-2.6)
             {\textbf{Chi phí và mức phục vụ trong ngày}\\ \footnotesize lưu kho, thiếu hàng, đặt hàng, tràn kho; tỷ lệ đáp ứng so với 85\%};
@@ -58,7 +57,7 @@ Trong năm bước, chỉ bước ra quyết định bổ sung là có thể t�
         \draw[muiTen] (0,1.55) -- node[nhan, right, pos=0.45]{quan sát $o_i^t$ (44 chiều)} (tt.south);
         \draw[muiCam] (tt.east) -| node[nhan, pos=0.72, right]{đơn đặt $q_i$\\ (1 trong 6 mức)} (4.6,1.0);
         \draw[muiCam] (3.65,0.45) -- node[nhan, above]{hàng về} node[nhan, below]{theo chỗ trống} (1.45,0.45);
-        \draw[muiTen] (-0.95,0.45) -- node[nhan, above]{bán $\min(I_t, D_t)$} node[nhan, below]{phần thiếu bị mất} (-3.85,0.45);
+        \draw[muiTen] (-0.95,0.45) -- node[nhan, above]{bán $\min(I_t^{(i)}, D_t^{(i)})$} node[nhan, below]{phần thiếu bị mất} (-3.85,0.45);
         \draw[muiDo] (0,-0.95) -- (cp.north);
         \draw[muiXanh, dashed] (cp.west) -| (-5.9,3.2) -- node[nhan, above, text=khoXanh!70!black]{phần thưởng $r_i^t$} node[nhan, below, text=khoXanh!70!black, font=\scriptsize]{sang ngày $t+1$} (tt.west);
     \end{tikzpicture}
@@ -71,33 +70,32 @@ Trong năm bước, chỉ bước ra quyết định bổ sung là có thể t�
 
 Mạng lưới gồm $N = 10$ kho hoạt động song song và độc lập về nguồn cung, mỗi kho lưu trữ $M = 30$ mặt hàng, tạo thành 300 cặp kho--mặt hàng. Mỗi kho là một trong 10 cửa hàng của M5, và nhu cầu hằng ngày $D_t^{(i)}$ của mỗi cặp lấy từ chuỗi doanh số thực tế. Mỗi cặp đặt hàng từ nhà cung cấp bên ngoài với thời gian giao hàng ngẫu nhiên $L \sim \mathrm{Uniform}\{1, 2, 3\}$ ngày. Mỗi kho có sức chứa hữu hạn $W_w$ dùng chung cho mọi mặt hàng. Bộ dữ liệu không có diện tích kho, nên sức chứa là giả định của đề tài, đặt theo số ngày nhu cầu của từng kho. M5 cũng chỉ ghi doanh số, không ghi nhu cầu thật, nên vào ngày hết hàng nhu cầu bị ghi thấp hơn thực tế. Kịch bản nhu cầu tăng 20\% ở Chương~\ref{chap:chapter4} là phép kiểm tra độ nhạy gần nhất với sai lệch đó.
 
-Một cửa hàng bán lẻ thực tế có hàng nghìn mặt hàng, nên khi áp dụng, số tác tử sẽ lên tới hàng nghìn hoặc hàng chục nghìn. Nhóm giới hạn ở 30 mặt hàng mỗi kho vì kết quả chính cần ba hạt giống và mỗi thí nghiệm mở rộng đều phải huấn luyện lại, trong khi thời gian thu thập kinh nghiệm tăng tỷ lệ với số cặp. Ba mươi mặt hàng được chọn phân tầng trên ba ngành hàng để vẫn phủ đủ dải quy mô nhu cầu, từ mặt hàng bán rất chậm tới mặt hàng bán chạy, như mô tả ở Chương~\ref{chap:chapter4}.
+Một cửa hàng bán lẻ thực tế có hàng nghìn mặt hàng, nên khi áp dụng, số tác tử sẽ lên tới hàng nghìn. Nhóm giới hạn ở 30 mặt hàng mỗi kho vì kết quả chính cần ba hạt giống và mỗi thí nghiệm mở rộng đều phải huấn luyện lại, trong khi thời gian huấn luyện tăng gần tuyến tính theo số cặp. Ba mươi mặt hàng được chọn phân tầng trên ba ngành hàng để phủ đủ dải quy mô nhu cầu, từ mặt hàng bán rất chậm tới mặt hàng bán chạy. Chi phí tính toán khi tăng lên toàn bộ 3.049 mặt hàng của M5 được đo ở Chương~\ref{chap:chapter4}.
 
-Chuỗi 1.941 ngày của M5 được chia theo thời gian thành ba miền không chồng lấn, thể hiện trên trục thời gian ở Hình~\ref{fig:trucThoiGian}. Miền huấn luyện dùng để học, miền xác thực dùng để chọn mô hình và tinh chỉnh chính sách đối chứng, còn miền kiểm thử chỉ dùng để báo cáo kết quả cuối.
+Chuỗi 1.941 ngày của M5 được chia theo thời gian thành ba miền không chồng lấn. Miền huấn luyện dùng để học, miền xác thực dùng để chọn mô hình và tinh chỉnh chính sách đối chứng, còn miền kiểm thử chỉ dùng để báo cáo kết quả cuối.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \begin{tikzpicture}[soDo, font=\small, x=0.98cm]
-        \fill[khoNavy!18] (0,0) rectangle (7.57,0.85);
-        \fill[khoCam!30] (7.57,0) rectangle (10.46,0.85);
-        \fill[khoXanh!30] (10.46,0) rectangle (14,0.85);
-        \draw[khoNavy, line width=0.6pt] (0,0) rectangle (14,0.85);
-        \draw[khoNavy, line width=0.6pt] (7.57,0) -- (7.57,0.85) (10.46,0) -- (10.46,0.85);
-        \node[text=khoNavy] at (3.8,0.425) {\textbf{Huấn luyện} (1.050 ngày)};
-        \node[text=khoNavy] at (9.0,0.425) {\textbf{Xác thực} (400)};
-        \node[text=khoNavy, align=center, font=\footnotesize] at (13.05,0.425) {\textbf{Kiểm thử}\\ (491)};
+        \fill[khoNavy!18] (0,0) rectangle (7.57,1.0);
+        \fill[khoCam!30] (7.57,0) rectangle (10.46,1.0);
+        \fill[khoXanh!30] (10.46,0) rectangle (14,1.0);
+        \draw[khoNavy, line width=0.6pt] (0,0) rectangle (14,1.0);
+        \draw[khoNavy, line width=0.6pt] (7.57,0) -- (7.57,1.0) (10.46,0) -- (10.46,1.0);
+        \foreach \x/\ten/\so in {3.8/Huấn luyện/1.050, 9.0/Xác thực/400, 13.04/Kiểm thử/491}
+            \node[text=khoNavy, align=center] at (\x,0.5) {\textbf{\ten}\\ \so{} ngày};
         \foreach \x/\t/\a in {0/{29/01/2011}/north west, 7.57/{14/12/2013}/north, 10.46/{18/01/2015}/north, 14/{22/05/2016}/north east}
             \node[nhan, anchor=\a] at (\x,-0.05) {\t};
-        \foreach \x/\t/\a in {0/{ngày 0}/south west, 7.57/{1050}/south, 10.46/{1450}/south, 14/{1941}/south east}
-            \node[nhan, anchor=\a, font=\scriptsize] at (\x,0.9) {\t};
+        \foreach \x/\t/\a in {0/{ngày 0}/south west, 7.57/{ngày 1050}/south, 10.46/{ngày 1450}/south, 14/{ngày 1940}/south east}
+            \node[nhan, anchor=\a] at (\x,1.05) {\t};
         % một tập huấn luyện 365 ngày
-        \draw[decorate, decoration={brace, amplitude=5pt, mirror}, khoNavy, line width=0.6pt] (2.0,-0.55) -- (4.66,-0.55)
+        \draw[decorate, decoration={brace, amplitude=5pt, mirror}, khoNavy, line width=0.6pt] (2.0,-0.55) -- (4.63,-0.55)
             node[nhan, midway, below=5pt]{một tập = 365 ngày,\\ cắt từ miền huấn luyện};
         % cửa sổ sốc cầu
-        \fill[khoDo!55] (11.9,0) rectangle (12.08,0.85);
+        \fill[khoDo!55] (11.9,0) rectangle (12.08,1.0);
         \draw[khoDo, line width=0.6pt, -{Stealth[length=2mm]}] (11.2,-0.8) node[nhan, text=khoDo, anchor=north]{sốc cầu nhân tạo\\ ngày 1650--1677} -- (11.95,-0.08);
         % đánh giá
-        \draw[decorate, decoration={brace, amplitude=5pt}, khoXanh!70!black, line width=0.6pt] (10.5,1.4) -- (13.96,1.4)
+        \draw[decorate, decoration={brace, amplitude=5pt}, khoXanh!70!black, line width=0.6pt] (10.5,1.6) -- (13.96,1.6)
             node[nhan, midway, above=5pt]{mỗi lần đánh giá chạy trọn 491 ngày};
     \end{tikzpicture}
     \caption{Ba miền dữ liệu trên trục thời gian của M5}
@@ -109,11 +107,47 @@ Bên trong các miền này, quan sát của tác tử chứa lịch sử nhu c�
 \subsection{Thiết lập bài toán dưới dạng MDP đa tác tử}
 \label{subsec:mdpDaTacTu}
 
-Bài toán có 300 tác tử nhưng chỉ có một mạng chính sách $\pi_\theta$ dùng chung, nên chỉ một bộ tham số được huấn luyện. Hình~\ref{fig:kienTrucDaTacTu} minh họa kiến trúc này với ba tác tử đại diện. Mỗi cặp kho--mặt hàng là một tác tử, ví dụ Agent A phụ trách mặt hàng 1 của kho 1. Tác tử nhận quan sát $o$ và phần thưởng $r$ của riêng cặp mình từ môi trường, rồi trả về mức đặt hàng $a$. Agent A và Agent B cùng thuộc kho 1 nên dùng chung sức chứa $W_1$: đặt nhiều cho mặt hàng này thì mặt hàng kia dễ bị từ chối nhập. Đây là kênh ghép nối giữa các tác tử khi vận hành. Cả 300 tác tử dùng chung một chính sách gồm Actor $\pi_\theta$ và Critic $V_\phi$ (các đường nét đứt). Khối huấn luyện PPO gom kinh nghiệm $(o, a, r)$ của mọi tác tử, cập nhật $\theta, \phi$ rồi đưa trọng số mới về chính sách dùng chung.
+Bài toán có 300 tác tử nhưng chỉ có một mạng chính sách $\pi_\theta$ dùng chung, nên chỉ một bộ tham số được huấn luyện. Mỗi cặp kho--mặt hàng là một tác tử, ví dụ tác tử 1 phụ trách mặt hàng 1 của kho 1. Tác tử nhận quan sát $o$ và phần thưởng $r$ của riêng cặp mình từ môi trường, rồi trả về mức đặt hàng $a$. Tác tử 1 và tác tử 2 cùng thuộc kho 1 nên dùng chung sức chứa $W_1$: đặt nhiều cho mặt hàng này thì hàng về của mặt hàng kia dễ bị tràn kho. Đây là kênh ghép nối giữa các tác tử khi vận hành. Cả 300 tác tử dùng chung một chính sách gồm Actor $\pi_\theta$ và Critic $V_\phi$. Khối huấn luyện PPO gom kinh nghiệm $(o, a, r)$ của mọi tác tử, cập nhật $\theta, \phi$ rồi đưa trọng số mới về chính sách dùng chung.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{media/kien_truc_da_tac_tu.png}
+    \begin{tikzpicture}[soDo, font=\small]
+        % Môi trường: hai kho đại diện
+        \node[khung, fill=white, text width=3.3cm, minimum height=2.3cm] (k1) at (2.1,1.9)
+            {\textbf{Kho 1}\\ \footnotesize 30 mặt hàng dùng chung sức chứa $W_1$};
+        \node[khung, fill=white, text width=3.3cm, minimum height=1.5cm] (k10) at (2.1,-1.6)
+            {\textbf{Kho 10}\\ \footnotesize 30 mặt hàng dùng chung sức chứa $W_{10}$};
+        \node at (2.1,0.15) {$\vdots$};
+        \begin{scope}[on background layer]
+            \node[vung=khoNavy, fit=(k1)(k10), inner sep=7pt] (mt) {};
+        \end{scope}
+        \node[font=\small\bfseries, text=khoNavy, anchor=south] at (mt.north) {Môi trường};
+        % Tác tử đại diện, đánh số theo thứ tự kho rồi mặt hàng
+        \foreach \t/\ten/\mo/\y in {A/Tác tử 1/{kho 1, mặt hàng 1}/2.6, B/Tác tử 2/{kho 1, mặt hàng 2}/1.2,
+                                    N/Tác tử 300/{kho 10, mặt hàng 30}/-1.6}
+            \node[khungTacTu, text width=3.1cm] (\t) at (7.0,\y) {\textbf{\ten}\\ \footnotesize \mo};
+        \node at (7.0,0.15) {$\vdots$};
+        \begin{scope}[on background layer]
+            \node[vung=khoXanh, fit=(A)(N), inner sep=7pt] (vt) {};
+        \end{scope}
+        \node[font=\small\bfseries, text=khoXanh!70!black, anchor=south] at (vt.north) {300 tác tử};
+        % Quan sát, phần thưởng đi tới tác tử; mức đặt đi về kho
+        \foreach \t/\y in {A/2.6, B/1.2, N/-1.6} {
+            \draw[muiTen] (k1.east |- 0,\y+0.16) -- (\t.west |- 0,\y+0.16);
+            \draw[muiCam] (\t.west |- 0,\y-0.16) -- (k1.east |- 0,\y-0.16);
+        }
+        \node[nhan, above] at (4.65,2.76) {$o, r$};
+        \node[nhan, below] at (4.65,2.44) {$a$};
+        % Chính sách dùng chung và khối huấn luyện
+        \node[khungDam, text width=4.1cm] (cs) at (12.6,1.9)
+            {\textbf{Chính sách dùng chung}\\ \footnotesize Actor $\pi_\theta$ chọn mức đặt\\ Critic $V_\phi$ ước lượng giá trị};
+        \node[khungLuc, text width=4.1cm] (ppo) at (12.6,-1.6)
+            {\textbf{Huấn luyện PPO}\\ \footnotesize gom $(o, a, r)$ của 300 tác tử, cập nhật $\theta, \phi$};
+        \foreach \t in {A, B, N}
+            \draw[khoNavy!55, dashed, line width=0.8pt] (\t.east) -- (cs.west);
+        \draw[muiLuc] (vt.east |- 0,-1.85) -- ($(ppo.west)+(0,-0.25)$);
+        \draw[muiLuc, dashed] (ppo.north) -- node[nhan, right, text=khoLuc]{$\theta, \phi$ mới} (cs.south);
+    \end{tikzpicture}
     \caption{Kiến trúc đa tác tử dùng chung một chính sách}
     \label{fig:kienTrucDaTacTu}
 \end{figure}
@@ -128,9 +162,11 @@ Bài toán được mô hình hóa thành Dec-POMDP \parencite{oliehoek2016} v�
 
 Hai tín hiệu cấp kho là mức sử dụng sức chứa $u_t^{(w(i))} = \sum_{j \in w(i)} I_t^{(j)} / W_{w(i)}$ và tỷ trọng tồn kho $I_t^{(i)} / \sum_{j \in w(i)} I_t^{(j)}$ của cặp trong kho, với $w(i)$ là kho chứa cặp $i$. Phạt tràn kho phụ thuộc tổng tồn kho của cả kho, nên thiếu hai tín hiệu này thì tác tử bị phạt vì một đại lượng nó không quan sát được.
 
-Đặc trưng quy mô $\log(1 + \bar{D}^{(i)})$ giúp mạng dùng chung phân biệt các mặt hàng có quy mô nhu cầu khác nhau. Tín hiệu giảm giá $g_t^{(i)} = \mathrm{clip}\bigl(1 - p_t^{(i)} / \bar{p}^{(i)}, 0, 1\bigr)$ so giá bán $p_t^{(i)}$ với giá trung bình $\bar{p}^{(i)}$ trên miền huấn luyện, là chỉ báo sớm của nhu cầu vì đợt giảm giá thường đi trước hoặc trùng với lúc nhu cầu tăng. Bối cảnh thời gian gồm thứ trong tuần và vector lịch 20 chiều, trong đó mỗi tác tử chỉ giữ cờ SNAP của bang chứa kho mình. Cách mã hóa từng biến được trình bày ở Bảng~\ref{tab:doiChieuState}.
+Đặc trưng quy mô $\log(1 + \bar{D}^{(i)})$ giúp mạng dùng chung phân biệt các mặt hàng có quy mô nhu cầu khác nhau. Tín hiệu giảm giá $g_t^{(i)} = \mathrm{clip}\bigl(1 - p_t^{(i)} / \bar{p}^{(i)}, 0, 1\bigr)$ so giá bán $p_t^{(i)}$ với giá trung bình $\bar{p}^{(i)}$ trên miền huấn luyện, là chỉ báo sớm của nhu cầu vì đợt giảm giá thường đi trước hoặc trùng với lúc nhu cầu tăng. Bối cảnh thời gian gồm thứ trong tuần và vector lịch 20 chiều, trong đó mỗi tác tử chỉ giữ cờ SNAP của bang chứa kho mình.
 
-\begin{table}[htbp]
+Với các cờ nhị phân như SNAP, sự kiện và tháng, quan sát chỉ cho biết có hay không, và mạng tự học mức tác động qua trọng số. Thời gian giao hàng của mỗi đơn được bốc ngẫu nhiên nên khi đặt hàng, tác tử chưa biết đơn đó sẽ về sau bao nhiêu ngày. Sau khi đơn đã được đặt, tác tử thấy lượng hàng sẽ về theo từng ngày qua vector hàng đang về 3 chiều, giống việc nhà cung cấp báo lịch giao sau khi nhận đơn. Các chính sách cổ điển chỉ dùng tổng lượng hàng đang về.
+
+\begin{table}[H]
     \centering
     \caption{Mã hóa các biến trạng thái trong vector quan sát}
     \label{tab:doiChieuState}
@@ -156,8 +192,6 @@ Hai tín hiệu cấp kho là mức sử dụng sức chứa $u_t^{(w(i))} = \su
     \end{tabular}
 \end{table}
 
-Với các cờ nhị phân như SNAP, sự kiện và tháng, quan sát chỉ cho biết có hay không, và mạng tự học mức tác động qua trọng số. Thời gian giao hàng của mỗi đơn được bốc ngẫu nhiên nên khi đặt hàng, tác tử chưa biết đơn đó sẽ về sau bao nhiêu ngày. Sau khi đơn đã được đặt, tác tử thấy lượng hàng sẽ về theo từng ngày qua vector hàng đang về 3 chiều, giống việc nhà cung cấp báo lịch giao sau khi nhận đơn. Các chính sách cổ điển chỉ dùng tổng lượng hàng đang về.
-
 \subsubsection{Không gian hành động}
 
 Mỗi tác tử chọn một trong $K = 6$ mức đặt hàng rời rạc $a_i^t \in \{0, 1, \ldots, K-1\}$. Các mức được định nghĩa tương đối theo quy mô nhu cầu của chính cặp $i$:
@@ -172,9 +206,9 @@ trong đó $\bar{D}^{(i)}$ là nhu cầu trung bình một ngày của cặp $i$
 
 Mỗi ngày, môi trường mô phỏng thực hiện sáu bước theo đúng thứ tự sau:
 \begin{itemize}
-    \item Đổi hành động $a_i^t$ của mỗi tác tử sang lượng đặt $q_i(a_i^t)$ theo bảng sáu mức đặt hàng ở trên.
+    \item Đổi hành động $a_i^t$ của mỗi tác tử sang lượng đặt $q_i(a_i^t)$ theo sáu mức đặt hàng của không gian hành động.
     \item Nhận hàng đến hạn ngày $t$ ở vị trí 0 của hàng đợi giao.
-    \item Áp ràng buộc sức chứa. Phần hàng mới về vượt chỗ trống $W_w - \sum_{j \in w} I^{(j)}$ bị từ chối và chia cho từng mặt hàng theo tỷ trọng hàng mới về, tồn kho cũ không bị ảnh hưởng.
+    \item Áp ràng buộc sức chứa. Phần hàng mới về vượt chỗ trống $W_w - \sum_{j \in w} I^{(j)}$ không được nhập kho, được tính là tràn kho và chia cho từng mặt hàng theo tỷ trọng hàng mới về, tồn kho cũ không bị ảnh hưởng.
     \item Ghi đơn mới vào vị trí $L-1$ của hàng đợi, với $L \sim \mathrm{Uniform}\{1, 2, 3\}$ là nguồn ngẫu nhiên thứ nhất.
     \item Bán $\min(I_t^{(i)}, D_t^{(i)})$ đơn vị theo nhu cầu M5 thực tế, là nguồn ngẫu nhiên thứ hai. Phần thiếu bị mất hoàn toàn.
     \item Cập nhật lịch sử nhu cầu 7 ngày và tỷ lệ đáp ứng 30 ngày, tính phần thưởng $r_i^t$ rồi chuyển sang ngày $t+1$.
@@ -182,39 +216,64 @@ Mỗi ngày, môi trường mô phỏng thực hiện sáu bước theo đúng t
 
 \subsubsection{Tổng hợp các thành phần MDP}
 
-Mỗi ngày, cả 300 tác tử cùng chạy một vòng tương tác $s_t \rightarrow a_t \rightarrow r_t, s_{t+1}$ với cùng tham số $\theta, \phi$, như minh họa ở Hình~\ref{fig:vongLapRL}. Các khái niệm chung của học tăng cường ứng với những thành phần cụ thể của hệ thống kho ở Bảng~\ref{tab:anhXaMDP}.
+Mỗi ngày, cả 300 tác tử cùng chạy một vòng tương tác $o_i^t \rightarrow a_i^t \rightarrow r_i^t, o_i^{t+1}$ với cùng tham số $\theta, \phi$.
 
-\begin{table}[htbp]
+\begin{figure}[H]
     \centering
-    \caption{Các thành phần của mô hình học tăng cường}
-    \label{tab:anhXaMDP}
-    \small
-    \begin{tabular}{|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{8.6cm}|>{\raggedright\arraybackslash}p{2.9cm}|}
-        \hline
-        Thành phần & Định nghĩa trong đề tài & Tham chiếu \\
-        \hline
-        Tác tử & Một cặp (kho $w$, mặt hàng $j$). Có 300 tác tử cùng dùng một mạng chính sách & Mục~\ref{subsec:mdpDaTacTu} \\ \hline
-        Môi trường & Mô phỏng 10 kho $\times$ 30 mặt hàng trên nhu cầu M5. Một bước là một ngày, một tập là 365 ngày & Mục~\ref{sec:moiTruong} \\ \hline
-        Quan sát $S$ & Vector $o_i^t \in [0,1]^{44}$ của từng cặp: tồn kho, vị thế tồn kho, nhu cầu 7 ngày, hàng đang về, tỷ lệ đáp ứng 30 ngày, quy mô, mức đầy kho, tỷ trọng trong kho, tín hiệu giảm giá, lịch & Bảng~\ref{tab:doiChieuState} \\ \hline
-        Hành động $A$ & $a_i^t \in \{0,\dots,5\}$ $\mapsto$ lượng đặt $q_i = \lceil m_k \bar{D}^{(i)} \bar{L} \rceil$, với $(m_0, \ldots, m_5) = (0;\,0{,}5;\,1;\,2;\,3;\,5)$ & Mục~\ref{subsec:mdpDaTacTu} \\ \hline
-        Chuyển trạng thái $P$ & Sáu bước trong một ngày. Hai nguồn ngẫu nhiên là thời gian giao hàng $L \sim \mathcal{U}\{1,2,3\}$ và nhu cầu thực tế $D_t^{(i)}$ & Mục~\ref{subsec:mdpDaTacTu} \\ \hline
-        Phần thưởng $R$ & $r_i^t = -$(chi phí lưu kho + thiếu hàng + đặt hàng + tràn kho + phạt mức phục vụ) của riêng cặp $i$, chuẩn hóa theo cặp & Mục~\ref{subsec:localReward}, \ref{subsec:chuanHoaThuong} \\ \hline
-        Chính sách $\pi$ và hàm giá trị $V$ & $\pi_\theta(a \mid o_i^t)$ và $V_\phi(o_i^t)$ là hai mạng Actor, Critic tách rời, dùng chung trọng số cho 300 tác tử & Mục~\ref{subsec:sharedNet} \\ \hline
-        Cập nhật chính sách & PS-IPPO: GAE tính riêng từng tác tử ($\lambda = 0{,}95$), chuẩn hóa lợi thế theo cặp, hàm mục tiêu PPO có cắt $\epsilon = 0{,}2$ & Mục~\ref{subsec:quyTrinhTrain} \\ \hline
-        Hệ số chiết khấu & $\gamma = 0{,}99$, tầm nhìn hiệu dụng khoảng 100 ngày, dài hơn nhiều so với thời gian giao hàng & Bảng~\ref{tab:hyperparams} \\
-        \hline
-    \end{tabular}
-\end{table}
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\textwidth]{media/vong_hoc_tang_cuong.png}
+    \begin{tikzpicture}[soDo, font=\small]
+        % Tác tử và môi trường
+        \node[khungTacTu, text width=4.6cm, minimum height=3.4cm] (tt) at (2.45,1.5)
+            {\textbf{Tác tử $i$}\\ \footnotesize cặp kho $w$--mặt hàng $j$\\[4pt]
+             Actor $\pi_\theta$ chọn mức đặt\\ Critic $V_\phi$ ước lượng giá trị\\[4pt]
+             300 tác tử dùng chung $\theta, \phi$};
+        \node[khung, draw=khoDo!70, fill=khoDo!5, text width=5.0cm, align=left, minimum height=3.4cm] (mt) at (12.1,1.5)
+            {\textbf{Môi trường kho, một ngày}\\[2pt] \footnotesize
+             1. Đổi $a_i^t$ thành lượng đặt $q_i$\\ 2. Nhận hàng đến hạn\\ 3. Áp sức chứa, tính tràn kho\\
+             4. Ghi đơn mới, về sau 1--3 ngày\\ 5. Bán hàng theo nhu cầu M5\\ 6. Tính chi phí, tỷ lệ đáp ứng, $r_i^t$};
+        \draw[muiTen] ($(mt.west)+(0,1.05)$) -- node[nhan, above]{quan sát $o_i^t$} ($(tt.east)+(0,1.05)$);
+        \draw[muiCam] (tt.east) -- node[nhan, above, text=khoCam]{hành động $a_i^t$} (mt.west);
+        \draw[muiXanh] ($(mt.west)+(0,-1.05)$) -- node[nhan, above, text=khoXanh!70!black]{phần thưởng $r_i^t$, $o_i^{t+1}$} ($(tt.east)+(0,-1.05)$);
+        % Bộ đệm và cập nhật
+        \node[khungCam, text width=4.6cm] (bd) at (2.45,-2.7)
+            {\textbf{Bộ đệm kinh nghiệm}\\ \footnotesize 1024 bước $\times$ 300 tác tử\\ $= 307.200$ mẫu $(o, a, r, V)$};
+        \node[khungLuc, text width=5.0cm] (cn) at (12.1,-2.7)
+            {\textbf{Cập nhật PPO}\\ \footnotesize GAE riêng từng cặp\\ chuẩn hóa lợi thế theo cặp\\ hàm mục tiêu có cắt $\epsilon = 0{,}2$};
+        \draw[muiCam] ($(tt.south)+(-1.2,0)$) -- node[nhan, left, text=khoCam]{lưu mẫu} ($(bd.north)+(-1.2,0)$);
+        \draw[muiCam] (bd.east) -- node[nhan, above, text=khoCam]{đủ 1024 bước} (cn.west);
+        \draw[muiLuc, dashed] (cn.north) |- node[nhan, above, pos=0.7, text=khoLuc]{$\theta, \phi$ mới} ($(tt.south)+(1.2,-0.75)$) -- ($(tt.south)+(1.2,0)$);
+    \end{tikzpicture}
     \caption{Vòng tương tác học tăng cường của một tác tử}
     \label{fig:vongLapRL}
 \end{figure}
 
+Mỗi khái niệm chung của học tăng cường ứng với một thành phần cụ thể của hệ thống kho.
 
-\subsection{Ràng buộc sức chứa kho và cơ chế từ chối nhập hàng}
+\begingroup\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{11.0cm}|}
+    \caption{Các thành phần của mô hình học tăng cường}
+    \label{tab:anhXaMDP} \\
+        \hline
+        Thành phần & Định nghĩa trong đề tài \\
+        \hline
+    \endfirsthead
+        \hline
+        Thành phần & Định nghĩa trong đề tài \\
+        \hline
+    \endhead
+        Tác tử & Một cặp kho $w$--mặt hàng $j$. Có 300 tác tử cùng dùng một mạng chính sách \\ \hline
+        Môi trường & Mô phỏng 10 kho $\times$ 30 mặt hàng trên nhu cầu M5. Một bước là một ngày, một tập là 365 ngày \\ \hline
+        Quan sát $S$ & Vector $o_i^t \in [0,1]^{44}$ của từng cặp: tồn kho, vị thế tồn kho, nhu cầu 7 ngày, hàng đang về, tỷ lệ đáp ứng 30 ngày, quy mô, mức đầy kho, tỷ trọng trong kho, tín hiệu giảm giá, lịch \\ \hline
+        Hành động $A$ & $a_i^t \in \{0,\dots,5\}$ $\mapsto$ lượng đặt $q_i = \lceil m_k \bar{D}^{(i)} \bar{L} \rceil$, với $(m_0, \ldots, m_5) = (0;\,0{,}5;\,1;\,2;\,3;\,5)$ \\ \hline
+        Chuyển trạng thái $P$ & Sáu bước trong một ngày. Hai nguồn ngẫu nhiên là thời gian giao hàng $L \sim \mathcal{U}\{1,2,3\}$ và nhu cầu thực tế $D_t^{(i)}$ \\ \hline
+        Phần thưởng $R$ & $r_i^t = -$(chi phí lưu kho + thiếu hàng + đặt hàng + tràn kho + phạt mức phục vụ) của riêng cặp $i$, chuẩn hóa theo cặp \\ \hline
+        Chính sách $\pi$ và hàm giá trị $V$ & $\pi_\theta(a \mid o_i^t)$ và $V_\phi(o_i^t)$ là hai mạng Actor, Critic tách rời, dùng chung trọng số cho 300 tác tử \\ \hline
+        Cập nhật chính sách & PS-IPPO: GAE tính riêng từng tác tử ($\lambda = 0{,}95$), chuẩn hóa lợi thế theo cặp, hàm mục tiêu PPO có cắt $\epsilon = 0{,}2$ \\ \hline
+        Hệ số chiết khấu & $\gamma = 0{,}99$, tầm nhìn hiệu dụng khoảng 100 ngày, dài hơn nhiều so với thời gian giao hàng \\
+        \hline
+\end{longtable}
+\endgroup
+
+\subsection{Ràng buộc sức chứa kho và cơ chế tràn kho}
 \label{subsec:sucChua}
 
 Mỗi kho $w$ có sức chứa hữu hạn $W_w$ dùng chung cho cả $M$ mặt hàng trong kho. Sức chứa được xác định theo số ngày nhu cầu mà kho có thể tích trữ:
@@ -224,9 +283,9 @@ Mỗi kho $w$ có sức chứa hữu hạn $W_w$ dùng chung cho cả $M$ mặt 
 \end{equation*}
 trong đó $\bar{D}^{(w,j)}$ là nhu cầu trung bình một ngày của mặt hàng $j$ tại kho $w$ trên miền huấn luyện.
 
-Sức chứa được tính riêng cho từng kho vì nhu cầu giữa các kho chênh nhau tới 4,5 lần. Với một sức chứa chung, kho lớn nhất chỉ tích trữ được khoảng 1,4 ngày nhu cầu trong khi hàng có thể về sau ba ngày, nên không chính sách nào tránh được cùng lúc phạt tràn kho và phạt mức phục vụ. Nhu cầu và sức chứa của từng kho theo công thức trên được trình bày ở Bảng~\ref{tab:sucChuaKho}.
+Sức chứa được tính riêng cho từng kho vì nhu cầu giữa các kho chênh nhau tới 4,5 lần. Với một sức chứa chung, kho lớn nhất chỉ tích trữ được khoảng 1,4 ngày nhu cầu trong khi hàng có thể về sau ba ngày, nên không chính sách nào tránh được cùng lúc phạt tràn kho và phạt mức phục vụ.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Nhu cầu và sức chứa của từng kho}
     \label{tab:sucChuaKho}
@@ -244,11 +303,11 @@ Sức chứa được tính riêng cho từng kho vì nhu cầu giữa các kho 
     \end{tabular}
 \end{table}
 
-Ràng buộc được thực thi tại thời điểm nhập hàng. Gọi $A_t^{(i)}$ là lượng hàng của cặp $i$ đến hạn giao trong ngày $t$. Gọi $F_t^{(w)} = \max\bigl(0,\; W_w - \sum_{j \in w} I_{t-1}^{(j)}\bigr)$ là chỗ trống còn lại của kho $w$ trước khi nhận hàng. Nếu tổng hàng mới về vượt chỗ trống, phần vượt bị từ chối nhập và được chia cho từng mặt hàng theo tỷ trọng hàng mới về của mặt hàng đó:
+Ràng buộc được thực thi tại thời điểm nhập hàng. Gọi $A_t^{(i)}$ là lượng hàng của cặp $i$ đến hạn giao trong ngày $t$. Gọi $F_t^{(w)} = \max\bigl(0,\; W_w - \sum_{j \in w} I_{t-1}^{(j)}\bigr)$ là chỗ trống còn lại của kho $w$ trước khi nhận hàng. Nếu tổng hàng mới về vượt chỗ trống, phần vượt không được nhập kho. Phần này là lượng tràn kho, được chia cho từng mặt hàng theo tỷ trọng hàng mới về của mặt hàng đó:
 \begin{equation*}
     O_t^{(i)} = A_t^{(i)} \cdot \max\!\left(0,\; 1 - \frac{F_t^{(w(i))}}{\sum_{j \in w(i)} A_t^{(j)}}\right).
 \end{equation*}
-Ví dụ, nếu kho còn 100 chỗ trống mà có 150 đơn vị hàng mới về thì một phần ba lượng hàng về của mỗi mặt hàng bị từ chối. Tồn kho cũ không bị ảnh hưởng, và hàng bị từ chối ngay tại cửa nhập, giống cách một kho thực tế xử lý khi không còn chỗ.
+Ví dụ, nếu kho còn 100 chỗ trống mà có 150 đơn vị hàng mới về thì một phần ba lượng hàng về của mỗi mặt hàng bị tràn kho. Tồn kho cũ không bị ảnh hưởng, và phần tràn được trả lại ngay tại cửa nhập, giống cách một kho thực tế xử lý khi không còn chỗ.
 
 \subsection{Cơ chế phối hợp giữa các tác tử}
 \label{subsec:phoiHop}
@@ -285,7 +344,7 @@ Mỗi tác tử $i$ nhận phần thưởng riêng dựa trên chi phí của ch
 \end{equation*}
 trong đó $I_t^{(i)+} = \max(I_t^{(i)}, 0)$ là tồn kho dương, $U_t^{(i)} = \max(D_t^{(i)} - I_t^{(i)}, 0)$ là nhu cầu không được đáp ứng và $O_t^{(i)}$ là lượng hàng tràn kho. Ngoài ra, $\text{FR}_t^{(i, w)}$ là tỷ lệ đáp ứng trên cửa sổ trượt $w = 30$ ngày, $\tau = 0{,}85$ là ngưỡng mức phục vụ và $\bar{D}^{(i)}$ là nhu cầu trung bình một ngày của cặp $i$ trên miền huấn luyện.
 
-Bốn thành phần chi phí ứng với chi phí thực tế của doanh nghiệp. Lưu kho là chi phí tiền hàng tồn đọng và mặt bằng, thiếu hàng là doanh thu và thiện chí khách hàng bị mất. Đặt hàng là chi phí cố định mỗi lần đặt, còn tràn kho là tổn thất khi hàng bị từ chối nhập. Phạt mức phục vụ thể hiện cam kết giữ tỷ lệ đáp ứng tối thiểu 85\% và không được tính vào chi phí vận hành. Mọi thành phần đều không âm, nên phần thưởng luôn nhỏ hơn hoặc bằng 0, và phần thưởng tăng dần về 0 nghĩa là tổng chi phí giảm dần.
+Bốn thành phần chi phí ứng với chi phí thực tế của doanh nghiệp. Lưu kho là chi phí tiền hàng tồn đọng và mặt bằng, thiếu hàng là doanh thu và thiện chí khách hàng bị mất. Đặt hàng là chi phí cố định mỗi lần đặt, còn tràn kho là tổn thất khi hàng về không còn chỗ chứa. Phạt mức phục vụ thể hiện cam kết giữ tỷ lệ đáp ứng tối thiểu 85\% và không được tính vào chi phí vận hành. Mọi thành phần đều không âm, nên phần thưởng luôn nhỏ hơn hoặc bằng 0, và phần thưởng tăng dần về 0 nghĩa là tổng chi phí giảm dần.
 
 \subsection{Hai cách tính hình phạt mức phục vụ}
 \label{subsec:haiCachPhat}
@@ -315,8 +374,7 @@ Mỗi khoản của tổng chi phí vận hành là tổng trên cả 300 cặp 
     \qquad
     C_t^{\text{vận hành}} = \sum_{i=1}^{300} C_t^{(i)}.
 \end{equation*}
-Phần tràn kho của cặp là phần hàng mới về của cặp bị từ chối, chia theo tỷ trọng hàng mới về như ở phần ràng buộc sức chứa kho. Chi phí của cặp chính là phần chi phí trong phần thưởng $r_i^t$ của tác tử $i$, nên mỗi tác tử chỉ chịu chi phí do quyết định của mình gây ra.
-
+Phần tràn kho của cặp là phần hàng mới về của cặp không được nhập kho, chia theo tỷ trọng hàng mới về như ở phần ràng buộc sức chứa kho. Chi phí của cặp chính là phần chi phí trong phần thưởng $r_i^t$ của tác tử $i$, nên mỗi tác tử chỉ chịu chi phí do quyết định của mình gây ra.
 
 Mục tiêu nghiệp vụ được phát biểu thành bài toán có ràng buộc:
 \begin{equation*}
@@ -328,9 +386,11 @@ Khi huấn luyện, ràng buộc được đưa vào dưới dạng ràng buộc
 \subsection{Công thức và tham số chi phí}
 \label{subsec:thamSoChiPhi}
 
-Phần thưởng của cặp $i$ là tổng âm của năm thành phần, chia cho mẫu số chuẩn hóa của cặp, với phạt mức phục vụ đã nhân mẫu số chuẩn hóa của cặp. Công thức và đơn giá của từng thành phần được trình bày ở Bảng~\ref{tab:thamsoChiPhi}.
+Phần thưởng của cặp $i$ là tổng âm của năm thành phần, chia cho mẫu số chuẩn hóa của cặp, với phạt mức phục vụ đã nhân mẫu số chuẩn hóa của cặp.
 
-\begin{table}[htbp]
+Bộ dữ liệu M5 không có giá vốn, chi phí đặt hàng hay chi phí lưu kho, nên các đơn giá này là giả định của đề tài và được tính bằng đơn vị mô phỏng. Điều quyết định hành vi của chính sách là tỷ lệ giữa các đơn giá: thiếu một đơn vị hàng tốn bằng giữ một đơn vị hàng trong 10 ngày. Mức phụ thuộc của kết luận vào đơn giá được kiểm tra riêng ở Chương~\ref{chap:chapter4}.
+
+\begin{table}[H]
     \centering
     \caption{Thành phần chi phí và phần thưởng của một cặp trong một ngày}
     \label{tab:thamsoChiPhi}
@@ -343,13 +403,11 @@ Phần thưởng của cặp $i$ là tổng âm của năm thành phần, chia c
         Thiếu hàng & $c_{th}$    & 10,0 /đơn vị     & $c_{th} \cdot U_t^{(i)}$ & Vận hành \\ \hline
         Đặt hàng   & $c_{dh}$    & 5,0 /lần đặt     & $c_{dh} \cdot \mathbf{1}(a_i^t > 0)$ & Vận hành \\ \hline
         Tràn kho   & $p_{tk}$    & 5,0 /đơn vị tràn & $p_{tk} \cdot O_t^{(i)}$ & Vận hành \\ \hline
-        Phạt mức phục vụ & $\phi_{dv}$ & 3,0 & Mục~\ref{subsec:haiCachPhat} & Huấn luyện \\
+        Phạt mức phục vụ & $\phi_{dv}$ & 3,0 & \tbl{$\phi_{dv} \bigl(c_{th} \bar{D}^{(i)} + c_{dh}\bigr)$}{$\quad \cdot \max\bigl(\tau - \text{FR}_t^{(i, w)}, 0\bigr)$} & Huấn luyện \\
         \hline
     \end{tabular}
-    \ghichu{Ngưỡng tỷ lệ đáp ứng $\tau = 85\%$, cửa sổ tỷ lệ đáp ứng $w = 30$ ngày. Cột cuối cho biết thành phần có được tính vào tổng chi phí vận hành hay chỉ dùng làm tín hiệu huấn luyện.}
+    \ghichu{Ngưỡng $\tau = 85\%$, cửa sổ $w = 30$ ngày.}
 \end{table}
-
-Bộ dữ liệu M5 không có giá vốn, chi phí đặt hàng hay chi phí lưu kho, nên các đơn giá này là giả định của đề tài và được tính bằng đơn vị mô phỏng. Điều quyết định hành vi của chính sách là tỷ lệ giữa các đơn giá: thiếu một đơn vị hàng tốn bằng giữ một đơn vị hàng trong 10 ngày. Mức phụ thuộc của kết luận vào đơn giá được kiểm tra riêng ở Chương~\ref{chap:chapter4}.
 
 \subsection{Chuẩn hóa phần thưởng theo từng cặp}
 \label{subsec:chuanHoaThuong}
@@ -368,13 +426,34 @@ trong đó mẫu số là chi phí của một ngày vận hành xấu điển h
 \subsection{Mạng Actor--Critic dùng chung}
 \label{subsec:sharedNet}
 
-Cả 300 tác tử dùng chung một mạng nơ-ron \parencite{gupta2017}, gồm hai phần tách rời. Mạng Actor có hai lớp ẩn kết nối đầy đủ, mỗi lớp 128 nơ-ron, hàm kích hoạt Tanh, và lớp cuối tuyến tính với softmax cho phân phối xác suất trên $K = 6$ mức đặt hàng. Mạng Critic có cấu trúc tương tự nhưng tham số riêng, cho ra giá trị $V_\phi(o_i^t)$. Số tham số của hai mạng không phụ thuộc vào số tác tử, vì mỗi tác tử chỉ đưa vào mạng quan sát cục bộ của cặp mình. Khi tăng số mặt hàng, mạng giữ nguyên kích thước và chỉ số mẫu của mỗi vòng thu thập tăng lên. Nhờ vậy, việc mở rộng lên hàng nghìn mặt hàng không đòi hỏi thay đổi kiến trúc.
+Cả 300 tác tử dùng chung một mạng nơ-ron \parencite{gupta2017}, gồm hai phần tách rời. Mạng Actor có hai lớp ẩn kết nối đầy đủ, mỗi lớp 128 nơ-ron, hàm kích hoạt Tanh, và lớp cuối tuyến tính với softmax cho phân phối xác suất trên $K = 6$ mức đặt hàng. Mạng Critic có cấu trúc tương tự nhưng tham số riêng, cho ra giá trị $V_\phi(o_i^t)$.
 
-Quyết định của một tác tử và cách trọng số được cập nhật được vẽ ở Hình~\ref{fig:kienTrucAC}. Quan sát 44 chiều của cặp $i$ đi đồng thời vào hai mạng. Actor cho 6 logit, qua softmax thành xác suất của 6 mức đặt hàng, còn Critic cho một giá trị. Khi cập nhật, GAE được tính riêng cho từng cặp trên dữ liệu của một vòng thu thập, rồi toàn bộ mẫu được làm phẳng thành $1024 \times 300 = 307.200$ mẫu để cập nhật hai mạng bằng hai bộ tối ưu riêng.
+Quan sát 44 chiều của cặp $i$ đi đồng thời vào hai mạng. Actor cho 6 logit, qua softmax thành xác suất của 6 mức đặt hàng, còn Critic cho một giá trị. Khi cập nhật, GAE được tính riêng cho từng cặp trên dữ liệu của một vòng thu thập, rồi toàn bộ mẫu được gộp thành $1024 \times 300 = 307.200$ mẫu để cập nhật hai mạng bằng hai bộ tối ưu riêng.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{media/kien_truc_actor_critic.png}
+    \begin{tikzpicture}[soDo, font=\small]
+        % Quan sát 44 chiều (nhóm theo bảng mã hóa trạng thái)
+        \node[khung, fill=white, text width=3.75cm, minimum height=4.4cm] (o) at (2.02,0)
+            {\textbf{Quan sát $o_i^t$}\\ 44 chiều\\[8pt] \footnotesize trạng thái cặp (9)\\[4pt] lịch sử nhu cầu (7)\\[4pt] tín hiệu bên ngoài (28)};
+        % Hai mạng tách rời
+        \node[khungTacTu, text width=2.4cm] (ac) at (5.85,1.4) {\textbf{Actor} $\pi_\theta$\\ \footnotesize 2 lớp ẩn $\times$ 128\\ Tanh};
+        \node[khungCam, text width=2.4cm] (cr) at (5.85,-1.4) {\textbf{Critic} $V_\phi$\\ \footnotesize 2 lớp ẩn $\times$ 128\\ Tanh};
+        \draw[muiTen] (o.east |- ac) -- (ac.west);
+        \draw[muiTen] (o.east |- cr) -- (cr.west);
+        % Đầu ra
+        \node[khung, fill=white, draw=khoXanh, text width=3.7cm] (pa) at (9.55,1.4)
+            {\footnotesize softmax $\rightarrow$ 6 mức đặt\\ \mbox{$m_k \in \{0;\,0{,}5;\,1;\,2;\,3;\,5\}$}\\ $q_i = \lceil m_k \bar{D}^{(i)} \bar{L} \rceil$};
+        \node[khung, fill=white, draw=khoCam, text width=3.7cm] (v) at (9.55,-1.4) {\footnotesize giá trị $V_\phi(o_i^t)$};
+        \draw[muiXanh] (ac) -- (pa);
+        \draw[muiCam] (cr) -- (v);
+        % Cập nhật sau mỗi vòng thu thập
+        \node[khungLuc, text width=3.3cm, align=left, minimum height=4.4cm] (cn) at (13.5,0)
+            {\textbf{Cập nhật mỗi vòng}\\[4pt] \footnotesize
+             -- GAE riêng từng cặp\\ -- chuẩn hóa lợi thế\\ -- gộp 307.200 mẫu\\ -- hai bộ tối ưu riêng};
+        \draw[muiLuc, dashed] (cn.north) |- node[nhan, above, pos=0.75, text=khoLuc]{cập nhật $\theta$} ($(ac.north)+(0,0.5)$) -- (ac.north);
+        \draw[muiLuc, dashed] (cn.south) |- node[nhan, below, pos=0.75, text=khoLuc]{cập nhật $\phi$} ($(cr.south)+(0,-0.5)$) -- (cr.south);
+    \end{tikzpicture}
     \caption{Kiến trúc Actor--Critic và luồng cập nhật}
     \label{fig:kienTrucAC}
 \end{figure}
@@ -391,22 +470,11 @@ Quy trình huấn luyện gồm năm bước:
     \item Thu thập dữ liệu. Môi trường chạy $n_{\text{steps}} = 1024$ bước với cả 300 tác tử, thu được 307.200 mẫu $(o_i, a_i, r_i, o_i')$ mỗi vòng.
     \item Tính lợi thế $\hat{A}_t^{(i)}$ của từng tác tử bằng GAE với $\gamma = 0{,}99$ và $\lambda = 0{,}95$.
     \item Chuẩn hóa lợi thế theo trung bình và độ lệch chuẩn của riêng từng cặp, để các cặp có quy mô chi phí khác nhau đóng góp cân bằng vào gradient.
-    \item Cập nhật mạng theo hàm mục tiêu có cắt của PPO, tối đa $E = 4$ lượt trên dữ liệu vừa thu, dừng sớm khi độ lệch KL xấp xỉ vượt 1,5 lần ngưỡng 0,02. Tốc độ học của Actor và Critic giảm tuyến tính theo tiến độ huấn luyện.
+    \item Cập nhật mạng theo hàm mục tiêu có cắt của PPO, tối đa $E = 4$ lượt trên dữ liệu vừa thu, dừng sớm khi độ lệch Kullback--Leibler xấp xỉ vượt 1,5 lần ngưỡng 0,02. Tốc độ học của Actor và Critic giảm tuyến tính theo tiến độ huấn luyện.
     \item Lặp lại trong 10.000 tập với mô hình chính, ba hạt giống độc lập, và 1.000 tập với các thí nghiệm loại trừ.
 \end{itemize}
 
-Quy trình trên và cách dùng mô hình sau huấn luyện được tóm tắt ở Hình~\ref{fig:quyTrinh}. Vùng A là vòng huấn luyện trên miền huấn luyện. Vùng B là giai đoạn sử dụng, khi bản lưu tốt nhất trên miền xác thực được chạy tất định trên miền kiểm thử và đưa vào ứng dụng, không huấn luyện lại.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\textwidth]{media/quy_trinh_huan_luyen.png}
-    \caption{Quy trình huấn luyện và sử dụng mô hình}
-    \label{fig:quyTrinh}
-\end{figure}
-
-Toàn bộ siêu tham số của môi trường, thuật toán PPO và mạng được trình bày ở Bảng~\ref{tab:hyperparams}.
-
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Siêu tham số huấn luyện}
     \label{tab:hyperparams}
@@ -434,6 +502,49 @@ Toàn bộ siêu tham số của môi trường, thuật toán PPO và mạng đ
         \hline
     \end{tabular}
 \end{table}
+
+Sau huấn luyện, bản lưu tốt nhất trên miền xác thực được chạy tất định trên miền kiểm thử và đưa vào ứng dụng, không huấn luyện lại.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[soDo, font=\small]
+        % Vùng A: huấn luyện
+        \node[khung, fill=white, text width=2.4cm] (dl) at (1.5,1.2) {\textbf{Dữ liệu M5}\\ \footnotesize doanh số, giá bán, lịch};
+        \node[khungChiPhi, text width=3.5cm] (mt) at (5.3,1.2) {\textbf{Môi trường mô phỏng}\\ \footnotesize 10 kho $\times$ 30 mặt hàng};
+        \node[khungTacTu, text width=3.6cm] (tt) at (12.6,1.2) {\textbf{300 tác tử PS-IPPO}\\ \footnotesize một chính sách dùng chung};
+        \node[khungCam, text width=3.6cm] (bd) at (12.6,-1.4) {\textbf{Bộ đệm kinh nghiệm}\\ \footnotesize 1024 bước $\times$ 300 tác tử};
+        \node[khungLuc, text width=3.5cm] (cn) at (5.3,-1.4) {\textbf{Cập nhật PPO}\\ \footnotesize tối đa 4 lượt mỗi vòng};
+        \draw[muiTen] (dl) -- (mt);
+        \draw[muiTen] ($(mt.east)+(0,0.18)$) -- node[nhan, above]{quan sát, phần thưởng} ($(tt.west)+(0,0.18)$);
+        \draw[muiCam] ($(tt.west)+(0,-0.18)$) -- node[nhan, below, text=khoCam]{mức đặt hàng} ($(mt.east)+(0,-0.18)$);
+        \draw[muiCam] (tt) -- node[nhan, right, text=khoCam]{lưu mẫu} (bd);
+        \draw[muiCam] (bd) -- node[nhan, below, text=khoCam]{đủ 1024 bước} (cn);
+        \draw[muiLuc, dashed] (cn.north east) -- node[nhan, above, sloped, text=khoLuc]{$\theta, \phi$ mới} (tt.south west);
+        \begin{scope}[on background layer]
+            \node[vung=khoNavy, fit=(dl)(tt)(bd)(cn), inner sep=8pt] (A) {};
+        \end{scope}
+        \node[anchor=south east, font=\small, text=khoNavy, inner sep=2pt] at (A.north east)
+            {\textbf{A. Huấn luyện:} miền huấn luyện 1.050 ngày, 10.000 tập, mỗi tập 365 ngày};
+        % Vùng B: sử dụng
+        \foreach \t/\ten/\mo/\x in {m/Mô hình đã chọn/{chi phí xác thực thấp nhất, tỷ lệ đáp ứng $\ge 85\%$}/1.75,
+                                    p/Phiếu đề nghị đặt hàng/{mỗi kho mỗi ngày một phiếu}/5.6,
+                                    u/Ứng dụng/{5 màn hình, chạy trên miền kiểm thử}/9.45,
+                                    q/Người quản lý/{duyệt phiếu, gửi phòng mua hàng}/13.3}
+            \node[khung, fill=white, text width=2.9cm, minimum height=1.75cm] (\t) at (\x,-5.3) {\textbf{\ten}\\ \footnotesize \mo};
+        \draw[muiCam] (m) -- (p);
+        \draw[muiCam] (p) -- (u);
+        \draw[muiCam] (u) -- (q);
+        \begin{scope}[on background layer]
+            \node[vung=khoCam, fit=(m)(q), inner sep=8pt] (B) {};
+        \end{scope}
+        \node[anchor=south east, font=\small, text=khoCam!80!black, inner sep=2pt] at (B.north east)
+            {\textbf{B. Sử dụng:} miền kiểm thử 491 ngày, chạy tất định, không huấn luyện lại};
+        \coordinate (g) at ($(A.south)+(0,-0.4)$);
+        \draw[muiTen] (A.south -| tt) -- (g -| tt) -- node[nhan, below]{bản lưu tốt nhất trên miền xác thực} (g -| m) -- (m.north);
+    \end{tikzpicture}
+    \caption{Quy trình huấn luyện và sử dụng mô hình}
+    \label{fig:quyTrinh}
+\end{figure}
 
 \section{Các biến thể mở rộng và điều kiện đánh giá}
 \label{sec:bienThe}
@@ -491,16 +602,66 @@ Mô hình chính không nhận tỷ lệ $g_j^{t-1}$ làm đầu vào, nên gi�
 
 Người quản lý cần nhìn kết quả theo kho, theo ngành hàng và toàn mạng lưới, không thể đọc 300 quyết định rời rạc. Ứng dụng do đó có một lớp tổng hợp nằm sau các tác tử, cộng quyết định và kết quả của các tác tử thành chi phí, tỷ lệ đáp ứng, tồn kho và số phiếu đặt hàng. Lớp này chỉ đọc kết quả và không gửi thông tin ngược lại cho tác tử nào, nên kiến trúc phi tập trung được giữ nguyên.
 
-Hình~\ref{fig:kienTrucHeThong} đặt ứng dụng vào kiến trúc chung của hệ thống, gồm lớp dữ liệu và hạ tầng ở dưới, lớp tác tử và mô phỏng ở giữa, lớp ứng dụng ở trên. Đường xanh lá là luồng huấn luyện, đường cam là luồng sử dụng.
+Kiến trúc chung của hệ thống gồm ba lớp. Lớp dữ liệu và hạ tầng cung cấp dữ liệu M5, mô hình dự báo, thư viện cài đặt mạng và nơi lưu mô hình. Lớp tác tử và mô phỏng chứa môi trường, 300 tác tử, khối huấn luyện và lớp tổng hợp. Lớp ứng dụng gồm năm màn hình cho người quản lý.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{media/kien_truc_he_thong.png}
+    \begin{tikzpicture}[soDo, font=\small]
+        % Người dùng
+        \node[khung, fill=white, text width=3.2cm] (ql) at (7.4,7.9) {\textbf{Người quản lý}\\ \footnotesize xem kết quả, duyệt phiếu};
+        \node[khung, fill=white, text width=3.2cm] (pm) at (12.7,7.9) {\textbf{Phòng mua hàng}\\ \footnotesize đặt hàng với nhà cung cấp};
+        \draw[muiCam] (ql) -- node[nhan, above, text=khoCam]{gửi phiếu\\ đã duyệt} (pm);
+        % Lớp 1: ứng dụng
+        \foreach \t/\ten/\x in {s1/Kết quả/1.55, s2/Phiếu mua sắm/4.45, s3/Chi tiết mặt hàng/7.35,
+                                s4/So sánh chi phí/10.25, s5/Kịch bản tăng cầu/13.15}
+            \node[khung, fill=white, text width=2.3cm, minimum height=1.1cm] (\t) at (\x,5.2) {\footnotesize \ten};
+        \begin{scope}[on background layer]
+            \node[vung=khoCam, fit=(s1)(s5), inner sep=7pt, yshift=7pt] (L1) {};
+        \end{scope}
+        \node[anchor=north west, font=\small\bfseries, text=khoCam!80!black] at (L1.north west) {Lớp ứng dụng: Streamlit, 5 màn hình};
+        \draw[muiTen, <->] (ql.south) -- (ql.south |- L1.north);
+        % Lớp 2: tác tử và mô phỏng
+        \node[khungChiPhi, text width=3.45cm, minimum height=2.0cm] (mt) at (2.05,1.4) {\textbf{Môi trường mô phỏng}\\ \footnotesize \mbox{10 kho $\times$ 30 mặt hàng},\\ dùng chung sức chứa};
+        \node[khungTacTu, text width=3.0cm, minimum height=2.0cm] (tt) at (6.75,1.4) {\textbf{300 tác tử PS-IPPO}\\ \footnotesize một chính sách dùng chung Actor, Critic};
+        \node[khung, fill=white, draw=khoCam, text width=3.3cm] (th) at (12.6,2.3) {\textbf{Lớp tổng hợp}\\ \footnotesize theo kho, ngành hàng, toàn mạng; chỉ đọc};
+        \node[khungLuc, text width=3.3cm] (hl) at (12.6,0.4) {\textbf{Huấn luyện PPO}\\ \footnotesize 10.000 tập,\\ mỗi tập 365 ngày};
+        \draw[muiTen] ($(mt.east)+(0,0.3)$) -- node[nhan, above]{$o, r$} ($(tt.west)+(0,0.3)$);
+        \draw[muiTen] ($(tt.west)+(0,-0.3)$) -- node[nhan, below]{$a$} ($(mt.east)+(0,-0.3)$);
+        \draw[muiCam] (tt.east |- th) -- node[nhan, above, text=khoCam]{quyết định,\\ chi phí} (th.west);
+        \draw[muiLuc] ($(tt.east |- hl)+(0,0.15)$) -- node[nhan, above, text=khoLuc]{mẫu $(o, a, r)$} ($(hl.west)+(0,0.15)$);
+        \draw[muiLuc, dashed] ($(hl.west)+(0,-0.2)$) -- node[nhan, below, text=khoLuc]{$\theta, \phi$ mới} ($(tt.east |- hl)+(0,-0.2)$);
+        \draw[muiCam] ($(th.north)+(-0.9,0)$) -- node[nhan, right, pos=0.5, text=khoCam]{kết quả tổng hợp} ($(th.north |- L1.south)+(-0.9,0)$);
+        \begin{scope}[on background layer]
+            \node[vung=khoXanh, fit=(mt)(tt)(th)(hl), inner sep=7pt, yshift=7pt] (L2) {};
+        \end{scope}
+        \node[anchor=north west, font=\small\bfseries, text=khoXanh!70!black] at (L2.north west) {Lớp tác tử và mô phỏng};
+        % Lớp 3: dữ liệu và hạ tầng, mỗi khung nằm dưới khung nó cấp dữ liệu
+        \node[khung, fill=white, text width=2.4cm] (m5) at (1.45,-3.1) {\textbf{Dữ liệu M5}\\ \footnotesize doanh số, giá bán, lịch};
+        \node[khung, fill=white, dashed, text width=2.9cm] (db) at (4.45,-3.1) {\textbf{Dự báo LightGBM}\\ \footnotesize cho biến thể\\ kết hợp dự báo};
+        \node[khung, fill=white, text width=2.5cm] (pt) at (7.55,-3.1) {\textbf{PyTorch}\\ \footnotesize cài đặt mạng\\ Actor, Critic};
+        \node[khung, fill=white, text width=3.3cm] (lt) at (12.6,-3.1) {\textbf{Lưu trữ}\\ \footnotesize bản lưu mô hình, kết quả đánh giá};
+        \begin{scope}[on background layer]
+            \coordinate (l3d) at ($(db.south)+(0,-0.45)$);
+            \node[vung=khoNavy, fit=(m5)(lt)(l3d), inner sep=7pt] (L3) {};
+        \end{scope}
+        \node[anchor=south west, font=\small\bfseries, text=khoNavy] at (L3.south west) {Lớp dữ liệu và hạ tầng};
+        \draw[muiTen] (m5.north) -- (m5.north |- mt.south);
+        \draw[muiTen, dashed] (db.north) |- ($(mt.south)+(1.0,-0.65)$) -- ($(mt.south)+(1.0,0)$);
+        \draw[muiTen] (pt.north) -- (pt.north |- tt.south);
+        \draw[muiLuc] ($(hl.south)+(0.8,0)$) -- node[nhan, left, pos=0.6, text=khoLuc]{lưu bản\\ tốt nhất} ($(lt.north)+(0.8,0)$);
+        \draw[muiCam] ($(lt.north)+(-1.4,0)$) |- node[nhan, below, pos=0.7, text=khoCam]{nạp mô hình đã chọn} ($(tt.south)+(1.35,-0.95)$) -- ($(tt.south)+(1.35,0)$);
+        % Chú giải
+        \begin{scope}[yshift=-5.45cm, font=\footnotesize]
+            \draw[khoLuc, line width=1.5pt] (4.4,0) -- ++(0.7,0) node[right, text=black]{luồng huấn luyện};
+            \draw[khoCam, line width=1.5pt] (8.0,0) -- ++(0.7,0) node[right, text=black]{luồng sử dụng};
+            \draw[khoNavy, line width=1.5pt] (11.3,0) -- ++(0.7,0) node[right, text=black]{dữ liệu, tương tác};
+        \end{scope}
+    \end{tikzpicture}
     \caption{Kiến trúc hệ thống của ứng dụng mô phỏng}
     \label{fig:kienTrucHeThong}
 \end{figure}
 
-\subsection{Lớp giao tiếp ngôn ngữ qua MCP}
+\subsection{Lớp giao tiếp bằng ngôn ngữ tự nhiên}
 \label{subsec:mcp}
 
 Ngoài giao diện màn hình, nhóm thử nghiệm một lớp giao tiếp bằng ngôn ngữ tự nhiên dựa trên giao thức ngữ cảnh mô hình (MCP), giao thức chuẩn cho phép mô hình ngôn ngữ lớn (LLM) gọi công cụ bên ngoài. Lớp này nằm phía trên PS-IPPO và không tham gia trả lời các câu hỏi nghiên cứu. LLM hiểu câu hỏi và chọn công cụ, còn PS-IPPO vẫn là nơi ra quyết định định lượng. Ví dụ, khi người quản lý hỏi ``tuần tới kho CA\_3 có mặt hàng nào sắp thiếu không?'', LLM chọn công cụ cảnh báo thiếu hàng. Máy chủ MCP lấy tồn kho, hàng đang về và lịch từ môi trường mô phỏng, chạy chính sách PS-IPPO tới ngày cần xem, rồi trả danh sách mặt hàng để LLM viết câu trả lời. Bản thử nghiệm có năm công cụ gồm liệt kê kho và mặt hàng, cảnh báo thiếu hàng, đề xuất đặt hàng, mô phỏng một chính sách và phân tích giả định, cùng một tài nguyên chứa kết quả đánh giá chính thức. Lớp này mới dừng ở mức minh họa, chưa được đánh giá với người dùng thật.

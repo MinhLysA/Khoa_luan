@@ -60,14 +60,33 @@ def du_bao(c):
 ABLATIONS["forecast_safety_factor"] = ("Tac tu chon he so an toan tren nen du bao", du_bao)
 
 
-def dieu_kien(ten, mo_ta, ket_hop_du_bao=False, thu_muc=None, **env):
+# Dat bu theo lich su cau (12/2026): nhu du_bao nhung KHONG dung du bao - muc tieu = cau TB 7 ngay x L
+# + z * do lech 7 ngay x sqrt(L). Che do direct dat luong co dinh theo cau TB doan train, khong biet ton kho
+# va suc chua -> tran kho o suc chua 4 ngay va ton thua khi cau giam. lead_time 4 lay tu Newsvendor da tinh
+# chinh (cr 0,6, L = 4). Ban 2 (chon tren mien val, z co dinh): phi_dv = 3 nhu mo hinh chinh (ban 1 dung 1,0:
+# fill 87%, chi 30% cap dat 85%); z toi 1,6 vi mat hang ban cham can z ~ 0,8-1,6 moi dat 85% (z = -0,25 bi
+# z = 0 troi hon ca chi phi lan fill nen bo); kappa 1,2 cat don theo cho trong cua kho: z = 1,2 tu 1,90 trieu,
+# tran kho 10,5% xuong 1,71 trieu, tran 1,1% (kappa 1,0 cat qua tay, fill khong qua 86%).
+def dat_bu_lich_su(c):
+    c["ppo"].update(action_mode="base_stock", ent_coef=0.005, ent_coef_end=0.0005,
+                    base_stock=dict(z_levels=[0.0, 0.25, 0.5, 0.8, 1.2, 1.6], lead_time=4.0, du_bao=False,
+                                    kappa=1.2))
+
+
+ABLATIONS["base_stock_history"] = ("Tac tu chon he so an toan, dat bu theo lich su cau (khong du bao)",
+                                   dat_bu_lich_su)
+
+
+def dieu_kien(ten, mo_ta, ket_hop_du_bao=False, thu_muc=None, dat_bu=False, **env):
     """Moi truong khac moi truong goc, ket qua (va tham so baseline tinh chinh lai) o thu muc rieng.
-    ket_hop_du_bao: dung cau hinh PS-IPPO ket hop du bao; thu_muc: dung chung thu muc ket qua voi
-    dieu kien cung moi truong (cung tham so baseline). supply_hide_obs: giu 44 chieu cua mo hinh
-    chinh de danh gia zero-shot, tran nguon cung van ap dung."""
+    ket_hop_du_bao: dung cau hinh PS-IPPO ket hop du bao; dat_bu: dat bu theo lich su cau;
+    thu_muc: dung chung thu muc ket qua voi dieu kien cung moi truong (cung tham so baseline).
+    supply_hide_obs: giu 44 chieu cua mo hinh chinh de danh gia zero-shot, tran nguon cung van ap dung."""
     def cap_nhat(c):
         if ket_hop_du_bao:
             du_bao(c)
+        if dat_bu:
+            dat_bu_lich_su(c)
         c["env"].update(env)
         c["paths"].update(results_dir=f"results/{thu_muc or ten}")
     ABLATIONS[ten] = (mo_ta, cap_nhat)
@@ -88,6 +107,8 @@ for _d in (4, 8):
     dieu_kien(f"capacity_{_d}", f"Suc chua {_d} ngay cau, huan luyen lai", capacity_cover_days=float(_d))
     dieu_kien(f"capacity_{_d}_fs", f"Suc chua {_d} ngay cau, PS-IPPO ket hop du bao, huan luyen lai",
               ket_hop_du_bao=True, thu_muc=f"capacity_{_d}", capacity_cover_days=float(_d))
+dieu_kien("capacity_4_bs", "Suc chua 4 ngay cau, dat bu theo lich su cau, huan luyen lai",
+          dat_bu=True, thu_muc="capacity_4", capacity_cover_days=4.0)
 # H1: phat Lagrange theo tung cap (lambda_i cap nhat bang PID theo fill cua so 30 ngay). KI nho vi lambda
 # giu qua cac tap va cap nhat 12 lan moi tap: phai cham hon toc do chinh sach thay doi.
 ABLATIONS["lagrange_per_pair"] = ("Phat muc phuc vu Lagrange theo tung cap, PID (1,0; 0,05; 0)",
@@ -108,6 +129,19 @@ def favorita(c, ket_hop_du_bao=False):
     c["env"].update(warehouse_stores=meta["stores"], split_day=meta["split_day"], val_day=meta["val_day"],
                     forecast_dir="results/favorita")
 
+
+# Tac tu theo nganh hang (10 kho x 3 nganh = 30 tac tu) / phong ban (10 x 7 = 70), thi nghiem tham do 12/2026
+ABLATIONS["ablation_agent_unit_category"] = ("Tac tu = kho x nganh hang (30 tac tu)",
+                                             lambda c: c["env"].update(agent_unit="category"))
+ABLATIONS["ablation_agent_unit_department"] = ("Tac tu = kho x phong ban (70 tac tu)",
+                                               lambda c: c["env"].update(agent_unit="department"))
+# Tac tu nganh hang chon z chung, moi mat hang dat bu theo ton kho cua no (thay vi cung mot luong dat)
+ABLATIONS["ablation_agent_unit_category_bs"] = (
+    "Tac tu = kho x nganh hang, dat bu theo lich su cau",
+    lambda c: (c["env"].update(agent_unit="category"), dat_bu_lich_su(c)))
+ABLATIONS["ablation_agent_unit_department_bs"] = (
+    "Tac tu = kho x phong ban, dat bu theo lich su cau",
+    lambda c: (c["env"].update(agent_unit="department"), dat_bu_lich_su(c)))
 
 ABLATIONS["favorita"] = ("Bo du lieu doi chung Favorita (Ecuador)", favorita)
 ABLATIONS["favorita_fs"] = ("Favorita, PS-IPPO ket hop du bao", lambda c: favorita(c, True))

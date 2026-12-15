@@ -1,0 +1,90 @@
+{
+  "groups": [
+    "Rất thấp (<0,5)",
+    "Thấp (0,5-2)",
+    "Trung bình (2-10)",
+    "Cao (>=10)"
+  ],
+  "edges": [
+    0.5,
+    2.0,
+    10.0
+  ],
+  "params": {
+    "EOQ": {
+      "0": {
+        "q_factor": 1.0,
+        "lead_time": 1.0
+      },
+      "1": {
+        "q_factor": 1.0,
+        "lead_time": 3.0
+      },
+      "2": {
+        "q_factor": 2.0,
+        "lead_time": 4.0
+      },
+      "3": {
+        "q_factor": 3.0,
+        "lead_time": 4.0
+      }
+    },
+    "(s,S)": {
+      "0": {
+        "service_level": 0.8,
+        "q_factor": 1.0,
+        "lead_time": 1.0
+      },
+      "1": {
+        "service_level": 0.95,
+        "q_factor": 1.0,
+        "lead_time": 2.0
+      },
+      "2": {
+        "service_level": 0.8,
+        "q_factor": 1.0,
+        "lead_time": 3.0
+      },
+      "3": {
+        "service_level": 0.8,
+        "q_factor": 1.0,
+        "lead_time": 3.0
+      }
+    },
+    "Newsvendor": {
+      "0": {
+        "cr_override": 0.6,
+        "lead_time": 4.0
+      },
+      "1": {
+        "cr_override": 0.6,
+        "lead_time": 4.0
+      },
+      "2": {
+        "cr_override": 0.6,
+        "lead_time": 4.0
+      },
+      "3": {
+        "cr_override": 0.6,
+        "lead_time": 4.0
+      }
+    }
+  },
+  "chon": {
+    "EOQ": {
+      "cost": 1629219.2792774837,
+      "fill": 0.8522154069736283,
+      "feasible": true
+    },
+    "(s,S)": {
+      "cost": 1644708.4946930408,
+      "fill": 0.8503345885164574,
+      "feasible": true
+    },
+    "Newsvendor": {
+      "cost": 1651701.884905219,
+      "fill": 0.8507085999905497,
+      "feasible": true
+    }
+  }
+}

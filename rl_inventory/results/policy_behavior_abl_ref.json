@@ -1,0 +1,157 @@
+{
+  "checkpoint": "checkpoints/best_model_abl_ref.pth",
+  "episodes": 10,
+  "threshold": 0.85,
+  "behavior": {
+    "IPPO": {
+      "total_cost": 2191189.269303727,
+      "fill_rate": 0.913520141374113,
+      "overflow_cost_share": 0.04034738534983199,
+      "bins": [
+        {
+          "cover_days": "[0, 1)",
+          "share": 0.014311608961303462,
+          "mean_action": 3.6310421706750153,
+          "p_order": 0.9999051278402353
+        },
+        {
+          "cover_days": "[1, 2)",
+          "share": 0.011055668703326544,
+          "mean_action": 2.6472827755603316,
+          "p_order": 0.9582437826220448
+        },
+        {
+          "cover_days": "[2, 3)",
+          "share": 0.06206042090970808,
+          "mean_action": 1.298408357490565,
+          "p_order": 0.5048624405185145
+        },
+        {
+          "cover_days": "[3, 5)",
+          "share": 0.21443245078071962,
+          "mean_action": 1.0593967561475215,
+          "p_order": 0.4060799280691701
+        },
+        {
+          "cover_days": "[5, 8)",
+          "share": 0.30725050916496943,
+          "mean_action": 0.49364753192805694,
+          "p_order": 0.1682818507225242
+        },
+        {
+          "cover_days": "[8, inf)",
+          "share": 0.39088934147997284,
+          "mean_action": 0.3158463301955608,
+          "p_order": 0.08165792490187224
+        }
+      ],
+      "spearman_cover_action": -0.37330710080784246,
+      "share_max_action": 0.01807807196198235,
+      "pairs_fill_below_threshold": 0.2833333333333333,
+      "pairs_fill_within_3pp_above_threshold": 0.11666666666666667,
+      "pairs_fill_quantiles": {
+        "0.1": 0.7172681178801669,
+        "0.25": 0.8376959755037648,
+        "0.5": 0.8957830957691212,
+        "0.75": 0.9366060764888874,
+        "0.9": 0.9595815324878141
+      }
+    },
+    "(s,S) (cùng mức PV)": {
+      "total_cost": 2758580.29389863,
+      "fill_rate": 0.9273430338056101,
+      "overflow_cost_share": 0.1708358238153933,
+      "bins": [
+        {
+          "cover_days": "[0, 1)",
+          "share": 0.005205702647657841,
+          "mean_action": 4.102112676056338,
+          "p_order": 0.9924360980699009
+        },
+        {
+          "cover_days": "[1, 2)",
+          "share": 0.012626612355736592,
+          "mean_action": 2.2324318511747943,
+          "p_order": 0.8254744878756922
+        },
+        {
+          "cover_days": "[2, 3)",
+          "share": 0.0350122199592668,
+          "mean_action": 1.669924185135633,
+          "p_order": 0.7274155081147112
+        },
+        {
+          "cover_days": "[3, 5)",
+          "share": 0.14493890020366598,
+          "mean_action": 0.9850019906789386,
+          "p_order": 0.4728213775498255
+        },
+        {
+          "cover_days": "[5, 8)",
+          "share": 0.2547712152070604,
+          "mean_action": 0.6441704549693827,
+          "p_order": 0.2791876955217199
+        },
+        {
+          "cover_days": "[8, inf)",
+          "share": 0.5474453496266124,
+          "mean_action": 0.7474810481815803,
+          "p_order": 0.22924352699138256
+        }
+      ],
+      "spearman_cover_action": -0.17368960613554227,
+      "share_max_action": 0.048281059063136456,
+      "pairs_fill_below_threshold": 0.056666666666666664,
+      "pairs_fill_within_3pp_above_threshold": 0.04666666666666667,
+      "pairs_fill_quantiles": {
+        "0.1": 0.879190154186317,
+        "0.25": 0.9164221503235599,
+        "0.5": 0.9430398493434549,
+        "0.75": 0.9591645364666093,
+        "0.9": 0.9714567445480917
+      }
+    }
+  },
+  "permutation_importance": {
+    "Tồn kho & vị thế tồn kho": {
+      "n_features": 2,
+      "delta_cost_percent": 119.86468878534163,
+      "delta_fill_pp": -30.74697187405546
+    },
+    "Lịch sử cầu 7 ngày": {
+      "n_features": 7,
+      "delta_cost_percent": 45.49120320504758,
+      "delta_fill_pp": -15.880288654566698
+    },
+    "Hàng đang về (pipeline)": {
+      "n_features": 3,
+      "delta_cost_percent": 5.923416612500376,
+      "delta_fill_pp": -0.5156843419894419
+    },
+    "Fill rate 30 ngày": {
+      "n_features": 1,
+      "delta_cost_percent": 12.619692445147091,
+      "delta_fill_pp": -0.44794963170744495
+    },
+    "Đặc trưng quy mô": {
+      "n_features": 1,
+      "delta_cost_percent": 130.02058406667985,
+      "delta_fill_pp": -0.8104322508596828
+    },
+    "Tín hiệu cấp kho": {
+      "n_features": 2,
+      "delta_cost_percent": -2.049389673007307,
+      "delta_fill_pp": -0.8989767422697192
+    },
+    "Tín hiệu giá": {
+      "n_features": 1,
+      "delta_cost_percent": 0.7131855659162412,
+      "delta_fill_pp": 0.03277641678021137
+    },
+    "Lịch (thứ, SNAP, sự kiện, tháng)": {
+      "n_features": 27,
+      "delta_cost_percent": 5.560824903305894,
+      "delta_fill_pp": -0.13971268569369366
+    }
+  }
+}

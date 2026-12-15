@@ -52,6 +52,7 @@ py -3.12 scripts/run_experiments.py train main              # mô hình chính, 
 py -3.12 scripts/run_experiments.py train ablations         # 16 lần × 1.000 episode
 py -3.12 scripts/run_experiments.py train forecast_safety   # Câu 4, 3 seed × 10.000 episode
 py -3.12 scripts/run_experiments.py train penalty_trial     # 5 lần thử phi_dv × 1.000 episode
+py -3.12 scripts/run_experiments.py train dat_bu            # đặt bù theo lịch sử cầu (không dự báo): miền gốc, sức chứa 4 ngày, ngành hàng
 py -3.12 scripts/run_experiments.py train <tag>             # một lần chạy, vd main_s42
 py -3.12 scripts/run_experiments.py eval                    # toàn bộ pipeline đánh giá
 ```

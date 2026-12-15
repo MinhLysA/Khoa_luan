@@ -49,6 +49,7 @@
 \definecolor{khoXanh}{HTML}{2A9D8F}
 \definecolor{khoDo}{HTML}{C0392B}
 \definecolor{khoNen}{HTML}{F3F5F8}
+\definecolor{khoLuc}{HTML}{2E7D32}
 \tikzset{
     % Cỡ chữ cố định trong sơ đồ, không phụ thuộc cỡ chữ 13pt của thân bài
     soDo/.style={execute at begin picture={%
@@ -61,11 +62,16 @@
     khungTacTu/.style={khung, draw=khoXanh, fill=khoXanh!10},
     khungDam/.style={khung, draw=khoNavy, fill=khoNavy, text=white},
     khungChiPhi/.style={khung, draw=khoDo!70, fill=khoDo!7},
+    khungCam/.style={khung, draw=khoCam, fill=khoCam!8},
+    khungLuc/.style={khung, draw=khoLuc, fill=khoLuc!8},
+    % Vùng bao nhiều khung (nét đứt, nền nhạt), #1 = màu
+    vung/.style={draw=#1, dashed, rounded corners=4pt, line width=0.6pt, fill=#1!4},
     nhan/.style={font=\footnotesize, text=khoNavy, align=center},
     muiTen/.style={-{Stealth[length=2.6mm, width=2mm]}, line width=0.9pt, draw=khoNavy},
     muiCam/.style={muiTen, draw=khoCam},
     muiXanh/.style={muiTen, draw=khoXanh},
     muiDo/.style={muiTen, draw=khoDo},
+    muiLuc/.style={muiTen, draw=khoLuc},
     % Nhà kho: #1 = mức đầy (0..1) của thanh sức chứa
     pics/kho/.style={code={
         \fill[khoNavy!12] (-0.9,0) rectangle (0.9,0.95);

@@ -1,0 +1,4132 @@
+{
+  "EOQ": [
+    {
+      "val_cost": 10544764.593679905,
+      "val_fill": 0.7054791589206889,
+      "test_cost": 14708166.130168851,
+      "test_fill": 0.6923015143893411,
+      "params": {
+        "q_factor": 3.0,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 10116315.59544611,
+      "val_fill": 0.7020848665881156,
+      "test_cost": 14122684.599055815,
+      "test_fill": 0.6901225619104938,
+      "params": {
+        "q_factor": 3.0,
+        "lead_time": 4.5
+      }
+    },
+    {
+      "val_cost": 9792057.596633434,
+      "val_fill": 0.6937084783024712,
+      "test_cost": 13598965.017551184,
+      "test_fill": 0.6847295604236563,
+      "params": {
+        "q_factor": 3.0,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 9665159.317388058,
+      "val_fill": 0.676813184519266,
+      "test_cost": 13249945.008064112,
+      "test_fill": 0.6721665688055386,
+      "params": {
+        "q_factor": 3.0,
+        "lead_time": 3.5
+      }
+    }
+  ],
+  "(s,S)": [
+    {
+      "val_cost": 9619088.430804253,
+      "val_fill": 0.9332142141821352,
+      "test_cost": 13707913.986565439,
+      "test_fill": 0.9132111366605781,
+      "params": {
+        "service_level": 0.82,
+        "q_factor": 0.5,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 9526533.867274284,
+      "val_fill": 0.9329721168270175,
+      "test_cost": 13603783.5690485,
+      "test_fill": 0.9128925122817009,
+      "params": {
+        "service_level": 0.84,
+        "q_factor": 0.25,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 9412730.629048347,
+      "val_fill": 0.9327497723893434,
+      "test_cost": 13491743.944723649,
+      "test_fill": 0.912762738151854,
+      "params": {
+        "service_level": 0.83,
+        "q_factor": 0.25,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 9309901.61571598,
+      "val_fill": 0.9325020677545903,
+      "test_cost": 13369789.950103791,
+      "test_fill": 0.9128930774414036,
+      "params": {
+        "service_level": 0.82,
+        "q_factor": 0.25,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 9202171.707142353,
+      "val_fill": 0.9324288092421187,
+      "test_cost": 13271778.706139823,
+      "test_fill": 0.9127591254069436,
+      "params": {
+        "service_level": 0.81,
+        "q_factor": 0.25,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 9116560.823934078,
+      "val_fill": 0.9323865843192392,
+      "test_cost": 13154037.70230639,
+      "test_fill": 0.9129390556702532,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 0.25,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 8823843.77167797,
+      "val_fill": 0.9270433855364297,
+      "test_cost": 13041758.368612297,
+      "test_fill": 0.9039784494161155,
+      "params": {
+        "service_level": 0.96,
+        "q_factor": 0.5,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 8378212.567391872,
+      "val_fill": 0.9265332542345992,
+      "test_cost": 12478597.32718821,
+      "test_fill": 0.9028448176077695,
+      "params": {
+        "service_level": 0.92,
+        "q_factor": 0.75,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 8225125.830386162,
+      "val_fill": 0.926240896606311,
+      "test_cost": 12336269.733433587,
+      "test_fill": 0.9022582384216061,
+      "params": {
+        "service_level": 0.91,
+        "q_factor": 0.75,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 8212408.921617031,
+      "val_fill": 0.9260636521036978,
+      "test_cost": 12350208.794336151,
+      "test_fill": 0.9016521913469367,
+      "params": {
+        "service_level": 0.89,
+        "q_factor": 1.0,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 8107956.588197708,
+      "val_fill": 0.9258256408358987,
+      "test_cost": 12253756.924754841,
+      "test_fill": 0.9008014521954641,
+      "params": {
+        "service_level": 0.88,
+        "q_factor": 1.0,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 7980548.20782733,
+      "val_fill": 0.9256796373363837,
+      "test_cost": 12111783.846886467,
+      "test_fill": 0.9008238725356876,
+      "params": {
+        "service_level": 0.89,
+        "q_factor": 0.75,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 7848391.55990839,
+      "val_fill": 0.9251014997196474,
+      "test_cost": 11983245.900879692,
+      "test_fill": 0.9001479012791733,
+      "params": {
+        "service_level": 0.9,
+        "q_factor": 0.5,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 7654597.734382629,
+      "val_fill": 0.9243497464599688,
+      "test_cost": 11783161.76304976,
+      "test_fill": 0.8984701854830598,
+      "params": {
+        "service_level": 0.88,
+        "q_factor": 0.5,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 7552246.676000118,
+      "val_fill": 0.9240523738975501,
+      "test_cost": 11681867.243014753,
+      "test_fill": 0.8978279361593793,
+      "params": {
+        "service_level": 0.87,
+        "q_factor": 0.5,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 7449915.037143946,
+      "val_fill": 0.923345118595142,
+      "test_cost": 11579580.360327346,
+      "test_fill": 0.896852244691575,
+      "params": {
+        "service_level": 0.83,
+        "q_factor": 0.75,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 7373710.287031174,
+      "val_fill": 0.9232800728985675,
+      "test_cost": 11495031.95100062,
+      "test_fill": 0.8964667562744845,
+      "params": {
+        "service_level": 0.82,
+        "q_factor": 0.75,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 7320404.044808149,
+      "val_fill": 0.9224891496407596,
+      "test_cost": 11426833.189819677,
+      "test_fill": 0.8958325470608581,
+      "params": {
+        "service_level": 0.84,
+        "q_factor": 0.5,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 7236351.206458569,
+      "val_fill": 0.922331462191909,
+      "test_cost": 11322650.06630164,
+      "test_fill": 0.8957663861661758,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 0.75,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 7181720.550954819,
+      "val_fill": 0.9215483413255738,
+      "test_cost": 11264854.022062508,
+      "test_fill": 0.8947739910878317,
+      "params": {
+        "service_level": 0.82,
+        "q_factor": 0.5,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 7122218.317107677,
+      "val_fill": 0.9207005891621252,
+      "test_cost": 11200884.301449692,
+      "test_fill": 0.8940005607991564,
+      "params": {
+        "service_level": 0.81,
+        "q_factor": 0.5,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 7060070.3029232025,
+      "val_fill": 0.9203027406684237,
+      "test_cost": 11124177.034081837,
+      "test_fill": 0.8934586267431981,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 0.5,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 7009982.494191647,
+      "val_fill": 0.9182061785081959,
+      "test_cost": 11056610.269938288,
+      "test_fill": 0.8913429984679297,
+      "params": {
+        "service_level": 0.82,
+        "q_factor": 0.25,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6954573.578446627,
+      "val_fill": 0.9177642529202372,
+      "test_cost": 10983837.898241457,
+      "test_fill": 0.8906515850545182,
+      "params": {
+        "service_level": 0.81,
+        "q_factor": 0.25,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6923305.092094898,
+      "val_fill": 0.9163387596975525,
+      "test_cost": 10920022.148712246,
+      "test_fill": 0.8897911803330751,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 0.25,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6880172.804663658,
+      "val_fill": 0.896862673488773,
+      "test_cost": 11034423.039607985,
+      "test_fill": 0.8684729662158294,
+      "params": {
+        "service_level": 0.93,
+        "q_factor": 1.25,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6851569.169779301,
+      "val_fill": 0.8964327793039246,
+      "test_cost": 10991228.371401,
+      "test_fill": 0.8679645050025894,
+      "params": {
+        "service_level": 0.94,
+        "q_factor": 1.0,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6823393.14902544,
+      "val_fill": 0.8955886231607038,
+      "test_cost": 10955109.38297271,
+      "test_fill": 0.8664978892768195,
+      "params": {
+        "service_level": 0.96,
+        "q_factor": 0.5,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6804177.99889946,
+      "val_fill": 0.8952639058898769,
+      "test_cost": 10945984.196843369,
+      "test_fill": 0.8665821351654739,
+      "params": {
+        "service_level": 0.92,
+        "q_factor": 1.25,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6771345.677102566,
+      "val_fill": 0.894438464597856,
+      "test_cost": 10911395.983039005,
+      "test_fill": 0.8654129391399188,
+      "params": {
+        "service_level": 0.93,
+        "q_factor": 1.0,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6724243.248723865,
+      "val_fill": 0.8941370086634153,
+      "test_cost": 10873173.72107665,
+      "test_fill": 0.8646013894811682,
+      "params": {
+        "service_level": 0.94,
+        "q_factor": 0.75,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6719566.756285191,
+      "val_fill": 0.8926174505316763,
+      "test_cost": 10872316.02233258,
+      "test_fill": 0.8625623272578261,
+      "params": {
+        "service_level": 0.95,
+        "q_factor": 0.5,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6708500.714957714,
+      "val_fill": 0.892264437728796,
+      "test_cost": 10840203.118916662,
+      "test_fill": 0.863033284114548,
+      "params": {
+        "service_level": 0.92,
+        "q_factor": 1.0,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6674710.331238687,
+      "val_fill": 0.8910276626595752,
+      "test_cost": 10788910.017517058,
+      "test_fill": 0.862137676920252,
+      "params": {
+        "service_level": 0.93,
+        "q_factor": 0.75,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6655845.690463543,
+      "val_fill": 0.8901419320199782,
+      "test_cost": 10744049.749061855,
+      "test_fill": 0.8614104563295927,
+      "params": {
+        "service_level": 0.91,
+        "q_factor": 1.0,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6641470.245493412,
+      "val_fill": 0.8895931336003281,
+      "test_cost": 10770174.461436907,
+      "test_fill": 0.8599162318533864,
+      "params": {
+        "service_level": 0.94,
+        "q_factor": 0.5,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6604623.246543407,
+      "val_fill": 0.8890065173649123,
+      "test_cost": 10710197.919133885,
+      "test_fill": 0.8595560479029264,
+      "params": {
+        "service_level": 0.92,
+        "q_factor": 0.75,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6601355.315354824,
+      "val_fill": 0.8880732618358171,
+      "test_cost": 10673613.033727042,
+      "test_fill": 0.8595454155546213,
+      "params": {
+        "service_level": 0.9,
+        "q_factor": 1.0,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6578806.596624494,
+      "val_fill": 0.8869909901731703,
+      "test_cost": 10706893.82725176,
+      "test_fill": 0.8567110454393476,
+      "params": {
+        "service_level": 0.93,
+        "q_factor": 0.5,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6559838.454473257,
+      "val_fill": 0.8864707212593304,
+      "test_cost": 10642227.197045265,
+      "test_fill": 0.8575355980914542,
+      "params": {
+        "service_level": 0.91,
+        "q_factor": 0.75,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6556529.018522739,
+      "val_fill": 0.8861411588241832,
+      "test_cost": 10615040.821332192,
+      "test_fill": 0.8576100635872378,
+      "params": {
+        "service_level": 0.89,
+        "q_factor": 1.0,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6520890.149936676,
+      "val_fill": 0.884089395461277,
+      "test_cost": 10572712.033940554,
+      "test_fill": 0.8554693568041315,
+      "params": {
+        "service_level": 0.9,
+        "q_factor": 0.75,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6497537.448746443,
+      "val_fill": 0.881582061331466,
+      "test_cost": 10508364.544391878,
+      "test_fill": 0.853757344671969,
+      "params": {
+        "service_level": 0.89,
+        "q_factor": 0.75,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6497382.381752014,
+      "val_fill": 0.8796115501667018,
+      "test_cost": 10426945.125696277,
+      "test_fill": 0.8530486550250862,
+      "params": {
+        "service_level": 0.86,
+        "q_factor": 1.0,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6475959.064442158,
+      "val_fill": 0.8791821765610083,
+      "test_cost": 10445530.816518402,
+      "test_fill": 0.851891338831831,
+      "params": {
+        "service_level": 0.88,
+        "q_factor": 0.75,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6459141.529252052,
+      "val_fill": 0.8727569127438726,
+      "test_cost": 10400252.836662523,
+      "test_fill": 0.8454593734462033,
+      "params": {
+        "service_level": 0.88,
+        "q_factor": 0.5,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6445218.604194641,
+      "val_fill": 0.8717081549536767,
+      "test_cost": 10188671.724164795,
+      "test_fill": 0.8478552463249368,
+      "params": {
+        "service_level": 0.82,
+        "q_factor": 1.0,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6442953.491413116,
+      "val_fill": 0.8693839644853656,
+      "test_cost": 10128430.355301881,
+      "test_fill": 0.8466891576277795,
+      "params": {
+        "service_level": 0.81,
+        "q_factor": 1.0,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6431776.14798975,
+      "val_fill": 0.8680511554551029,
+      "test_cost": 10153926.589286558,
+      "test_fill": 0.8444964952655684,
+      "params": {
+        "service_level": 0.83,
+        "q_factor": 0.75,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6430932.051676989,
+      "val_fill": 0.8674924041396455,
+      "test_cost": 10081348.277336212,
+      "test_fill": 0.8452987350759854,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 1.0,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6417131.5689582825,
+      "val_fill": 0.8639694770966788,
+      "test_cost": 10064678.325164806,
+      "test_fill": 0.8414257532017401,
+      "params": {
+        "service_level": 0.81,
+        "q_factor": 0.75,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 6410957.90647316,
+      "val_fill": 0.86214120578726,
+      "test_cost": 10025776.696549447,
+      "test_fill": 0.840055305136904,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 0.75,
+        "lead_time": 3.0
+      }
+    }
+  ],
+  "Newsvendor": [
+    {
+      "val_cost": 9717716.669549942,
+      "val_fill": 0.9357343930706139,
+      "test_cost": 13746932.604491774,
+      "test_fill": 0.917325263073371,
+      "params": {
+        "cr_override": 0.58,
+        "lead_time": 6.0
+      }
+    },
+    {
+      "val_cost": 9252263.317052841,
+      "val_fill": 0.9352417609489815,
+      "test_cost": 13147662.681071138,
+      "test_fill": 0.9174808974616843,
+      "params": {
+        "cr_override": 0.51,
+        "lead_time": 6.0
+      }
+    },
+    {
+      "val_cost": 9187865.678751767,
+      "val_fill": 0.9350097510155586,
+      "test_cost": 13055884.838672038,
+      "test_fill": 0.9177218812519512,
+      "params": {
+        "cr_override": 0.5,
+        "lead_time": 6.0
+      }
+    },
+    {
+      "val_cost": 9116965.796996593,
+      "val_fill": 0.9347275387179894,
+      "test_cost": 12976400.43933624,
+      "test_fill": 0.9176299321782395,
+      "params": {
+        "cr_override": 0.49,
+        "lead_time": 6.0
+      }
+    },
+    {
+      "val_cost": 9050581.004452705,
+      "val_fill": 0.9345642999025254,
+      "test_cost": 12877746.402554294,
+      "test_fill": 0.9178920435124187,
+      "params": {
+        "cr_override": 0.48,
+        "lead_time": 6.0
+      }
+    },
+    {
+      "val_cost": 8997672.119506836,
+      "val_fill": 0.9342369835811593,
+      "test_cost": 12798497.231798133,
+      "test_fill": 0.9176781608030623,
+      "params": {
+        "cr_override": 0.47,
+        "lead_time": 6.0
+      }
+    },
+    {
+      "val_cost": 8737534.55257392,
+      "val_fill": 0.933838757857324,
+      "test_cost": 12435861.959651578,
+      "test_fill": 0.9178669123290213,
+      "params": {
+        "cr_override": 0.43,
+        "lead_time": 6.0
+      }
+    },
+    {
+      "val_cost": 8685100.06650269,
+      "val_fill": 0.933133169397809,
+      "test_cost": 12339410.454176117,
+      "test_fill": 0.91789819279556,
+      "params": {
+        "cr_override": 0.42,
+        "lead_time": 6.0
+      }
+    },
+    {
+      "val_cost": 8616796.79710579,
+      "val_fill": 0.9330638864187373,
+      "test_cost": 12264850.45956639,
+      "test_fill": 0.9174678138199117,
+      "params": {
+        "cr_override": 0.41,
+        "lead_time": 6.0
+      }
+    },
+    {
+      "val_cost": 8562969.122319221,
+      "val_fill": 0.9325764183797548,
+      "test_cost": 12184374.55188076,
+      "test_fill": 0.9173176237614694,
+      "params": {
+        "cr_override": 0.4,
+        "lead_time": 6.0
+      }
+    },
+    {
+      "val_cost": 8510647.148972511,
+      "val_fill": 0.9325713048069684,
+      "test_cost": 12536016.40167917,
+      "test_fill": 0.9108963445132656,
+      "params": {
+        "cr_override": 0.77,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 8070445.737894297,
+      "val_fill": 0.9324135013155179,
+      "test_cost": 12097060.410407627,
+      "test_fill": 0.9089064028808084,
+      "params": {
+        "cr_override": 0.71,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7973930.313772678,
+      "val_fill": 0.931230497551587,
+      "test_cost": 11940985.051550645,
+      "test_fill": 0.908525421436387,
+      "params": {
+        "cr_override": 0.69,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7925780.221041203,
+      "val_fill": 0.9307571114026898,
+      "test_cost": 11858459.185134014,
+      "test_fill": 0.9084351801420538,
+      "params": {
+        "cr_override": 0.68,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7862340.6979267,
+      "val_fill": 0.9306728792302393,
+      "test_cost": 11783617.02865426,
+      "test_fill": 0.9082705612387794,
+      "params": {
+        "cr_override": 0.67,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7799361.83506012,
+      "val_fill": 0.9300109310036051,
+      "test_cost": 11730148.248131573,
+      "test_fill": 0.9077317251508392,
+      "params": {
+        "cr_override": 0.66,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7755460.705408812,
+      "val_fill": 0.9296704180109784,
+      "test_cost": 11652841.01183629,
+      "test_fill": 0.9076159958622021,
+      "params": {
+        "cr_override": 0.65,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7707437.929944754,
+      "val_fill": 0.9291999677430132,
+      "test_cost": 11584284.215293447,
+      "test_fill": 0.907301477787708,
+      "params": {
+        "cr_override": 0.64,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7667734.911474228,
+      "val_fill": 0.9283824738407538,
+      "test_cost": 11507631.377426574,
+      "test_fill": 0.9071860623133372,
+      "params": {
+        "cr_override": 0.63,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7494873.27107048,
+      "val_fill": 0.9282401159121885,
+      "test_cost": 11261496.261624344,
+      "test_fill": 0.9069261281861631,
+      "params": {
+        "cr_override": 0.6,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7449796.168917179,
+      "val_fill": 0.9274458290254006,
+      "test_cost": 11193742.165994214,
+      "test_fill": 0.9066906527475873,
+      "params": {
+        "cr_override": 0.59,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7399155.464932919,
+      "val_fill": 0.9268116801298814,
+      "test_cost": 11133244.847986033,
+      "test_fill": 0.9062394016096859,
+      "params": {
+        "cr_override": 0.58,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7351367.54308182,
+      "val_fill": 0.9263209571359502,
+      "test_cost": 11055948.663591167,
+      "test_fill": 0.9061162549675994,
+      "params": {
+        "cr_override": 0.57,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7331428.417274952,
+      "val_fill": 0.9253401358095583,
+      "test_cost": 10985053.178879596,
+      "test_fill": 0.9058246445977977,
+      "params": {
+        "cr_override": 0.56,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7300930.963025093,
+      "val_fill": 0.9246208565364562,
+      "test_cost": 10918336.655319477,
+      "test_fill": 0.9054108505730122,
+      "params": {
+        "cr_override": 0.55,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7245091.589726448,
+      "val_fill": 0.9240949808088035,
+      "test_cost": 10836260.928342333,
+      "test_fill": 0.905358916288571,
+      "params": {
+        "cr_override": 0.54,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7207415.803454876,
+      "val_fill": 0.9236195854088245,
+      "test_cost": 10781060.418068115,
+      "test_fill": 0.9047343518819873,
+      "params": {
+        "cr_override": 0.53,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7166986.016438663,
+      "val_fill": 0.9227172153134466,
+      "test_cost": 10725761.933122806,
+      "test_fill": 0.9041915334738723,
+      "params": {
+        "cr_override": 0.52,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7126098.667227745,
+      "val_fill": 0.922315853143856,
+      "test_cost": 10657821.173750902,
+      "test_fill": 0.9038868126648008,
+      "params": {
+        "cr_override": 0.51,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7093792.258320093,
+      "val_fill": 0.9214301814845144,
+      "test_cost": 10581726.384130383,
+      "test_fill": 0.9036395596120996,
+      "params": {
+        "cr_override": 0.5,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7058638.766343832,
+      "val_fill": 0.9209643270359567,
+      "test_cost": 10527694.455065344,
+      "test_fill": 0.903119355803743,
+      "params": {
+        "cr_override": 0.49,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7037475.599601269,
+      "val_fill": 0.91986527599127,
+      "test_cost": 10446848.174077516,
+      "test_fill": 0.9029700782193698,
+      "params": {
+        "cr_override": 0.48,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 7008755.261872947,
+      "val_fill": 0.9192905968813423,
+      "test_cost": 10401760.529869374,
+      "test_fill": 0.9022225635644804,
+      "params": {
+        "cr_override": 0.47,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6957904.015977025,
+      "val_fill": 0.9189956815583625,
+      "test_cost": 10345524.38053033,
+      "test_fill": 0.9016373663021341,
+      "params": {
+        "cr_override": 0.46,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6931235.165302724,
+      "val_fill": 0.9180357022100458,
+      "test_cost": 10290922.40659942,
+      "test_fill": 0.9010972305816207,
+      "params": {
+        "cr_override": 0.45,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6899407.16237545,
+      "val_fill": 0.9171330029564151,
+      "test_cost": 10241664.306632617,
+      "test_fill": 0.9003766813590043,
+      "params": {
+        "cr_override": 0.44,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6886670.871930361,
+      "val_fill": 0.9157038914912485,
+      "test_cost": 10186482.191554142,
+      "test_fill": 0.8996915643228504,
+      "params": {
+        "cr_override": 0.43,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6875892.030384064,
+      "val_fill": 0.915052229846976,
+      "test_cost": 10910709.52833335,
+      "test_fill": 0.8874661178629342,
+      "params": {
+        "cr_override": 0.83,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6854850.47817421,
+      "val_fill": 0.9146750215174378,
+      "test_cost": 10114120.303382996,
+      "test_fill": 0.89940515681263,
+      "params": {
+        "cr_override": 0.42,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6808147.021853447,
+      "val_fill": 0.9141978942985002,
+      "test_cost": 10058169.036794303,
+      "test_fill": 0.8987802392699467,
+      "params": {
+        "cr_override": 0.41,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6763062.775835276,
+      "val_fill": 0.9135571712787951,
+      "test_cost": 9997274.8064419,
+      "test_fill": 0.8981553924055121,
+      "params": {
+        "cr_override": 0.4,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6747143.228173614,
+      "val_fill": 0.9123204807829502,
+      "test_cost": 9952383.152346015,
+      "test_fill": 0.8972512406982085,
+      "params": {
+        "cr_override": 0.39,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6685516.263836861,
+      "val_fill": 0.9120161849697712,
+      "test_cost": 9889808.504048456,
+      "test_fill": 0.8966519732229081,
+      "params": {
+        "cr_override": 0.38,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6669771.059473157,
+      "val_fill": 0.9103811599346163,
+      "test_cost": 9835020.795319945,
+      "test_fill": 0.8957984978196876,
+      "params": {
+        "cr_override": 0.37,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6627653.025981784,
+      "val_fill": 0.9096033975245615,
+      "test_cost": 9779735.222427547,
+      "test_fill": 0.8950292082960603,
+      "params": {
+        "cr_override": 0.36,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6614694.308229923,
+      "val_fill": 0.9082723009504682,
+      "test_cost": 9735383.20322094,
+      "test_fill": 0.8939918797507217,
+      "params": {
+        "cr_override": 0.35,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6587699.679469585,
+      "val_fill": 0.9068051025360166,
+      "test_cost": 9676162.528062822,
+      "test_fill": 0.893272420203445,
+      "params": {
+        "cr_override": 0.34,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6554232.930192232,
+      "val_fill": 0.9060352330339199,
+      "test_cost": 9625078.302281503,
+      "test_fill": 0.8923615316537812,
+      "params": {
+        "cr_override": 0.33,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6517172.464810312,
+      "val_fill": 0.9046426488633372,
+      "test_cost": 9568634.186532322,
+      "test_fill": 0.8914179375844278,
+      "params": {
+        "cr_override": 0.32,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6515174.278657913,
+      "val_fill": 0.902764561913163,
+      "test_cost": 9524998.743363576,
+      "test_fill": 0.8901908166875571,
+      "params": {
+        "cr_override": 0.31,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6495884.491841078,
+      "val_fill": 0.9015019330657285,
+      "test_cost": 9477027.495699618,
+      "test_fill": 0.8891990501729549,
+      "params": {
+        "cr_override": 0.3,
+        "lead_time": 5.0
+      }
+    },
+    {
+      "val_cost": 6461613.926824093,
+      "val_fill": 0.8996354011789123,
+      "test_cost": 10112810.627036612,
+      "test_fill": 0.8766347398193884,
+      "params": {
+        "cr_override": 0.7,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6449850.123457193,
+      "val_fill": 0.8981721009295633,
+      "test_cost": 10057162.071866691,
+      "test_fill": 0.8759619655197762,
+      "params": {
+        "cr_override": 0.69,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6435192.514434338,
+      "val_fill": 0.8970379097910375,
+      "test_cost": 10017208.364995062,
+      "test_fill": 0.8748884209151213,
+      "params": {
+        "cr_override": 0.68,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6414198.790344715,
+      "val_fill": 0.8958746234215177,
+      "test_cost": 9969128.931251386,
+      "test_fill": 0.8740138619073515,
+      "params": {
+        "cr_override": 0.67,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6403459.803333759,
+      "val_fill": 0.8943359827708759,
+      "test_cost": 9925581.525216095,
+      "test_fill": 0.872927023775523,
+      "params": {
+        "cr_override": 0.66,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6395386.118148327,
+      "val_fill": 0.891134717002817,
+      "test_cost": 9844417.48552254,
+      "test_fill": 0.8708184699967912,
+      "params": {
+        "cr_override": 0.64,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6390433.926114082,
+      "val_fill": 0.8895743661977453,
+      "test_cost": 9792995.30835064,
+      "test_fill": 0.8702054371415767,
+      "params": {
+        "cr_override": 0.63,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6356560.339033604,
+      "val_fill": 0.8886838778327377,
+      "test_cost": 9764480.507901868,
+      "test_fill": 0.8689751114336528,
+      "params": {
+        "cr_override": 0.62,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6344712.7696380615,
+      "val_fill": 0.887138364421258,
+      "test_cost": 9733785.352697073,
+      "test_fill": 0.8677668909017754,
+      "params": {
+        "cr_override": 0.61,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6338178.728232026,
+      "val_fill": 0.8859474892735706,
+      "test_cost": 9685976.793563116,
+      "test_fill": 0.8670334441532549,
+      "params": {
+        "cr_override": 0.6,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6316544.798685074,
+      "val_fill": 0.8849642135155568,
+      "test_cost": 9659280.381145993,
+      "test_fill": 0.8658403652956463,
+      "params": {
+        "cr_override": 0.59,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6311498.106515884,
+      "val_fill": 0.881321082815567,
+      "test_cost": 9586332.878096623,
+      "test_fill": 0.8637977206615596,
+      "params": {
+        "cr_override": 0.57,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6290711.460091352,
+      "val_fill": 0.8803607565716949,
+      "test_cost": 9555381.523893444,
+      "test_fill": 0.8626609955113037,
+      "params": {
+        "cr_override": 0.56,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6274630.829393864,
+      "val_fill": 0.8789572912965371,
+      "test_cost": 9527192.8553456,
+      "test_fill": 0.861462378582401,
+      "params": {
+        "cr_override": 0.55,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6258244.855986953,
+      "val_fill": 0.87770103912778,
+      "test_cost": 9505083.880832054,
+      "test_fill": 0.8599882290930781,
+      "params": {
+        "cr_override": 0.54,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6255806.3945121765,
+      "val_fill": 0.8726008449656629,
+      "test_cost": 9441369.825662212,
+      "test_fill": 0.855897251408048,
+      "params": {
+        "cr_override": 0.51,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6254015.149727821,
+      "val_fill": 0.8708039237943039,
+      "test_cost": 9417303.586624825,
+      "test_fill": 0.8543761984263728,
+      "params": {
+        "cr_override": 0.5,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6248756.2685751915,
+      "val_fill": 0.8693580850818287,
+      "test_cost": 9390201.98429555,
+      "test_fill": 0.8530978038983336,
+      "params": {
+        "cr_override": 0.49,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6246744.521811664,
+      "val_fill": 0.8674056292349965,
+      "test_cost": 9366137.458647836,
+      "test_fill": 0.8517819073760919,
+      "params": {
+        "cr_override": 0.48,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6232130.9859134555,
+      "val_fill": 0.8662042839822224,
+      "test_cost": 9355707.529968318,
+      "test_fill": 0.8502389749784548,
+      "params": {
+        "cr_override": 0.47,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6227766.267492533,
+      "val_fill": 0.8640928356801438,
+      "test_cost": 9332360.597579988,
+      "test_fill": 0.8489300504248547,
+      "params": {
+        "cr_override": 0.46,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6215524.919481754,
+      "val_fill": 0.855037289768239,
+      "test_cost": 9253894.789656976,
+      "test_fill": 0.8406550340181194,
+      "params": {
+        "cr_override": 0.41,
+        "lead_time": 4.0
+      }
+    }
+  ],
+  "(s,S) biết sức chứa": [
+    {
+      "val_cost": 7893069.478613377,
+      "val_fill": 0.9239077801166166,
+      "test_cost": 12382476.220924767,
+      "test_fill": 0.8877839474324604,
+      "params": {
+        "service_level": 0.81,
+        "q_factor": 0.75,
+        "lead_time": 5.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7878647.816000938,
+      "val_fill": 0.9238634694087762,
+      "test_cost": 12330399.366619373,
+      "test_fill": 0.888052733727628,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 0.75,
+        "lead_time": 5.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7858032.581014156,
+      "val_fill": 0.9234916850377861,
+      "test_cost": 12301717.002320945,
+      "test_fill": 0.8874978152456066,
+      "params": {
+        "service_level": 0.82,
+        "q_factor": 0.5,
+        "lead_time": 5.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7789636.1056731045,
+      "val_fill": 0.9234868326780479,
+      "test_cost": 12193629.237807292,
+      "test_fill": 0.8879099902314075,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 0.5,
+        "lead_time": 5.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7782528.012586355,
+      "val_fill": 0.9231182254583548,
+      "test_cost": 12220313.360396385,
+      "test_fill": 0.8864684367277503,
+      "params": {
+        "service_level": 0.83,
+        "q_factor": 0.25,
+        "lead_time": 5.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7741725.986660004,
+      "val_fill": 0.923064012575745,
+      "test_cost": 12167588.760753121,
+      "test_fill": 0.8864076084418406,
+      "params": {
+        "service_level": 0.82,
+        "q_factor": 0.25,
+        "lead_time": 5.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7678668.8495697975,
+      "val_fill": 0.9229920986221106,
+      "test_cost": 12039223.253363295,
+      "test_fill": 0.887185542219759,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 0.25,
+        "lead_time": 5.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7457598.525330067,
+      "val_fill": 0.9173900061826628,
+      "test_cost": 11710965.255307738,
+      "test_fill": 0.8824521046167775,
+      "params": {
+        "service_level": 0.85,
+        "q_factor": 2.0,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7431397.497422218,
+      "val_fill": 0.9173097011935512,
+      "test_cost": 11644857.18761421,
+      "test_fill": 0.8827762826862932,
+      "params": {
+        "service_level": 0.84,
+        "q_factor": 2.0,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7390180.7112801075,
+      "val_fill": 0.9172295216140252,
+      "test_cost": 11593164.771489441,
+      "test_fill": 0.8828264694232325,
+      "params": {
+        "service_level": 0.83,
+        "q_factor": 2.0,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7372170.199337006,
+      "val_fill": 0.9171486046554068,
+      "test_cost": 11702948.563552475,
+      "test_fill": 0.87825583366232,
+      "params": {
+        "service_level": 0.92,
+        "q_factor": 0.75,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7301773.868943214,
+      "val_fill": 0.9170753772722358,
+      "test_cost": 11492282.430098295,
+      "test_fill": 0.8818523549320214,
+      "params": {
+        "service_level": 0.85,
+        "q_factor": 1.5,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7281631.317705631,
+      "val_fill": 0.9166015858590051,
+      "test_cost": 11412692.814323155,
+      "test_fill": 0.8831506869977637,
+      "params": {
+        "service_level": 0.82,
+        "q_factor": 1.75,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7245695.2540512085,
+      "val_fill": 0.9165614323122919,
+      "test_cost": 11366456.08835922,
+      "test_fill": 0.8829412616634614,
+      "params": {
+        "service_level": 0.81,
+        "q_factor": 1.75,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7211953.253671467,
+      "val_fill": 0.9163613617247263,
+      "test_cost": 11413624.459687272,
+      "test_fill": 0.8799723146449231,
+      "params": {
+        "service_level": 0.87,
+        "q_factor": 1.0,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7171438.184504032,
+      "val_fill": 0.9161641160721697,
+      "test_cost": 11353414.989465345,
+      "test_fill": 0.8798723021350242,
+      "params": {
+        "service_level": 0.86,
+        "q_factor": 1.0,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7165594.602733374,
+      "val_fill": 0.9157919105286503,
+      "test_cost": 11261193.946141299,
+      "test_fill": 0.8822364225686327,
+      "params": {
+        "service_level": 0.81,
+        "q_factor": 1.5,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7111279.302877903,
+      "val_fill": 0.9155233081122269,
+      "test_cost": 11304512.279873777,
+      "test_fill": 0.8786726605298715,
+      "params": {
+        "service_level": 0.87,
+        "q_factor": 0.75,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7064783.659200549,
+      "val_fill": 0.9152367599045277,
+      "test_cost": 11232846.034698129,
+      "test_fill": 0.8789454052587085,
+      "params": {
+        "service_level": 0.86,
+        "q_factor": 0.75,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 7019818.223734379,
+      "val_fill": 0.9148152989131584,
+      "test_cost": 11178281.700058794,
+      "test_fill": 0.8785552137537196,
+      "params": {
+        "service_level": 0.85,
+        "q_factor": 0.75,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6980944.516135454,
+      "val_fill": 0.9147094462467321,
+      "test_cost": 11194085.334037933,
+      "test_fill": 0.8767503116260387,
+      "params": {
+        "service_level": 0.87,
+        "q_factor": 0.5,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6979923.668477297,
+      "val_fill": 0.9142046493732923,
+      "test_cost": 11123608.100895917,
+      "test_fill": 0.8783875624595818,
+      "params": {
+        "service_level": 0.84,
+        "q_factor": 0.75,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6971690.731201649,
+      "val_fill": 0.9138748106484702,
+      "test_cost": 11054950.25947357,
+      "test_fill": 0.8799687665446162,
+      "params": {
+        "service_level": 0.81,
+        "q_factor": 1.0,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6945085.066529751,
+      "val_fill": 0.9138216346157133,
+      "test_cost": 11126043.386649724,
+      "test_fill": 0.8767460159319047,
+      "params": {
+        "service_level": 0.86,
+        "q_factor": 0.5,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6928194.668421268,
+      "val_fill": 0.9137932693508406,
+      "test_cost": 11010159.433775973,
+      "test_fill": 0.879670372875244,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 1.0,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6902371.021702647,
+      "val_fill": 0.9134820137567952,
+      "test_cost": 10992215.140786115,
+      "test_fill": 0.8785891517434598,
+      "params": {
+        "service_level": 0.82,
+        "q_factor": 0.75,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6863065.087325096,
+      "val_fill": 0.912777240423484,
+      "test_cost": 10991037.256615099,
+      "test_fill": 0.8768602138600902,
+      "params": {
+        "service_level": 0.84,
+        "q_factor": 0.5,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6847290.5154726505,
+      "val_fill": 0.9121554306068659,
+      "test_cost": 10878493.111372383,
+      "test_fill": 0.8784101285187498,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 0.75,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6839818.273184419,
+      "val_fill": 0.9121314931806295,
+      "test_cost": 10927544.85815187,
+      "test_fill": 0.8767956116506027,
+      "params": {
+        "service_level": 0.83,
+        "q_factor": 0.5,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6809843.496922255,
+      "val_fill": 0.9112132159488576,
+      "test_cost": 10875509.717593702,
+      "test_fill": 0.876521783215434,
+      "params": {
+        "service_level": 0.82,
+        "q_factor": 0.5,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6769304.627352595,
+      "val_fill": 0.9108477328348932,
+      "test_cost": 10810970.65625345,
+      "test_fill": 0.8765241791348426,
+      "params": {
+        "service_level": 0.81,
+        "q_factor": 0.5,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6739514.646029949,
+      "val_fill": 0.9102843188474815,
+      "test_cost": 10758578.204379225,
+      "test_fill": 0.8761920806261784,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 0.5,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6737569.785954118,
+      "val_fill": 0.9091560085026515,
+      "test_cost": 10816302.879130393,
+      "test_fill": 0.8732603808861057,
+      "params": {
+        "service_level": 0.83,
+        "q_factor": 0.25,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6700127.154111147,
+      "val_fill": 0.9084598339017684,
+      "test_cost": 10753742.752221905,
+      "test_fill": 0.8733685341522359,
+      "params": {
+        "service_level": 0.82,
+        "q_factor": 0.25,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6663154.332859755,
+      "val_fill": 0.9079669745103363,
+      "test_cost": 10695951.016791277,
+      "test_fill": 0.873068458030504,
+      "params": {
+        "service_level": 0.81,
+        "q_factor": 0.25,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6634934.624433517,
+      "val_fill": 0.907250959241354,
+      "test_cost": 10654524.324243577,
+      "test_fill": 0.872432109118099,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 0.25,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6621716.355085373,
+      "val_fill": 0.8897852934406999,
+      "test_cost": 10793053.933794666,
+      "test_fill": 0.8516467282253983,
+      "params": {
+        "service_level": 0.94,
+        "q_factor": 1.0,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6604851.411684036,
+      "val_fill": 0.8882682742672653,
+      "test_cost": 10712637.92639091,
+      "test_fill": 0.8521389355095519,
+      "params": {
+        "service_level": 0.92,
+        "q_factor": 1.25,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6581695.996010184,
+      "val_fill": 0.887872786551055,
+      "test_cost": 10732497.683760071,
+      "test_fill": 0.8498836296125868,
+      "params": {
+        "service_level": 0.93,
+        "q_factor": 1.0,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6576039.874010086,
+      "val_fill": 0.885039531708715,
+      "test_cost": 10664111.129731202,
+      "test_fill": 0.8487348852800437,
+      "params": {
+        "service_level": 0.92,
+        "q_factor": 1.0,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6565692.842334151,
+      "val_fill": 0.8841968448974209,
+      "test_cost": 10584052.545724917,
+      "test_fill": 0.8500162716301621,
+      "params": {
+        "service_level": 0.9,
+        "q_factor": 1.25,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6551796.615912676,
+      "val_fill": 0.8839880015358835,
+      "test_cost": 10675411.434955144,
+      "test_fill": 0.8466751293195419,
+      "params": {
+        "service_level": 0.93,
+        "q_factor": 0.75,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6535710.862524033,
+      "val_fill": 0.8834328904012838,
+      "test_cost": 10597383.03854661,
+      "test_fill": 0.8475567236697965,
+      "params": {
+        "service_level": 0.91,
+        "q_factor": 1.0,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6533550.447526455,
+      "val_fill": 0.8824677283140029,
+      "test_cost": 10542369.5493946,
+      "test_fill": 0.8484601489983555,
+      "params": {
+        "service_level": 0.89,
+        "q_factor": 1.25,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6526311.351805687,
+      "val_fill": 0.8815793729021831,
+      "test_cost": 10613528.36581002,
+      "test_fill": 0.8449493277757321,
+      "params": {
+        "service_level": 0.92,
+        "q_factor": 0.75,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6514796.48916769,
+      "val_fill": 0.8811947599496129,
+      "test_cost": 10535918.870201837,
+      "test_fill": 0.8463657972934315,
+      "params": {
+        "service_level": 0.9,
+        "q_factor": 1.0,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6502648.270967007,
+      "val_fill": 0.8811818191648471,
+      "test_cost": 10470016.534666976,
+      "test_fill": 0.8476923788626789,
+      "params": {
+        "service_level": 0.88,
+        "q_factor": 1.25,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6500142.4193485975,
+      "val_fill": 0.8796022813625892,
+      "test_cost": 10373186.051308442,
+      "test_fill": 0.8484182325158894,
+      "params": {
+        "service_level": 0.85,
+        "q_factor": 1.5,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6484962.8328027725,
+      "val_fill": 0.8795939042698362,
+      "test_cost": 10413288.813377125,
+      "test_fill": 0.8467431221536131,
+      "params": {
+        "service_level": 0.87,
+        "q_factor": 1.25,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6468220.814499855,
+      "val_fill": 0.8774966783649869,
+      "test_cost": 10485442.573601807,
+      "test_fill": 0.8423069850346341,
+      "params": {
+        "service_level": 0.9,
+        "q_factor": 0.75,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6460962.816058636,
+      "val_fill": 0.8762925282574907,
+      "test_cost": 10022477.023751665,
+      "test_fill": 0.8457748980640817,
+      "params": {
+        "service_level": 0.81,
+        "q_factor": 0.25,
+        "lead_time": 4.0,
+        "kappa": 1.2
+      }
+    },
+    {
+      "val_cost": 6450514.30781436,
+      "val_fill": 0.8758375885453824,
+      "test_cost": 9985096.16778235,
+      "test_fill": 0.8459285643904331,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 0.25,
+        "lead_time": 4.0,
+        "kappa": 1.2
+      }
+    },
+    {
+      "val_cost": 6450261.1683905125,
+      "val_fill": 0.8754282288405515,
+      "test_cost": 10440355.429152433,
+      "test_fill": 0.8409178852665735,
+      "params": {
+        "service_level": 0.89,
+        "q_factor": 0.75,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6441628.644723892,
+      "val_fill": 0.8741424422008919,
+      "test_cost": 10321429.529164381,
+      "test_fill": 0.8421361024796818,
+      "params": {
+        "service_level": 0.86,
+        "q_factor": 1.0,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6433645.519225597,
+      "val_fill": 0.8734381875012045,
+      "test_cost": 10376276.898632502,
+      "test_fill": 0.839896367365567,
+      "params": {
+        "service_level": 0.88,
+        "q_factor": 0.75,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6428992.478505611,
+      "val_fill": 0.8722659911804391,
+      "test_cost": 10254668.900158895,
+      "test_fill": 0.8413586098556702,
+      "params": {
+        "service_level": 0.85,
+        "q_factor": 1.0,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6428445.714547396,
+      "val_fill": 0.8690947015002364,
+      "test_cost": 10289649.446856309,
+      "test_fill": 0.8373548432875634,
+      "params": {
+        "service_level": 0.86,
+        "q_factor": 0.75,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6428381.438713551,
+      "val_fill": 0.8676543673607501,
+      "test_cost": 10113940.393182604,
+      "test_fill": 0.83978594273857,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 1.25,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6419216.554258347,
+      "val_fill": 0.8671428051773631,
+      "test_cost": 10239066.041550696,
+      "test_fill": 0.8360620570034286,
+      "params": {
+        "service_level": 0.85,
+        "q_factor": 0.75,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6406339.101844311,
+      "val_fill": 0.8670715306779476,
+      "test_cost": 10138670.949776633,
+      "test_fill": 0.8379907061545236,
+      "params": {
+        "service_level": 0.82,
+        "q_factor": 1.0,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6397964.050351143,
+      "val_fill": 0.8635448171669884,
+      "test_cost": 10073750.47059044,
+      "test_fill": 0.8353706819438962,
+      "params": {
+        "service_level": 0.8,
+        "q_factor": 1.0,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    }
+  ],
+  "Newsvendor dự báo": [
+    {
+      "val_cost": 7010776.033578396,
+      "val_fill": 0.9441919842206741,
+      "test_cost": 10111307.083285237,
+      "test_fill": 0.9355963758772482,
+      "params": {
+        "cr_override": 0.64,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6937967.246023178,
+      "val_fill": 0.9440912706420637,
+      "test_cost": 10003546.34459722,
+      "test_fill": 0.9357411744039656,
+      "params": {
+        "cr_override": 0.63,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6840229.897253573,
+      "val_fill": 0.9434145125404242,
+      "test_cost": 9831300.66208576,
+      "test_fill": 0.9354481619749035,
+      "params": {
+        "cr_override": 0.61,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6806855.687942266,
+      "val_fill": 0.9426449728858393,
+      "test_cost": 9741207.41351945,
+      "test_fill": 0.9354250783988572,
+      "params": {
+        "cr_override": 0.6,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6757738.362030506,
+      "val_fill": 0.9421894843459815,
+      "test_cost": 9653136.040155081,
+      "test_fill": 0.9353784090217496,
+      "params": {
+        "cr_override": 0.59,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6699520.2031002045,
+      "val_fill": 0.9418770177058431,
+      "test_cost": 9564242.826058323,
+      "test_fill": 0.9352967346575174,
+      "params": {
+        "cr_override": 0.58,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6650028.349411488,
+      "val_fill": 0.9416505179098904,
+      "test_cost": 9493243.629281495,
+      "test_fill": 0.9349887976314321,
+      "params": {
+        "cr_override": 0.57,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6530205.904691458,
+      "val_fill": 0.9416100210625441,
+      "test_cost": 9333897.364660274,
+      "test_fill": 0.9346452370155941,
+      "params": {
+        "cr_override": 0.55,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6509508.303022385,
+      "val_fill": 0.9408255134463004,
+      "test_cost": 9252530.987126274,
+      "test_fill": 0.9345069148483058,
+      "params": {
+        "cr_override": 0.54,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6454874.038078308,
+      "val_fill": 0.9408037996931088,
+      "test_cost": 9185228.136836505,
+      "test_fill": 0.934053984650015,
+      "params": {
+        "cr_override": 0.53,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6413210.458042651,
+      "val_fill": 0.9403235257038984,
+      "test_cost": 9108395.541590603,
+      "test_fill": 0.9339184332902396,
+      "params": {
+        "cr_override": 0.52,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6375717.708181858,
+      "val_fill": 0.9398266877755567,
+      "test_cost": 9044009.931390535,
+      "test_fill": 0.933545803289516,
+      "params": {
+        "cr_override": 0.51,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6326836.856693506,
+      "val_fill": 0.9396367885255099,
+      "test_cost": 8979734.179840108,
+      "test_fill": 0.9331684529494033,
+      "params": {
+        "cr_override": 0.5,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6307947.114682674,
+      "val_fill": 0.9390040743343644,
+      "test_cost": 8917924.174413035,
+      "test_fill": 0.932772760899325,
+      "params": {
+        "cr_override": 0.49,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6265608.16705513,
+      "val_fill": 0.9383415632000238,
+      "test_cost": 8857170.2670089,
+      "test_fill": 0.9323136918705811,
+      "params": {
+        "cr_override": 0.48,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6234612.62055552,
+      "val_fill": 0.9376641974152262,
+      "test_cost": 8794084.315668745,
+      "test_fill": 0.9318121840960271,
+      "params": {
+        "cr_override": 0.47,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6211764.196156502,
+      "val_fill": 0.9364457853246182,
+      "test_cost": 8744715.564193713,
+      "test_fill": 0.931192556743572,
+      "params": {
+        "cr_override": 0.46,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6179055.9422774315,
+      "val_fill": 0.9359298646626073,
+      "test_cost": 8688742.43835842,
+      "test_fill": 0.9306563268094317,
+      "params": {
+        "cr_override": 0.45,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6139518.407348812,
+      "val_fill": 0.9352984068512256,
+      "test_cost": 8633139.15207847,
+      "test_fill": 0.92999448715942,
+      "params": {
+        "cr_override": 0.44,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6112627.170402527,
+      "val_fill": 0.934321876367026,
+      "test_cost": 8578893.781390509,
+      "test_fill": 0.9294326674587227,
+      "params": {
+        "cr_override": 0.43,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6067709.864787102,
+      "val_fill": 0.9340792600313637,
+      "test_cost": 8526828.22156442,
+      "test_fill": 0.9287496140296676,
+      "params": {
+        "cr_override": 0.42,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 6027719.386243343,
+      "val_fill": 0.9334032142281503,
+      "test_cost": 8475266.993316557,
+      "test_fill": 0.9280333531744295,
+      "params": {
+        "cr_override": 0.41,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 5998609.134718418,
+      "val_fill": 0.9323934880245226,
+      "test_cost": 8426900.06151895,
+      "test_fill": 0.9272596412872386,
+      "params": {
+        "cr_override": 0.4,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 5968771.469711304,
+      "val_fill": 0.931434518792967,
+      "test_cost": 8380791.453594809,
+      "test_fill": 0.9265090095250703,
+      "params": {
+        "cr_override": 0.39,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 5913051.14294529,
+      "val_fill": 0.930849509962479,
+      "test_cost": 8342094.949825885,
+      "test_fill": 0.9256040657238194,
+      "params": {
+        "cr_override": 0.38,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 5891116.442852378,
+      "val_fill": 0.9298644665669534,
+      "test_cost": 8295411.670533085,
+      "test_fill": 0.9246616667611646,
+      "params": {
+        "cr_override": 0.37,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 5847865.260610461,
+      "val_fill": 0.9290014612402322,
+      "test_cost": 8250558.477064429,
+      "test_fill": 0.9238574302338091,
+      "params": {
+        "cr_override": 0.36,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 5825688.127051353,
+      "val_fill": 0.9279199677818024,
+      "test_cost": 8211602.240018443,
+      "test_fill": 0.9227816901473276,
+      "params": {
+        "cr_override": 0.35,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 5796344.18424201,
+      "val_fill": 0.9271218163849475,
+      "test_cost": 8169831.239916114,
+      "test_fill": 0.9216901116973919,
+      "params": {
+        "cr_override": 0.34,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 5753243.3404045105,
+      "val_fill": 0.9260370266917071,
+      "test_cost": 8137265.369910838,
+      "test_fill": 0.9205232971750305,
+      "params": {
+        "cr_override": 0.33,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 5730338.0181725025,
+      "val_fill": 0.9244806839420356,
+      "test_cost": 8098853.167404874,
+      "test_fill": 0.9193549926235212,
+      "params": {
+        "cr_override": 0.32,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 5697129.648976028,
+      "val_fill": 0.9236579796182396,
+      "test_cost": 8060683.599453213,
+      "test_fill": 0.918146934933921,
+      "params": {
+        "cr_override": 0.31,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 5679262.635260344,
+      "val_fill": 0.9225055110782066,
+      "test_cost": 8027293.184934258,
+      "test_fill": 0.9169189163002712,
+      "params": {
+        "cr_override": 0.3,
+        "lead_time": 4.0
+      }
+    },
+    {
+      "val_cost": 5655999.148628712,
+      "val_fill": 0.9210356807544507,
+      "test_cost": 8373054.8748318115,
+      "test_fill": 0.914788367683972,
+      "params": {
+        "cr_override": 0.71,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5617337.986115813,
+      "val_fill": 0.9202861179697484,
+      "test_cost": 8308236.61643369,
+      "test_fill": 0.9140557721745796,
+      "params": {
+        "cr_override": 0.7,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5588275.3365364075,
+      "val_fill": 0.9194173026870704,
+      "test_cost": 8239136.89470764,
+      "test_fill": 0.9134890889420325,
+      "params": {
+        "cr_override": 0.69,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5565338.334465504,
+      "val_fill": 0.9184589001824466,
+      "test_cost": 8169646.717433409,
+      "test_fill": 0.9128328724847605,
+      "params": {
+        "cr_override": 0.68,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5554101.921018124,
+      "val_fill": 0.9170348244351386,
+      "test_cost": 8110926.662305325,
+      "test_fill": 0.9121167976041052,
+      "params": {
+        "cr_override": 0.67,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5521907.167868853,
+      "val_fill": 0.9161063768226358,
+      "test_cost": 8065020.20257734,
+      "test_fill": 0.9112170713436687,
+      "params": {
+        "cr_override": 0.66,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5511238.845517635,
+      "val_fill": 0.9146608253514357,
+      "test_cost": 8005884.742998421,
+      "test_fill": 0.9103778828583059,
+      "params": {
+        "cr_override": 0.65,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5480561.209389687,
+      "val_fill": 0.9137298259347735,
+      "test_cost": 7963675.023637603,
+      "test_fill": 0.9094358015305238,
+      "params": {
+        "cr_override": 0.64,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5466722.14871645,
+      "val_fill": 0.9124647811119085,
+      "test_cost": 7914023.211126997,
+      "test_fill": 0.9085109223392028,
+      "params": {
+        "cr_override": 0.63,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5445889.852566123,
+      "val_fill": 0.9111732596233497,
+      "test_cost": 7882156.547440807,
+      "test_fill": 0.9073620515966444,
+      "params": {
+        "cr_override": 0.62,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5428061.251131058,
+      "val_fill": 0.9102448196562336,
+      "test_cost": 7844222.15236095,
+      "test_fill": 0.9061497724613716,
+      "params": {
+        "cr_override": 0.61,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5418485.109356523,
+      "val_fill": 0.9088885708479311,
+      "test_cost": 7803375.164081216,
+      "test_fill": 0.9051427280529887,
+      "params": {
+        "cr_override": 0.6,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5416268.025351524,
+      "val_fill": 0.907277477001126,
+      "test_cost": 7769055.3447003765,
+      "test_fill": 0.9039059041927153,
+      "params": {
+        "cr_override": 0.59,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5400602.08044529,
+      "val_fill": 0.9061172626220491,
+      "test_cost": 7738636.852820023,
+      "test_fill": 0.9027172288839604,
+      "params": {
+        "cr_override": 0.58,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5383599.003875732,
+      "val_fill": 0.9051152147848951,
+      "test_cost": 7711484.951107093,
+      "test_fill": 0.9014226599075796,
+      "params": {
+        "cr_override": 0.57,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5371844.303796768,
+      "val_fill": 0.9037725792675577,
+      "test_cost": 7692792.423007417,
+      "test_fill": 0.900194348062314,
+      "params": {
+        "cr_override": 0.56,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5371662.211899996,
+      "val_fill": 0.8872592496036786,
+      "test_cost": 7523390.386206822,
+      "test_fill": 0.8854411103551391,
+      "params": {
+        "cr_override": 0.46,
+        "lead_time": 3.0
+      }
+    },
+    {
+      "val_cost": 5357729.901090622,
+      "val_fill": 0.8840387409909933,
+      "test_cost": 7515061.76463956,
+      "test_fill": 0.8818354641754687,
+      "params": {
+        "cr_override": 0.44,
+        "lead_time": 3.0
+      }
+    }
+  ],
+  "Newsvendor dự báo biết sức chứa": [
+    {
+      "val_cost": 6377982.193347931,
+      "val_fill": 0.9414430750418255,
+      "test_cost": 9484166.262396019,
+      "test_fill": 0.9330694337457476,
+      "params": {
+        "cr_override": 0.69,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6343741.544542551,
+      "val_fill": 0.9412575258187127,
+      "test_cost": 9415745.244145062,
+      "test_fill": 0.9332899365972023,
+      "params": {
+        "cr_override": 0.68,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6307867.340349555,
+      "val_fill": 0.9411603302119389,
+      "test_cost": 9358963.176225582,
+      "test_fill": 0.9332950679849141,
+      "params": {
+        "cr_override": 0.67,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6267408.037302494,
+      "val_fill": 0.9410455894384506,
+      "test_cost": 9296860.934341507,
+      "test_fill": 0.9333608367385376,
+      "params": {
+        "cr_override": 0.66,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6248285.473642349,
+      "val_fill": 0.9407313939870742,
+      "test_cost": 9241684.591152752,
+      "test_fill": 0.9334039086189471,
+      "params": {
+        "cr_override": 0.65,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6214014.270029098,
+      "val_fill": 0.9405378515477059,
+      "test_cost": 9173335.294925041,
+      "test_fill": 0.933547531493619,
+      "params": {
+        "cr_override": 0.64,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6164378.776712894,
+      "val_fill": 0.9405100121705827,
+      "test_cost": 9114466.493813673,
+      "test_fill": 0.9334520767945548,
+      "params": {
+        "cr_override": 0.63,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6113792.368938804,
+      "val_fill": 0.9401599502729938,
+      "test_cost": 9006302.33845229,
+      "test_fill": 0.9333360237047934,
+      "params": {
+        "cr_override": 0.61,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6087213.850034714,
+      "val_fill": 0.9396583356088228,
+      "test_cost": 8964677.430231376,
+      "test_fill": 0.9329651742431431,
+      "params": {
+        "cr_override": 0.6,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6059207.953184426,
+      "val_fill": 0.939320074632833,
+      "test_cost": 8908822.124272894,
+      "test_fill": 0.9329151266427279,
+      "params": {
+        "cr_override": 0.59,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6034331.848489165,
+      "val_fill": 0.9388910293427997,
+      "test_cost": 8859683.437241586,
+      "test_fill": 0.9327450084184391,
+      "params": {
+        "cr_override": 0.58,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 6007014.153574467,
+      "val_fill": 0.9386541783925003,
+      "test_cost": 8811892.765627107,
+      "test_fill": 0.9324817409850424,
+      "params": {
+        "cr_override": 0.57,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5976545.562378645,
+      "val_fill": 0.9384931258669162,
+      "test_cost": 8762453.30232567,
+      "test_fill": 0.9322917776090676,
+      "params": {
+        "cr_override": 0.56,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5957095.052883983,
+      "val_fill": 0.938164407380764,
+      "test_cost": 8714569.513890782,
+      "test_fill": 0.9320467670266535,
+      "params": {
+        "cr_override": 0.55,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5932256.913477063,
+      "val_fill": 0.9376563378624481,
+      "test_cost": 8666984.891225034,
+      "test_fill": 0.9318493263804126,
+      "params": {
+        "cr_override": 0.54,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5915398.566320181,
+      "val_fill": 0.9368488142798188,
+      "test_cost": 8621475.434761612,
+      "test_fill": 0.9314447692948877,
+      "params": {
+        "cr_override": 0.53,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5886005.241083264,
+      "val_fill": 0.9367480116806568,
+      "test_cost": 8579190.76739672,
+      "test_fill": 0.9311775017984517,
+      "params": {
+        "cr_override": 0.52,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5873131.26301837,
+      "val_fill": 0.9360935529729517,
+      "test_cost": 8537727.971618729,
+      "test_fill": 0.93074013579799,
+      "params": {
+        "cr_override": 0.51,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5840976.372450829,
+      "val_fill": 0.9359838698145777,
+      "test_cost": 8501174.090515433,
+      "test_fill": 0.9302990824174209,
+      "params": {
+        "cr_override": 0.5,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5822273.169872284,
+      "val_fill": 0.9353913550532418,
+      "test_cost": 8456911.174419116,
+      "test_fill": 0.9299833514505582,
+      "params": {
+        "cr_override": 0.49,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5806871.102954626,
+      "val_fill": 0.9347480240532231,
+      "test_cost": 8418870.582446763,
+      "test_fill": 0.9294618306432321,
+      "params": {
+        "cr_override": 0.48,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5770000.556470871,
+      "val_fill": 0.9343760072006941,
+      "test_cost": 8381376.611254373,
+      "test_fill": 0.9288947852789484,
+      "params": {
+        "cr_override": 0.47,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5762943.432852864,
+      "val_fill": 0.9332808292751854,
+      "test_cost": 8352943.6034161365,
+      "test_fill": 0.9282983970409817,
+      "params": {
+        "cr_override": 0.46,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5733703.616941452,
+      "val_fill": 0.9330099754729241,
+      "test_cost": 8320234.810125796,
+      "test_fill": 0.9276779568189277,
+      "params": {
+        "cr_override": 0.45,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5705295.261203706,
+      "val_fill": 0.9325543337201483,
+      "test_cost": 8289473.119289895,
+      "test_fill": 0.9269629067121805,
+      "params": {
+        "cr_override": 0.44,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5697509.04882741,
+      "val_fill": 0.9318033066293503,
+      "test_cost": 8255519.654553773,
+      "test_fill": 0.9264195554846587,
+      "params": {
+        "cr_override": 0.43,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5663827.425056815,
+      "val_fill": 0.9309935280504789,
+      "test_cost": 8224587.949985085,
+      "test_fill": 0.9257882558747502,
+      "params": {
+        "cr_override": 0.42,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5641926.503969669,
+      "val_fill": 0.930290328763943,
+      "test_cost": 8192314.852545833,
+      "test_fill": 0.9250522857543443,
+      "params": {
+        "cr_override": 0.41,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5626986.336146116,
+      "val_fill": 0.929583591371282,
+      "test_cost": 8164336.234088643,
+      "test_fill": 0.9242390197839447,
+      "params": {
+        "cr_override": 0.4,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5604342.054909468,
+      "val_fill": 0.9289388983373266,
+      "test_cost": 8134943.816032466,
+      "test_fill": 0.923368469796828,
+      "params": {
+        "cr_override": 0.39,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5595157.003150761,
+      "val_fill": 0.9278968251354396,
+      "test_cost": 8106556.314924443,
+      "test_fill": 0.9224561383647492,
+      "params": {
+        "cr_override": 0.38,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5579829.781064987,
+      "val_fill": 0.9269857547683309,
+      "test_cost": 8068534.346690418,
+      "test_fill": 0.9217296697183223,
+      "params": {
+        "cr_override": 0.37,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5560777.791733861,
+      "val_fill": 0.9257472463518914,
+      "test_cost": 8044965.837128522,
+      "test_fill": 0.9208076494472602,
+      "params": {
+        "cr_override": 0.36,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5539892.981753588,
+      "val_fill": 0.9248127821404963,
+      "test_cost": 8016526.10927306,
+      "test_fill": 0.919813239687403,
+      "params": {
+        "cr_override": 0.35,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5513200.404780388,
+      "val_fill": 0.924203198100619,
+      "test_cost": 7995042.049971563,
+      "test_fill": 0.918709233912388,
+      "params": {
+        "cr_override": 0.34,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5481792.361093521,
+      "val_fill": 0.923559420111266,
+      "test_cost": 7973595.372538475,
+      "test_fill": 0.9175474363096466,
+      "params": {
+        "cr_override": 0.33,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5472275.100009918,
+      "val_fill": 0.9219557255032225,
+      "test_cost": 7947342.2772927685,
+      "test_fill": 0.9163537713801521,
+      "params": {
+        "cr_override": 0.32,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5460809.953094482,
+      "val_fill": 0.9206643976735207,
+      "test_cost": 7923900.133238107,
+      "test_fill": 0.9151900822178919,
+      "params": {
+        "cr_override": 0.31,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5448211.768034816,
+      "val_fill": 0.9195668445995021,
+      "test_cost": 7901687.717695185,
+      "test_fill": 0.9139638752884587,
+      "params": {
+        "cr_override": 0.3,
+        "lead_time": 4.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5426141.905786991,
+      "val_fill": 0.9150691682686182,
+      "test_cost": 7994504.5606569685,
+      "test_fill": 0.9105833684270676,
+      "params": {
+        "cr_override": 0.68,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5409332.866952419,
+      "val_fill": 0.9141239052304759,
+      "test_cost": 7946594.974614422,
+      "test_fill": 0.9099207189512523,
+      "params": {
+        "cr_override": 0.67,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5397109.573254585,
+      "val_fill": 0.9129260838646559,
+      "test_cost": 7907533.323405095,
+      "test_fill": 0.9091701831310937,
+      "params": {
+        "cr_override": 0.66,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5390438.467702866,
+      "val_fill": 0.9117447969785557,
+      "test_cost": 7867742.0792727275,
+      "test_fill": 0.908260198018491,
+      "params": {
+        "cr_override": 0.65,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5372849.988620758,
+      "val_fill": 0.9108359465841682,
+      "test_cost": 7838502.816130658,
+      "test_fill": 0.9072859600145045,
+      "params": {
+        "cr_override": 0.64,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5365894.22451663,
+      "val_fill": 0.9095813264089868,
+      "test_cost": 7807059.952318176,
+      "test_fill": 0.9062342208203693,
+      "params": {
+        "cr_override": 0.63,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5360066.904909134,
+      "val_fill": 0.9081092154740694,
+      "test_cost": 7786794.914388774,
+      "test_fill": 0.9050786823763506,
+      "params": {
+        "cr_override": 0.62,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5345509.73105967,
+      "val_fill": 0.9072895370712165,
+      "test_cost": 7749090.933793301,
+      "test_fill": 0.9040901040445777,
+      "params": {
+        "cr_override": 0.61,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5338434.070707202,
+      "val_fill": 0.9060328519115846,
+      "test_cost": 7728571.236856496,
+      "test_fill": 0.9029019061285134,
+      "params": {
+        "cr_override": 0.6,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5337803.205037117,
+      "val_fill": 0.9044980788556451,
+      "test_cost": 7699741.3226974225,
+      "test_fill": 0.9017649612830552,
+      "params": {
+        "cr_override": 0.59,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5325707.256732941,
+      "val_fill": 0.9033501391550252,
+      "test_cost": 7676188.467731585,
+      "test_fill": 0.9006250011585256,
+      "params": {
+        "cr_override": 0.58,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5312618.104358792,
+      "val_fill": 0.9024286700511682,
+      "test_cost": 7663089.037104601,
+      "test_fill": 0.8992618460610822,
+      "params": {
+        "cr_override": 0.57,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    },
+    {
+      "val_cost": 5309410.966584504,
+      "val_fill": 0.900911955296358,
+      "test_cost": 7651605.617952164,
+      "test_fill": 0.8980351442299842,
+      "params": {
+        "cr_override": 0.56,
+        "lead_time": 3.0,
+        "kappa": 1.5
+      }
+    }
+  ],
+  "EOQ theo nhóm": [
+    {
+      "val_cost": 10230828.107343674,
+      "val_fill": 0.7042340350409984,
+      "test_cost": 14263556.636631513,
+      "test_fill": 0.6911945951788919,
+      "params": {
+        "0": {
+          "q_factor": 1.0,
+          "lead_time": 6.0
+        },
+        "1": {
+          "q_factor": 1.5,
+          "lead_time": 6.0
+        },
+        "2": {
+          "q_factor": 2.0,
+          "lead_time": 5.5
+        },
+        "3": {
+          "q_factor": 3.0,
+          "lead_time": 4.5
+        }
+      }
+    },
+    {
+      "val_cost": 10039306.962239861,
+      "val_fill": 0.7040916811248739,
+      "test_cost": 14040523.288544051,
+      "test_fill": 0.6911106035451302,
+      "params": {
+        "0": {
+          "q_factor": 1.0,
+          "lead_time": 6.0
+        },
+        "1": {
+          "q_factor": 1.5,
+          "lead_time": 6.0
+        },
+        "2": {
+          "q_factor": 2.0,
+          "lead_time": 5.0
+        },
+        "3": {
+          "q_factor": 3.0,
+          "lead_time": 4.5
+        }
+      }
+    },
+    {
+      "val_cost": 10012617.603607655,
+      "val_fill": 0.7040371862046773,
+      "test_cost": 13999062.962510986,
+      "test_fill": 0.6913628296997945,
+      "params": {
+        "0": {
+          "q_factor": 1.0,
+          "lead_time": 6.0
+        },
+        "1": {
+          "q_factor": 1.5,
+          "lead_time": 5.5
+        },
+        "2": {
+          "q_factor": 2.0,
+          "lead_time": 5.0
+        },
+        "3": {
+          "q_factor": 3.0,
+          "lead_time": 4.5
+        }
+      }
+    },
+    {
+      "val_cost": 9904860.7521379,
+      "val_fill": 0.7033859422741299,
+      "test_cost": 13828796.032086397,
+      "test_fill": 0.6914535233295486,
+      "params": {
+        "0": {
+          "q_factor": 1.0,
+          "lead_time": 6.0
+        },
+        "1": {
+          "q_factor": 1.5,
+          "lead_time": 5.0
+        },
+        "2": {
+          "q_factor": 1.75,
+          "lead_time": 5.0
+        },
+        "3": {
+          "q_factor": 3.0,
+          "lead_time": 4.5
+        }
+      }
+    },
+    {
+      "val_cost": 9651093.282316208,
+      "val_fill": 0.6954246533579869,
+      "test_cost": 13433278.94548229,
+      "test_fill": 0.6858511610844599,
+      "params": {
+        "0": {
+          "q_factor": 1.0,
+          "lead_time": 5.5
+        },
+        "1": {
+          "q_factor": 1.5,
+          "lead_time": 5.0
+        },
+        "2": {
+          "q_factor": 1.5,
+          "lead_time": 5.0
+        },
+        "3": {
+          "q_factor": 3.0,
+          "lead_time": 4.0
+        }
+      }
+    },
+    {
+      "val_cost": 9547432.208328724,
+      "val_fill": 0.6929615884761914,
+      "test_cost": 13284777.939841341,
+      "test_fill": 0.6841692449722916,
+      "params": {
+        "0": {
+          "q_factor": 1.25,
+          "lead_time": 5.0
+        },
+        "1": {
+          "q_factor": 1.5,
+          "lead_time": 5.0
+        },
+        "2": {
+          "q_factor": 1.5,
+          "lead_time": 4.5
+        },
+        "3": {
+          "q_factor": 3.0,
+          "lead_time": 4.0
+        }
+      }
+    },
+    {
+      "val_cost": 9530850.545460701,
+      "val_fill": 0.6924082866950627,
+      "test_cost": 13246635.080498831,
+      "test_fill": 0.6838926632614908,
+      "params": {
+        "0": {
+          "q_factor": 1.25,
+          "lead_time": 4.5
+        },
+        "1": {
+          "q_factor": 1.5,
+          "lead_time": 4.5
+        },
+        "2": {
+          "q_factor": 1.5,
+          "lead_time": 4.5
+        },
+        "3": {
+          "q_factor": 3.0,
+          "lead_time": 4.0
+        }
+      }
+    },
+    {
+      "val_cost": 9465869.091405869,
+      "val_fill": 0.6877691948132665,
+      "test_cost": 13115452.752697516,
+      "test_fill": 0.680365828296453,
+      "params": {
+        "0": {
+          "q_factor": 1.0,
+          "lead_time": 4.5
+        },
+        "1": {
+          "q_factor": 1.5,
+          "lead_time": 4.0
+        },
+        "2": {
+          "q_factor": 1.5,
+          "lead_time": 4.0
+        },
+        "3": {
+          "q_factor": 3.0,
+          "lead_time": 4.0
+        }
+      }
+    },
+    {
+      "val_cost": 9463270.166417837,
+      "val_fill": 0.6876488079503422,
+      "test_cost": 13110795.72379675,
+      "test_fill": 0.6803005957592366,
+      "params": {
+        "0": {
+          "q_factor": 1.0,
+          "lead_time": 4.0
+        },
+        "1": {
+          "q_factor": 1.5,
+          "lead_time": 4.0
+        },
+        "2": {
+          "q_factor": 1.5,
+          "lead_time": 4.0
+        },
+        "3": {
+          "q_factor": 3.0,
+          "lead_time": 4.0
+        }
+      }
+    },
+    {
+      "val_cost": 9458342.310407639,
+      "val_fill": 0.6874207306952558,
+      "test_cost": 13108579.903635478,
+      "test_fill": 0.6799450301377803,
+      "params": {
+        "0": {
+          "q_factor": 1.0,
+          "lead_time": 4.0
+        },
+        "1": {
+          "q_factor": 1.25,
+          "lead_time": 4.0
+        },
+        "2": {
+          "q_factor": 1.5,
+          "lead_time": 4.0
+        },
+        "3": {
+          "q_factor": 3.0,
+          "lead_time": 4.0
+        }
+      }
+    },
+    {
+      "val_cost": 9447291.238657475,
+      "val_fill": 0.6746298411416936,
+      "test_cost": 12956509.803860163,
+      "test_fill": 0.6703355146511539,
+      "params": {
+        "0": {
+          "q_factor": 1.0,
+          "lead_time": 4.0
+        },
+        "1": {
+          "q_factor": 1.25,
+          "lead_time": 4.0
+        },
+        "2": {
+          "q_factor": 1.5,
+          "lead_time": 4.0
+        },
+        "3": {
+          "q_factor": 3.0,
+          "lead_time": 3.5
+        }
+      }
+    },
+    {
+      "val_cost": 9417388.314871311,
+      "val_fill": 0.6691165093850238,
+      "test_cost": 12895206.386834295,
+      "test_fill": 0.665463916333916,
+      "params": {
+        "0": {
+          "q_factor": 1.0,
+          "lead_time": 4.0
+        },
+        "1": {
+          "q_factor": 1.25,
+          "lead_time": 4.0
+        },
+        "2": {
+          "q_factor": 1.5,
+          "lead_time": 3.5
+        },
+        "3": {
+          "q_factor": 3.0,
+          "lead_time": 3.5
+        }
+      }
+    },
+    {
+      "val_cost": 9413335.999594688,
+      "val_fill": 0.6686177873070323,
+      "test_cost": 12879579.184573388,
+      "test_fill": 0.6651732562618596,
+      "params": {
+        "0": {
+          "q_factor": 1.0,
+          "lead_time": 4.0
+        },
+        "1": {
+          "q_factor": 1.5,
+          "lead_time": 3.5
+        },
+        "2": {
+          "q_factor": 1.5,
+          "lead_time": 3.5
+        },
+        "3": {
+          "q_factor": 3.0,
+          "lead_time": 3.5
+        }
+      }
+    }
+  ],
+  "(s,S) theo nhóm": [
+    {
+      "val_cost": 9360891.904565811,
+      "val_fill": 0.9303620221376148,
+      "test_cost": 13479705.855416695,
+      "test_fill": 0.9098415278495865,
+      "params": {
+        "0": {
+          "service_level": 0.92,
+          "q_factor": 1.0,
+          "lead_time": 3.0
+        },
+        "1": {
+          "service_level": 0.995,
+          "q_factor": 1.0,
+          "lead_time": 3.0
+        },
+        "2": {
+          "service_level": 0.96,
+          "q_factor": 0.75,
+          "lead_time": 4.0
+        },
+        "3": {
+          "service_level": 0.8,
+          "q_factor": 0.25,
+          "lead_time": 5.0
+        }
+      }
+    },
+    {
+      "val_cost": 9309686.962394714,
+      "val_fill": 0.9301410508920076,
+      "test_cost": 13365393.64826444,
+      "test_fill": 0.910798101023368,
+      "params": {
+        "0": {
+          "service_level": 0.92,
+          "q_factor": 1.0,
+          "lead_time": 3.0
+        },
+        "1": {
+          "service_level": 0.81,
+          "q_factor": 1.0,
+          "lead_time": 4.0
+        },
+        "2": {
+          "service_level": 0.96,
+          "q_factor": 0.75,
+          "lead_time": 4.0
+        },
+        "3": {
+          "service_level": 0.8,
+          "q_factor": 0.25,
+          "lead_time": 5.0
+        }
+      }
+    },
+    {
+      "val_cost": 7602720.044298887,
+      "val_fill": 0.9205846830576918,
+      "test_cost": 11727636.167150978,
+      "test_fill": 0.8941290128117558,
+      "params": {
+        "0": {
+          "service_level": 0.92,
+          "q_factor": 1.0,
+          "lead_time": 3.0
+        },
+        "1": {
+          "service_level": 0.8,
+          "q_factor": 0.75,
+          "lead_time": 4.0
+        },
+        "2": {
+          "service_level": 0.93,
+          "q_factor": 0.75,
+          "lead_time": 4.0
+        },
+        "3": {
+          "service_level": 0.82,
+          "q_factor": 0.5,
+          "lead_time": 4.0
+        }
+      }
+    },
+    {
+      "val_cost": 7083368.886684656,
+      "val_fill": 0.9191409726228381,
+      "test_cost": 11151493.543537728,
+      "test_fill": 0.8917459234217514,
+      "params": {
+        "0": {
+          "service_level": 0.89,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        },
+        "1": {
+          "service_level": 0.8,
+          "q_factor": 0.75,
+          "lead_time": 4.0
+        },
+        "2": {
+          "service_level": 0.8,
+          "q_factor": 0.75,
+          "lead_time": 4.0
+        },
+        "3": {
+          "service_level": 0.81,
+          "q_factor": 0.25,
+          "lead_time": 4.0
+        }
+      }
+    },
+    {
+      "val_cost": 7019603.099417925,
+      "val_fill": 0.9186572800619761,
+      "test_cost": 11074858.998831129,
+      "test_fill": 0.8913491291299133,
+      "params": {
+        "0": {
+          "service_level": 0.81,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        },
+        "1": {
+          "service_level": 0.8,
+          "q_factor": 0.75,
+          "lead_time": 4.0
+        },
+        "2": {
+          "service_level": 0.8,
+          "q_factor": 0.5,
+          "lead_time": 4.0
+        },
+        "3": {
+          "service_level": 0.81,
+          "q_factor": 0.25,
+          "lead_time": 4.0
+        }
+      }
+    },
+    {
+      "val_cost": 6999839.0640928745,
+      "val_fill": 0.9177979886546848,
+      "test_cost": 11036414.033234915,
+      "test_fill": 0.8909887786752733,
+      "params": {
+        "0": {
+          "service_level": 0.81,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        },
+        "1": {
+          "service_level": 0.9,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        },
+        "2": {
+          "service_level": 0.8,
+          "q_factor": 0.5,
+          "lead_time": 4.0
+        },
+        "3": {
+          "service_level": 0.81,
+          "q_factor": 0.25,
+          "lead_time": 4.0
+        }
+      }
+    },
+    {
+      "val_cost": 6817795.938236237,
+      "val_fill": 0.914318204352337,
+      "test_cost": 10866093.90135067,
+      "test_fill": 0.8865401128652827,
+      "params": {
+        "0": {
+          "service_level": 0.8,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        },
+        "1": {
+          "service_level": 0.9,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        },
+        "2": {
+          "service_level": 0.9,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        },
+        "3": {
+          "service_level": 0.81,
+          "q_factor": 0.25,
+          "lead_time": 4.0
+        }
+      }
+    },
+    {
+      "val_cost": 6762548.48462522,
+      "val_fill": 0.9125978767506946,
+      "test_cost": 10776486.656325357,
+      "test_fill": 0.8856193055940015,
+      "params": {
+        "0": {
+          "service_level": 0.95,
+          "q_factor": 0.5,
+          "lead_time": 2.0
+        },
+        "1": {
+          "service_level": 0.86,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        },
+        "2": {
+          "service_level": 0.89,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        },
+        "3": {
+          "service_level": 0.8,
+          "q_factor": 0.25,
+          "lead_time": 4.0
+        }
+      }
+    },
+    {
+      "val_cost": 6433252.636789322,
+      "val_fill": 0.8791495805127374,
+      "test_cost": 10355221.898807498,
+      "test_fill": 0.8530199023208124,
+      "params": {
+        "0": {
+          "service_level": 0.92,
+          "q_factor": 0.5,
+          "lead_time": 2.0
+        },
+        "1": {
+          "service_level": 0.81,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        },
+        "2": {
+          "service_level": 0.81,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        },
+        "3": {
+          "service_level": 0.9,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        }
+      }
+    },
+    {
+      "val_cost": 6401213.11473155,
+      "val_fill": 0.8761101948063477,
+      "test_cost": 10283757.244583704,
+      "test_fill": 0.849901233076034,
+      "params": {
+        "0": {
+          "service_level": 0.92,
+          "q_factor": 0.5,
+          "lead_time": 2.0
+        },
+        "1": {
+          "service_level": 0.81,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        },
+        "2": {
+          "service_level": 0.81,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        },
+        "3": {
+          "service_level": 0.88,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        }
+      }
+    },
+    {
+      "val_cost": 6385169.956262469,
+      "val_fill": 0.8645233768127505,
+      "test_cost": 9984863.200775346,
+      "test_fill": 0.8428806822247632,
+      "params": {
+        "0": {
+          "service_level": 0.88,
+          "q_factor": 0.5,
+          "lead_time": 2.0
+        },
+        "1": {
+          "service_level": 0.8,
+          "q_factor": 0.75,
+          "lead_time": 3.0
+        },
+        "2": {
+          "service_level": 0.8,
+          "q_factor": 0.5,
+          "lead_time": 3.0
+        },
+        "3": {
+          "service_level": 0.8,
+          "q_factor": 1.0,
+          "lead_time": 3.0
+        }
+      }
+    }
+  ],
+  "Newsvendor theo nhóm": [
+    {
+      "val_cost": 9593615.057052135,
+      "val_fill": 0.9302987551359257,
+      "test_cost": 13493748.246735997,
+      "test_fill": 0.9134397384402638,
+      "params": {
+        "0": {
+          "cr_override": 0.97,
+          "lead_time": 3.0
+        },
+        "1": {
+          "cr_override": 0.97,
+          "lead_time": 4.0
+        },
+        "2": {
+          "cr_override": 0.95,
+          "lead_time": 5.0
+        },
+        "3": {
+          "cr_override": 0.43,
+          "lead_time": 6.0
+        }
+      }
+    },
+    {
+      "val_cost": 9303934.537624717,
+      "val_fill": 0.9298329865445122,
+      "test_cost": 13103381.863829374,
+      "test_fill": 0.9126813891562648,
+      "params": {
+        "0": {
+          "cr_override": 0.97,
+          "lead_time": 3.0
+        },
+        "1": {
+          "cr_override": 0.95,
+          "lead_time": 4.0
+        },
+        "2": {
+          "cr_override": 0.95,
+          "lead_time": 5.0
+        },
+        "3": {
+          "cr_override": 0.37,
+          "lead_time": 6.0
+        }
+      }
+    },
+    {
+      "val_cost": 7743771.45577836,
+      "val_fill": 0.9283462427180864,
+      "test_cost": 11598507.066681953,
+      "test_fill": 0.9065508505873329,
+      "params": {
+        "0": {
+          "cr_override": 0.97,
+          "lead_time": 3.0
+        },
+        "1": {
+          "cr_override": 0.9,
+          "lead_time": 4.0
+        },
+        "2": {
+          "cr_override": 0.73,
+          "lead_time": 5.0
+        },
+        "3": {
+          "cr_override": 0.6,
+          "lead_time": 5.0
+        }
+      }
+    },
+    {
+      "val_cost": 7409809.612585068,
+      "val_fill": 0.9254304585382027,
+      "test_cost": 11104990.3713086,
+      "test_fill": 0.9048930943232458,
+      "params": {
+        "0": {
+          "cr_override": 0.97,
+          "lead_time": 3.0
+        },
+        "1": {
+          "cr_override": 0.9,
+          "lead_time": 4.0
+        },
+        "2": {
+          "cr_override": 0.71,
+          "lead_time": 5.0
+        },
+        "3": {
+          "cr_override": 0.51,
+          "lead_time": 5.0
+        }
+      }
+    },
+    {
+      "val_cost": 7178833.368827641,
+      "val_fill": 0.9227863680551471,
+      "test_cost": 10722859.094634106,
+      "test_fill": 0.9034408194724102,
+      "params": {
+        "0": {
+          "cr_override": 0.93,
+          "lead_time": 3.0
+        },
+        "1": {
+          "cr_override": 0.86,
+          "lead_time": 4.0
+        },
+        "2": {
+          "cr_override": 0.65,
+          "lead_time": 5.0
+        },
+        "3": {
+          "cr_override": 0.46,
+          "lead_time": 5.0
+        }
+      }
+    },
+    {
+      "val_cost": 6923212.45554471,
+      "val_fill": 0.9168948560503775,
+      "test_cost": 10275276.786276404,
+      "test_fill": 0.9000656562424226,
+      "params": {
+        "0": {
+          "cr_override": 0.93,
+          "lead_time": 3.0
+        },
+        "1": {
+          "cr_override": 0.86,
+          "lead_time": 4.0
+        },
+        "2": {
+          "cr_override": 0.58,
+          "lead_time": 5.0
+        },
+        "3": {
+          "cr_override": 0.38,
+          "lead_time": 5.0
+        }
+      }
+    },
+    {
+      "val_cost": 6863021.431486964,
+      "val_fill": 0.9154302709487383,
+      "test_cost": 10283924.345975483,
+      "test_fill": 0.8967678239721726,
+      "params": {
+        "0": {
+          "cr_override": 0.93,
+          "lead_time": 3.0
+        },
+        "1": {
+          "cr_override": 0.81,
+          "lead_time": 4.0
+        },
+        "2": {
+          "cr_override": 0.83,
+          "lead_time": 4.0
+        },
+        "3": {
+          "cr_override": 0.38,
+          "lead_time": 5.0
+        }
+      }
+    },
+    {
+      "val_cost": 6641925.7454948425,
+      "val_fill": 0.9090541078102832,
+      "test_cost": 9903592.900573723,
+      "test_fill": 0.8929595444490203,
+      "params": {
+        "0": {
+          "cr_override": 0.88,
+          "lead_time": 3.0
+        },
+        "1": {
+          "cr_override": 0.79,
+          "lead_time": 4.0
+        },
+        "2": {
+          "cr_override": 0.77,
+          "lead_time": 4.0
+        },
+        "3": {
+          "cr_override": 0.32,
+          "lead_time": 5.0
+        }
+      }
+    },
+    {
+      "val_cost": 6590407.575420618,
+      "val_fill": 0.9070454852089,
+      "test_cost": 9799875.847950999,
+      "test_fill": 0.8918414194154621,
+      "params": {
+        "0": {
+          "cr_override": 0.56,
+          "lead_time": 4.0
+        },
+        "1": {
+          "cr_override": 0.72,
+          "lead_time": 4.0
+        },
+        "2": {
+          "cr_override": 0.72,
+          "lead_time": 4.0
+        },
+        "3": {
+          "cr_override": 0.32,
+          "lead_time": 5.0
+        }
+      }
+    },
+    {
+      "val_cost": 6291195.382132351,
+      "val_fill": 0.882852243610529,
+      "test_cost": 9517814.19116757,
+      "test_fill": 0.8656326591863271,
+      "params": {
+        "0": {
+          "cr_override": 0.54,
+          "lead_time": 4.0
+        },
+        "1": {
+          "cr_override": 0.72,
+          "lead_time": 4.0
+        },
+        "2": {
+          "cr_override": 0.32,
+          "lead_time": 5.0
+        },
+        "3": {
+          "cr_override": 0.54,
+          "lead_time": 4.0
+        }
+      }
+    },
+    {
+      "val_cost": 6287262.355196476,
+      "val_fill": 0.8820236554664906,
+      "test_cost": 9497479.19831845,
+      "test_fill": 0.8651705513473968,
+      "params": {
+        "0": {
+          "cr_override": 0.49,
+          "lead_time": 4.0
+        },
+        "1": {
+          "cr_override": 0.62,
+          "lead_time": 4.0
+        },
+        "2": {
+          "cr_override": 0.32,
+          "lead_time": 5.0
+        },
+        "3": {
+          "cr_override": 0.54,
+          "lead_time": 4.0
+        }
+      }
+    },
+    {
+      "val_cost": 6258294.568033218,
+      "val_fill": 0.8780420537184966,
+      "test_cost": 9508403.236776762,
+      "test_fill": 0.8602170341763892,
+      "params": {
+        "0": {
+          "cr_override": 0.49,
+          "lead_time": 4.0
+        },
+        "1": {
+          "cr_override": 0.59,
+          "lead_time": 4.0
+        },
+        "2": {
+          "cr_override": 0.54,
+          "lead_time": 4.0
+        },
+        "3": {
+          "cr_override": 0.54,
+          "lead_time": 4.0
+        }
+      }
+    },
+    {
+      "val_cost": 6218246.923585951,
+      "val_fill": 0.8604179774130476,
+      "test_cost": 9289674.996957438,
+      "test_fill": 0.8455311904045796,
+      "params": {
+        "0": {
+          "cr_override": 0.46,
+          "lead_time": 4.0
+        },
+        "1": {
+          "cr_override": 0.59,
+          "lead_time": 4.0
+        },
+        "2": {
+          "cr_override": 0.49,
+          "lead_time": 4.0
+        },
+        "3": {
+          "cr_override": 0.41,
+          "lead_time": 4.0
+        }
+      }
+    },
+    {
+      "val_cost": 6214343.654319763,
+      "val_fill": 0.858787753931504,
+      "test_cost": 9276986.430171825,
+      "test_fill": 0.8440281772815578,
+      "params": {
+        "0": {
+          "cr_override": 0.46,
+          "lead_time": 4.0
+        },
+        "1": {
+          "cr_override": 0.54,
+          "lead_time": 4.0
+        },
+        "2": {
+          "cr_override": 0.46,
+          "lead_time": 4.0
+        },
+        "3": {
+          "cr_override": 0.41,
+          "lead_time": 4.0
+        }
+      }
+    }
+  ]
+}

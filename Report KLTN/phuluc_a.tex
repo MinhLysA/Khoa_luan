@@ -1,0 +1,37 @@
+% Phụ lục A: quy ước ký hiệu và cách đọc số liệu kết quả (chuyển từ ghi chú dưới bảng ở Chương 4)
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{PHỤ LỤC A. QUY ƯỚC ĐỌC SỐ LIỆU KẾT QUẢ}
+\label{app:quyUoc}
+\begin{center}
+    {\fontsize{16pt}{22pt}\selectfont\bfseries PHỤ LỤC A. QUY ƯỚC ĐỌC SỐ LIỆU KẾT QUẢ\par}
+\end{center}
+\vspace{12pt}
+
+\section*{A.1. Ký hiệu chung}
+
+Các quy ước sau dùng cho mọi số liệu kết quả ở Chương~\ref{chap:chapter4}:
+\begin{itemize}
+    \item Chi phí tính bằng đơn vị tiền của mô hình, theo các đơn giá ở Chương~\ref{chap:chapter3}.
+    \item Chênh lệch chi phí của IPPO so với một chính sách bằng chi phí của IPPO trừ chi phí của chính sách đó, chia cho chi phí của chính sách đó, ghi theo phần trăm. Giá trị âm nghĩa là IPPO rẻ hơn.
+    \item Dấu $\pm$ là độ lệch chuẩn giữa ba hạt giống huấn luyện với IPPO, và giữa 30 lần đánh giá với chính sách đối chứng.
+    \item Dấu $^{*}$ đánh dấu chênh lệch có ý nghĩa thống kê theo kiểm định $t$ theo cặp với $p < 0{,}05$. Với số liệu trung bình ba hạt giống, dấu này nghĩa là chênh lệch có ý nghĩa và cùng dấu ở cả ba hạt giống. Với số liệu theo giai đoạn nhu cầu, dấu này nghĩa là khoảng tin cậy 95\%, ước lượng bằng bootstrap theo khối 7 ngày, không chứa 0.
+    \item Dấu --- đánh dấu ô không có giá trị, như dòng tham chiếu so với chính nó, chính sách không đạt tới mức phục vụ cần so, hoặc phép đo không chạy vì vượt bộ nhớ.
+\end{itemize}
+
+\section*{A.2. Các ô được nội suy khi so ở cùng mức phục vụ}
+
+Cấu hình của chính sách đối chứng được chọn trên miền xác thực. Nếu trên miền kiểm thử, tỷ lệ đáp ứng của cấu hình này lệch quá 0,2 điểm phần trăm so với IPPO, chi phí được nội suy tuyến tính trên đường biên tại đúng mức phục vụ của IPPO. Các ô được nội suy gồm:
+\begin{itemize}
+    \item $(s, S)$, $(s, S)$ biết sức chứa và Newsvendor dự báo ở cả ba hạt giống.
+    \item $(s, S)$ theo nhóm và Newsvendor ở hạt giống 1.
+    \item Newsvendor theo nhóm ở hạt giống 1 và hạt giống 3.
+\end{itemize}
+Ở hạt giống 2, không cấu hình nào của EOQ đạt tới mức phục vụ của IPPO nên ô tương ứng được để trống.
+
+\section*{A.3. Các trường hợp riêng}
+
+\begin{itemize}
+    \item Ở cấu hình chính, lịch sử nhu cầu 7 ngày và cửa sổ 30 ngày dùng để tính tỷ lệ đáp ứng bắt đầu bằng 0. Thí nghiệm khởi động với lịch sử nhu cầu lấy cả hai từ dữ liệu thật của các ngày ngay trước ngày bắt đầu. Môi trường đánh giá vì vậy khác lần tham chiếu, và chi phí của chính sách đối chứng cũng thay đổi theo. Với thí nghiệm này, chênh lệch so với $(s, S)$ trong cùng môi trường là phép so phù hợp hơn chênh lệch so với lần tham chiếu.
+    \item Khi thời gian giao hàng luôn bằng 3 ngày, môi trường đánh giá không còn yếu tố ngẫu nhiên, nên các lần đánh giá cho cùng một kết quả và không kiểm định được.
+\end{itemize}
