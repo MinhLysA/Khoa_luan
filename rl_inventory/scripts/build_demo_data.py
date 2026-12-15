@@ -14,8 +14,9 @@ nay (va results/ de lay so lieu bao cao), khong doc bo M5 goc hay data/processed
 
 Chi chay INFERENCE (deterministic), khong huan luyen.
 
-    python run.py demo_data
-    python scripts/build_demo_data.py --checkpoint checkpoints/best_model_seed1.pth --tag seed1
+    python run.py demo_data      # dong goi ca hai bo du lieu (M5 va Favorita)
+    python scripts/build_demo_data.py --config configs/favorita.yaml --checkpoint \
+        checkpoints/best_model_fav_s42.pth --tag fav_s42 --out app/demo_data/favorita
 """
 import sys
 import json
@@ -62,9 +63,13 @@ def main():
     ap.add_argument("--checkpoint", default="checkpoints/best_model_main_s42.pth")
     ap.add_argument("--tag", default="main_s42",
                     help="Hau to file trong results/ ma app doc (summary_<tag>.json...)")
+    ap.add_argument("--config", default="config.yaml")
+    ap.add_argument("--out", default="app/demo_data", help="Thu muc goi du lieu cua bo nay")
     a = ap.parse_args()
+    global OUT
+    OUT = ROOT / a.out
 
-    cfg = load_config()
+    cfg = load_config(a.config)
     data = load_data(cfg)
     if data["demand_data"] is None:
         sys.exit("LOI: chua co data/processed/demand_data.npy -> chay `python run.py data` truoc.")
@@ -80,6 +85,7 @@ def main():
     v0 = env.val_day
     meta_pre = json.loads((ROOT / cfg["paths"]["data_dir"] / "env_config.json")
                           .read_text(encoding="utf-8"))
+    day0 = date.fromisoformat(meta_pre["start_date"]) if "start_date" in meta_pre else M5_DAY0
 
     arrays = {
         "demand": data["demand_data"][v0:].astype(np.float32),
@@ -103,12 +109,14 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(OUT / "demo.npz", **arrays)
     shutil.copy(ROOT / a.checkpoint, OUT / "best_model.pth")
-    shutil.copy(params, OUT / "baseline_params.json")
+    for name in ("baseline_params.json", "baseline_params_bo_sung.json"):
+        if (params.parent / name).exists():
+            shutil.copy(params.parent / name, OUT / name)
     meta = {"checkpoint": a.checkpoint, "results_tag": a.tag, "seed": seed,
             "env": cfg["env"], "ppo": cfg["ppo"],
             "stores": meta_pre["stores"], "skus": meta_pre["top_items"],
             "val_day": int(v0), "n_days_total": int(env.demand_data.shape[0]),
-            "test_start": (M5_DAY0 + timedelta(days=int(v0))).isoformat(),
+            "test_start": (day0 + timedelta(days=int(v0))).isoformat(),
             "policies": list(pols)}
     (OUT / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False),
                                    encoding="utf-8")
@@ -116,13 +124,14 @@ def main():
     res = ROOT / cfg["paths"]["results_dir"]
     kq = OUT / "ketqua"
     kq.mkdir(exist_ok=True)
-    for name in [f"summary_{a.tag}.json", f"same_service_{a.tag}.json", "multiseed_main.json",
-                 "multiseed_forecast_safety.json", "rq3_multiseed.json", "scale_group_v2_main.json",
-                 "regime_analysis_main.json"]:
+    names = [f"summary_{a.tag}.json", f"same_service_{a.tag}.json", f"regime_analysis_{a.tag}.json",
+             "rq3_multiseed.json", "scale_group_v2_main.json", "regime_analysis_main.json"]
+    # app lấy trung bình IPPO qua các lần huấn luyện: kèm bản _s1, _s2 của từng file
+    names = [m for n in names for m in [n] + [f"{n[:-5].removesuffix('_s42')}_{s}.json" for s in ("s1", "s2")]]
+    names += sorted(p.name for p in res.glob("multiseed_*.json"))
+    for name in names:
         if (res / name).exists():
             shutil.copy(res / name, kq / name)
-        else:
-            print(f"  (thieu results/{name}, the tuong ung trong app se an)")
     size = sum(p.stat().st_size for p in OUT.iterdir()) / 1e6
     print(f"Da luu {OUT} ({size:.1f} MB)")
 

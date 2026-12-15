@@ -71,6 +71,8 @@ Trong năm bước, chỉ bước ra quyết định bổ sung là có thể t�
 
 Mạng lưới gồm $N = 10$ kho hoạt động song song và độc lập về nguồn cung, mỗi kho lưu trữ $M = 30$ mặt hàng, tạo thành 300 cặp kho--mặt hàng. Mỗi kho là một trong 10 cửa hàng của M5, và nhu cầu hằng ngày $D_t^{(i)}$ của mỗi cặp lấy từ chuỗi doanh số thực tế. Mỗi cặp đặt hàng từ nhà cung cấp bên ngoài với thời gian giao hàng ngẫu nhiên $L \sim \mathrm{Uniform}\{1, 2, 3\}$ ngày. Mỗi kho có sức chứa hữu hạn $W_w$ dùng chung cho mọi mặt hàng. Bộ dữ liệu không có diện tích kho, nên sức chứa là giả định của đề tài, đặt theo số ngày nhu cầu của từng kho. M5 cũng chỉ ghi doanh số, không ghi nhu cầu thật, nên vào ngày hết hàng nhu cầu bị ghi thấp hơn thực tế. Kịch bản nhu cầu tăng 20\% ở Chương~\ref{chap:chapter4} là phép kiểm tra độ nhạy gần nhất với sai lệch đó.
 
+Một cửa hàng bán lẻ thực tế có hàng nghìn mặt hàng, nên khi áp dụng, số tác tử sẽ lên tới hàng nghìn hoặc hàng chục nghìn. Nhóm giới hạn ở 30 mặt hàng mỗi kho vì kết quả chính cần ba hạt giống và mỗi thí nghiệm mở rộng đều phải huấn luyện lại, trong khi thời gian thu thập kinh nghiệm tăng tỷ lệ với số cặp. Ba mươi mặt hàng được chọn phân tầng trên ba ngành hàng để vẫn phủ đủ dải quy mô nhu cầu, từ mặt hàng bán rất chậm tới mặt hàng bán chạy, như mô tả ở Chương~\ref{chap:chapter4}.
+
 Chuỗi 1.941 ngày của M5 được chia theo thời gian thành ba miền không chồng lấn, thể hiện trên trục thời gian ở Hình~\ref{fig:trucThoiGian}. Miền huấn luyện dùng để học, miền xác thực dùng để chọn mô hình và tinh chỉnh chính sách đối chứng, còn miền kiểm thử chỉ dùng để báo cáo kết quả cuối.
 
 \begin{figure}[htbp]
@@ -321,7 +323,7 @@ Mục tiêu nghiệp vụ được phát biểu thành bài toán có ràng bu�
     \min_{\pi}\; \mathbb{E}\Bigl[\sum_t C_t^{\text{vận hành}}\Bigr]
     \quad \text{thỏa mãn} \quad \text{FR} \ge 85\%.
 \end{equation*}
-Khi huấn luyện, ràng buộc được đưa vào dưới dạng ràng buộc mềm, nghĩa là tác tử vẫn được phép vi phạm nhưng sẽ bị phạt. Tác tử cực đại $\mathbb{E}\bigl[\sum_t -(C_t + P_t)\bigr]$, với $P_t$ tăng khi tỷ lệ đáp ứng xuống dưới ngưỡng. Tính khả thi được kiểm tra ở khâu chọn mô hình: mô hình IPPO được chọn là bản lưu (\textit{checkpoint}) có chi phí vận hành thấp nhất trên miền xác thực trong số các bản đạt tỷ lệ đáp ứng từ 85\% trở lên. Các chính sách cổ điển được tinh chỉnh theo đúng tiêu chí đó.
+Khi huấn luyện, ràng buộc được đưa vào dưới dạng ràng buộc mềm, nghĩa là tác tử vẫn được phép vi phạm nhưng sẽ bị phạt. Tác tử cực đại $\mathbb{E}\bigl[\sum_t -(C_t + P_t)\bigr]$, với $P_t$ tăng khi tỷ lệ đáp ứng xuống dưới ngưỡng. Tính khả thi được kiểm tra ở khâu chọn mô hình: mô hình PS-IPPO được chọn là bản lưu (\textit{checkpoint}) có chi phí vận hành thấp nhất trên miền xác thực trong số các bản đạt tỷ lệ đáp ứng từ 85\% trở lên. Các chính sách cổ điển được tinh chỉnh theo đúng tiêu chí đó.
 
 \subsection{Công thức và tham số chi phí}
 \label{subsec:thamSoChiPhi}
@@ -366,7 +368,7 @@ trong đó mẫu số là chi phí của một ngày vận hành xấu điển h
 \subsection{Mạng Actor--Critic dùng chung}
 \label{subsec:sharedNet}
 
-Cả 300 tác tử dùng chung một mạng nơ-ron \parencite{gupta2017}, gồm hai phần tách rời. Mạng Actor có hai lớp ẩn kết nối đầy đủ, mỗi lớp 128 nơ-ron, hàm kích hoạt Tanh, và lớp cuối tuyến tính với softmax cho phân phối xác suất trên $K = 6$ mức đặt hàng. Mạng Critic có cấu trúc tương tự nhưng tham số riêng, cho ra giá trị $V_\phi(o_i^t)$.
+Cả 300 tác tử dùng chung một mạng nơ-ron \parencite{gupta2017}, gồm hai phần tách rời. Mạng Actor có hai lớp ẩn kết nối đầy đủ, mỗi lớp 128 nơ-ron, hàm kích hoạt Tanh, và lớp cuối tuyến tính với softmax cho phân phối xác suất trên $K = 6$ mức đặt hàng. Mạng Critic có cấu trúc tương tự nhưng tham số riêng, cho ra giá trị $V_\phi(o_i^t)$. Số tham số của hai mạng không phụ thuộc vào số tác tử, vì mỗi tác tử chỉ đưa vào mạng quan sát cục bộ của cặp mình. Khi tăng số mặt hàng, mạng giữ nguyên kích thước và chỉ số mẫu của mỗi vòng thu thập tăng lên. Nhờ vậy, việc mở rộng lên hàng nghìn mặt hàng không đòi hỏi thay đổi kiến trúc.
 
 Quyết định của một tác tử và cách trọng số được cập nhật được vẽ ở Hình~\ref{fig:kienTrucAC}. Quan sát 44 chiều của cặp $i$ đi đồng thời vào hai mạng. Actor cho 6 logit, qua softmax thành xác suất của 6 mức đặt hàng, còn Critic cho một giá trị. Khi cập nhật, GAE được tính riêng cho từng cặp trên dữ liệu của một vòng thu thập, rồi toàn bộ mẫu được làm phẳng thành $1024 \times 300 = 307.200$ mẫu để cập nhật hai mạng bằng hai bộ tối ưu riêng.
 
@@ -381,7 +383,7 @@ Hai mạng không dùng chung thân vì khi dùng chung, gradient của hàm m�
 
 Các lớp ẩn được khởi tạo trực giao với hệ số $\sqrt{2}$, lớp ra của Actor dùng hệ số 0,01 và của Critic dùng hệ số 1,0. Mục tiêu giá trị của Critic được chuẩn hóa bằng trung bình và phương sai trượt. Mỗi lượt lan truyền xuôi xử lý một lô quan sát của nhiều tác tử cùng lúc, nên số tham số của mạng không phụ thuộc vào số tác tử.
 
-\subsection{Quy trình huấn luyện IPPO}
+\subsection{Quy trình huấn luyện PS-IPPO}
 \label{subsec:quyTrinhTrain}
 
 Quy trình huấn luyện gồm năm bước:
@@ -485,7 +487,7 @@ Mô hình chính không nhận tỷ lệ $g_j^{t-1}$ làm đầu vào, nên gi�
 \subsection{Chức năng của ứng dụng}
 \label{subsec:chucNangUngDung}
 
-Ứng dụng mô phỏng giúp người quản lý xem kết quả của mô hình theo cách gần với công việc hằng ngày. Ứng dụng chỉ nạp mô hình đã huấn luyện và chạy tất định trên miền kiểm thử, không huấn luyện lại. Ứng dụng có năm màn hình. Màn hình kết quả trình bày mỗi câu hỏi nghiên cứu bằng một thẻ số liệu. Màn hình phiếu mua sắm lập mỗi kho mỗi ngày một phiếu đề nghị đặt hàng, ghi mặt hàng, tồn kho, hàng đang về, số lượng đề nghị và ngày cần hàng, để người dùng duyệt cả phiếu hoặc bỏ từng dòng. Màn hình chi tiết vẽ diễn biến tồn kho, nhu cầu và lượng đặt của một cặp kho--mặt hàng. Màn hình so sánh đặt cơ cấu chi phí của IPPO cạnh từng chính sách cổ điển. Màn hình kịch bản tăng cầu cho phép nhân nhu cầu của một khoảng ngày rồi chạy lại các chính sách đã lưu.
+Ứng dụng mô phỏng giúp người quản lý xem kết quả của mô hình theo cách gần với công việc hằng ngày. Ứng dụng chỉ nạp mô hình đã huấn luyện và chạy tất định trên miền kiểm thử, không huấn luyện lại. Ứng dụng có năm màn hình. Màn hình kết quả trình bày mỗi câu hỏi nghiên cứu bằng một thẻ số liệu. Màn hình phiếu mua sắm lập mỗi kho mỗi ngày một phiếu đề nghị đặt hàng, ghi mặt hàng, tồn kho, hàng đang về, số lượng đề nghị và ngày cần hàng, để người dùng duyệt cả phiếu hoặc bỏ từng dòng. Màn hình chi tiết vẽ diễn biến tồn kho, nhu cầu và lượng đặt của một cặp kho--mặt hàng. Màn hình so sánh đặt cơ cấu chi phí của PS-IPPO cạnh từng chính sách cổ điển. Màn hình kịch bản tăng cầu cho phép nhân nhu cầu của một khoảng ngày rồi chạy lại các chính sách đã lưu.
 
 Người quản lý cần nhìn kết quả theo kho, theo ngành hàng và toàn mạng lưới, không thể đọc 300 quyết định rời rạc. Ứng dụng do đó có một lớp tổng hợp nằm sau các tác tử, cộng quyết định và kết quả của các tác tử thành chi phí, tỷ lệ đáp ứng, tồn kho và số phiếu đặt hàng. Lớp này chỉ đọc kết quả và không gửi thông tin ngược lại cho tác tử nào, nên kiến trúc phi tập trung được giữ nguyên.
 
@@ -501,7 +503,7 @@ Hình~\ref{fig:kienTrucHeThong} đặt ứng dụng vào kiến trúc chung củ
 \subsection{Lớp giao tiếp ngôn ngữ qua MCP}
 \label{subsec:mcp}
 
-Ngoài giao diện màn hình, nhóm thử nghiệm một lớp giao tiếp bằng ngôn ngữ tự nhiên dựa trên giao thức ngữ cảnh mô hình (MCP), giao thức chuẩn cho phép mô hình ngôn ngữ lớn (LLM) gọi công cụ bên ngoài. Lớp này nằm phía trên IPPO và không tham gia trả lời các câu hỏi nghiên cứu. LLM hiểu câu hỏi và chọn công cụ, còn IPPO vẫn là nơi ra quyết định định lượng. Ví dụ, khi người quản lý hỏi ``tuần tới kho CA\_3 có mặt hàng nào sắp thiếu không?'', LLM chọn công cụ cảnh báo thiếu hàng. Máy chủ MCP lấy tồn kho, hàng đang về và lịch từ môi trường mô phỏng, chạy chính sách IPPO tới ngày cần xem, rồi trả danh sách mặt hàng để LLM viết câu trả lời. Bản thử nghiệm có năm công cụ gồm liệt kê kho và mặt hàng, cảnh báo thiếu hàng, đề xuất đặt hàng, mô phỏng một chính sách và phân tích giả định, cùng một tài nguyên chứa kết quả đánh giá chính thức. Lớp này mới dừng ở mức minh họa, chưa được đánh giá với người dùng thật.
+Ngoài giao diện màn hình, nhóm thử nghiệm một lớp giao tiếp bằng ngôn ngữ tự nhiên dựa trên giao thức ngữ cảnh mô hình (MCP), giao thức chuẩn cho phép mô hình ngôn ngữ lớn (LLM) gọi công cụ bên ngoài. Lớp này nằm phía trên PS-IPPO và không tham gia trả lời các câu hỏi nghiên cứu. LLM hiểu câu hỏi và chọn công cụ, còn PS-IPPO vẫn là nơi ra quyết định định lượng. Ví dụ, khi người quản lý hỏi ``tuần tới kho CA\_3 có mặt hàng nào sắp thiếu không?'', LLM chọn công cụ cảnh báo thiếu hàng. Máy chủ MCP lấy tồn kho, hàng đang về và lịch từ môi trường mô phỏng, chạy chính sách PS-IPPO tới ngày cần xem, rồi trả danh sách mặt hàng để LLM viết câu trả lời. Bản thử nghiệm có năm công cụ gồm liệt kê kho và mặt hàng, cảnh báo thiếu hàng, đề xuất đặt hàng, mô phỏng một chính sách và phân tích giả định, cùng một tài nguyên chứa kết quả đánh giá chính thức. Lớp này mới dừng ở mức minh họa, chưa được đánh giá với người dùng thật.
 
 \FloatBarrier
 Từ quy trình nghiệp vụ, bài toán được phân rã thành 300 tác tử phối hợp gián tiếp qua sức chứa kho dùng chung. Phần thưởng cục bộ có chuẩn hóa theo cặp giúp một mạng Actor--Critic dùng chung học ổn định trên các cặp có quy mô rất khác nhau. Chương~\ref{chap:chapter4} đánh giá thiết kế này bằng thực nghiệm.

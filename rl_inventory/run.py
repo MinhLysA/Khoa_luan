@@ -140,7 +140,9 @@ def main():
         # chi inference tu app/demo_data/ (can chay demo_data truoc)
         sh([PY, "-m", "streamlit", "run", "app/streamlit_app.py"])
     elif a.lenh == "demo_data":
-        sh([PY, "scripts/build_demo_data.py"])
+        sh([PY, "scripts/build_demo_data.py"])                        # Walmart (M5)
+        sh([PY, "scripts/build_demo_data.py", "--config", "configs/favorita.yaml", "--checkpoint",
+            "checkpoints/best_model_fav_s42.pth", "--tag", "fav_s42", "--out", "app/demo_data/favorita"])
     elif a.lenh == "data":
         sh([PY, "scripts/data_preprocessing.py", "--m5",
             "--n_warehouses", str(cfg["env"]["n_warehouses"]), "--n_skus", str(cfg["env"]["n_skus"]),

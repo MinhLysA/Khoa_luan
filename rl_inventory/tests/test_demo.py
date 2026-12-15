@@ -110,3 +110,14 @@ def test_app_khong_import_train():
     assert APP / "pages_" / "soc_cau.py" in tep          # trang kich ban soc cau cung duoc quet
     vi_pham = [str(p) for p in tep if mau.search(p.read_text(encoding="utf-8"))]
     assert not vi_pham, vi_pham
+
+
+def test_ippo_la_trung_binh_cac_lan_huan_luyen():
+    df, stat, _ = core.summary()
+    ms = core.kq("multiseed")
+    assert stat["n_lan"] == len(ms["seeds"]) == 3
+    assert np.isclose(df.loc["IPPO", "total_cost_mean"], ms["ippo_cost_mean"])
+    assert np.isclose(df.loc["IPPO", "fill_rate_mean"], ms["ippo_fill_mean"])
+    for b, g in ms["gap_vs_baseline"].items():
+        assert np.isclose(stat["per_baseline"][b]["gap_percent"], g["mean"])
+    assert core.shock_results()[1]["n_lan"] == core.quy_mo()[1] == 3
